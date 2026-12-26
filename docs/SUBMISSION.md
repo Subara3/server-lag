@@ -8,7 +8,7 @@ SERVER LAG
 
 ## Tagline (one line)
 
-A two-minute booth game: deliver drinks in an esports arena while every delivery makes your own ping worse.
+A two-minute booth game that turns lag into the attraction: deliver drinks in an esports arena while every delivery makes your own ping worse.
 
 ## Category
 
@@ -21,9 +21,41 @@ Category 3: Event Mini Game
 - Windows build: https://github.com/Subara3/server-lag/releases/latest
 - Video: (YouTube address)
 
+## Video on YouTube (title and description)
+
+Title:
+
+```
+SERVER LAG: every drink you deliver makes your ping worse (Cloud9 x JetBrains Hackathon)
+```
+
+Description:
+
+```
+SERVER LAG is a two-minute booth game for esports events. You are the drink runner in an arena. Every drink you deliver makes your own ping worse, from 20 ms up to 999 ms. The camera still answers at once; only your body obeys late.
+
+Play in the browser: https://subara3.com/freegame/server-lag/
+Source (MIT): https://github.com/Subara3/server-lag
+Windows build: https://github.com/Subara3/server-lag/releases/latest
+
+Built for the Cloud9 x JetBrains "Sky's The Limit" Hackathon, Category 3 (Event Mini Game). Made with Unity 6 and C# in JetBrains Rider, with an AI coding agent in a JetBrains Air session, and Junie.
+
+The run in this video is played by the game's own bot, through the same delayed input as a player. The commentators' voices are synthetic (Kyutai Pocket TTS). The leaderboard names and the booth statistics are sample data. Music and sound effects are CC0; the sources are in CREDITS.md in the repository.
+```
+
+Settings: public; not made for kids.
+
 ## The problem, and who it is for (short pitch)
 
-A booth at an esports event has about two minutes of a passer-by's attention. The game on the screen has to explain itself, be funny to the people watching over the player's shoulder, end quickly so the next person can play, and give the player something to carry away and show a friend. SERVER LAG is built for that booth: every esports fan already knows what lag feels like, so the one rule of the game needs no explanation.
+A booth at an esports event has about two minutes of a passer-by's attention, and three jobs to do in that time: stop people walking past, give them a reason to remember the brand, and send them away telling a friend. SERVER LAG is built around those three jobs.
+
+**It stops people.** The rule needs no explanation because every esports fan already knows it: you deliver drinks in the arena, and every delivery makes your own ping worse, from 20 ms all the way to 999 ms. The camera answers at once; only your body obeys late. From the aisle, what a passer-by sees is a player running into a wall a moment after pressing the key, while an announcer and a crowd react. That is a spectacle, and spectacles gather a queue.
+
+**It carries the sponsor.** Ten boards around the arena are sponsor space. They ship with ads for made-up brands, and booth staff can replace them with real sponsor names or artwork by editing a settings file and adding image files: no rebuild, no developer needed on site. The boards line the floor the player runs on, so they are on screen through the run and can appear in the photo of the fall that goes on the result card.
+
+**It sends players away advertising.** Each run ends with a result card: a photo of the player's best fall, the ping they survived to, and a nickname for their connection ("Coffee Shop Wi-Fi", "Carrier Pigeon"). A QR code on the card challenges a friend ("beat PING 640") and opens the browser version, which has touch controls, so the friend can play on the phone that scanned the code. The booth's reach continues after the player leaves the hall.
+
+**It runs itself.** A run lasts two minutes at most, so the queue keeps moving. When nobody is playing, an attract mode plays by itself. Instructions are three lines. There is a ranking of the day, a mute key, a pause menu, and a statistics page (F2) so staff can see how many people played and how far they got. Settings such as run length and volume live in a file staff can edit.
 
 ## Methodology (the approach, and how it answers the category)
 
@@ -31,10 +63,10 @@ Category 3 asks for a mini game that can be played at a Cloud9 booth or event. T
 
 1. **One rule that the audience already knows.** Lag is the rule: the camera answers at once and the body obeys late, by the ping on screen. Everything else in the game is a consequence of that rule.
 2. **Prove the fun before the looks.** A throwaway 2D page tested the delay first. Then a gray-box 3D version tested running, lagging and falling over. Characters, lights and sound came only after the developer had played it and said it was fun.
-3. **Booth requirements became features.** A run of two minutes at most, an attract mode that plays by itself, three lines of instructions, a ranking of the day, a result card with a photo of the best fall, a QR code that challenges a friend, sponsor boards that staff can change in a text file, a statistics page for staff, a mute key and a pause menu.
+3. **Booth requirements became features.** A run of two minutes at most, an attract mode that plays by itself, three lines of instructions, a ranking of the day, a result card with a photo of the best fall, a QR code that challenges a friend on their phone, sponsor boards that staff can change in a text file, a statistics page for staff, a mute key and a pause menu.
 4. **Fairness was measured, not guessed.** A bot plays through the same delayed input as a person. It was run with different skill settings, and the drink numbers were changed until a careless player ends in the middle of the ping ladder and a careful one can reach the top.
 5. **Everything is checked in a build.** 78 automated tests run the real game, and every browser and Windows build was opened and checked, because some bugs only appeared in a build.
-6. **Everything can be redistributed.** Third-party files are CC0 or OFL and listed with their sources. When the origin of one sound was questioned, it was removed the same day.
+6. **Everything can be redistributed.** Third-party files are CC0 or OFL and listed with their sources. When the origin of one sound was questioned, it was removed the same day. The game can be put on a booth, shown in a stream or handed out as a download, and the licence of every third-party file can be looked up.
 
 ## About the project
 
@@ -91,8 +123,8 @@ The day-by-day record of what was done with which tool is in DEVLOG.md (Japanese
 ### What we are proud of
 
 - A stranger can walk up, play without a word of explanation, laugh at their own fall, and leave with a card that makes a friend want to beat it.
-- The whole booth loop is there: attract mode, short runs, ranking, a shareable card, a QR challenge, sponsor boards, staff settings and statistics.
-- The game explains a real thing about online play. After two minutes, anyone understands what 300 ms feels like.
+- The whole booth loop is there: attract mode, short runs, ranking, a shareable card, a QR challenge that plays on a phone, sponsor boards, staff settings and statistics.
+- The game explains a real thing about online play. After two minutes, anyone understands what 300 ms feels like. That understanding is the souvenir.
 
 ### What we learned
 
@@ -108,16 +140,20 @@ The day-by-day record of what was done with which tool is in DEVLOG.md (Japanese
 
 ## Built with
 
-Unity, C#, Universal Render Pipeline, JetBrains Rider, JetBrains Air, Unity CLI, WebGL
+Unity, C#, Universal Render Pipeline, JetBrains Rider, JetBrains Air, Junie, Unity CLI, WebGL
 
-## How JetBrains tools were used (short version)
+## How JetBrains tools were used
 
-- **JetBrains Rider 2026.3** was the IDE, with the Unity project open the whole time.
-- **JetBrains Air** (an AI agent session inside Rider) wrote the game, the tests and the build scripts, ran them, read the results and fixed what it found. The developer directed the work and played every build.
-- **Rider's refactorings**, called by the agent through the IDE tools of the Air session: 31 in all. Extract Method (16) split the four longest methods of the game, for example the result screen from 119 lines to 41. Safe Delete (10), Rename (3) and Change Signature (2) did the rest. When two fields that Unity saves in the scene were renamed, Rider added `FormerlySerializedAs` by itself.
-- **JetBrains code inspections** (`jb inspectcode`, the inspection engine Rider uses): 830 findings on the first run, 20 now, each of the 20 with a written reason. They found real defects, for example 16 places where a number or a date was formatted with the system's culture, which would have shown "12,5 S" on some machines. `Tools/inspect.py` fails when a new finding appears.
-- **Rider's formatter** (`jb cleanupcode`): the project's formatting style was written into `.editorconfig` over four runs, until the formatter and the code agreed. A run now changes nothing.
-- **An Air view** in Rider shows the inspection result before and after (`docs/air-view/`).
-- **Junie** was part of the build as the second pair of eyes, and then as a second pair of hands. First it reviewed the finished code read-only (Junie CLI, with the brief in `docs/JUNIE_CONSULT.md`; its answer is `docs/JUNIE_REVIEW.md`). It confirmed that the refactorings had not changed behaviour, and found two real defects in edge cases, a mistake in our own notes and a weakness in the inspection script. All four were fixed the same day. Then it implemented two items of its own review (`docs/JUNIE_TASK.md`, `docs/JUNIE_CHANGES.md`): ten Play Mode tests for the boundaries it had named, and two fixes in the pause menu. Its first version passed every test and failed the JetBrains inspection with five new findings; they went back to the same Junie session and were fixed. The project's rules for Junie are in `.junie/guidelines.md`. Junie did not write the rest of the game.
+The hackathon asks how thoroughly the JetBrains tools were used. This project built its whole workflow inside Rider 2026.3: not as an editor the code passed through, but as the place where the code was written, checked, refactored and reviewed.
 
-The full account, including what failed and what was not done, is in AI_SHOWCASE.md and DEVLOG_en.md. The `.idea` folder, the `.junie` folder and `.editorconfig` are in the repository.
+**Rider was the workshop.** The Unity project stayed open in Rider for the entire build. The game code, the tests and the build scripts were written there, in an Air agent session running inside the IDE (the ten tests and two fixes that Junie wrote are described below). One developer set the direction and played every build; the agent worked in Rider, ran the tests and builds, and reported what it had and had not checked. The day-by-day record of which tool did what is in DEVLOG_en.md.
+
+**Air was the pair of hands.** The agent did not just generate files. Through the IDE tools of the Air session it called Rider's own refactorings 31 times: Extract Method (16) split the four longest methods of the game (the result screen went from 119 lines to 41), and Safe Delete (10), Rename (3) and Change Signature (2) did the rest. When two fields that Unity saves in the scene were renamed, Rider added `FormerlySerializedAs` by itself. That is the difference between an agent editing text and an agent operating an IDE that understands the project: a rename that could silently lose saved values in a plain editor was made safe automatically.
+
+**Inspections were the quality gate.** JetBrains code inspections (`jb inspectcode`, the engine Rider uses) reported 830 findings on the first run. They are down to 20, each kept with a written reason, and a script (`Tools/inspect.py`) fails when a new finding appears, so the count cannot quietly grow back. The inspections earned their place by finding real defects, for example 16 places where a number or a date was formatted with the system's culture, which would have shown "12,5 S" on some machines. An Air view in Rider (`docs/air-view/`) shows the inspection result before and after.
+
+**The formatter ended style arguments.** The project's formatting style was written into `.editorconfig` over four runs of Rider's formatter (`jb cleanupcode`), until the formatter and the code agreed. A run now changes nothing, so a later change, by a person or by an agent, can be brought to the same style with one command.
+
+**Junie was part of the build, first as the second pair of eyes, then as a second pair of hands.** It reviewed the finished code read-only (Junie CLI, with the brief in `docs/JUNIE_CONSULT.md`; its answer is `docs/JUNIE_REVIEW.md`). It confirmed that the refactorings had not changed behaviour, and found two real defects in edge cases, a mistake in our own notes and a weakness in the inspection script. All four were fixed the same day. Then it implemented two items of its own review (`docs/JUNIE_TASK.md`, `docs/JUNIE_CHANGES.md`): ten Play Mode tests for the boundaries it had named, and two fixes in the pause menu. Its first version passed every test and failed the JetBrains inspection with five new findings; they went back to the same Junie session and were fixed. The project's rules for Junie are in `.junie/guidelines.md`. Junie did not write the rest of the game. That is a fair picture of where each tool belongs: Air builds, Rider keeps the code safe to change, and the inspections and Junie catch what the builder missed.
+
+Everything claimed here can be checked in the repository: the `.idea` folder, `.junie/guidelines.md`, `.editorconfig`, the inspection script, the Junie brief, review and changes, and AI_SHOWCASE.md, which also records what was not used and what failed. The longer account is in AI_SHOWCASE.md and DEVLOG_en.md.

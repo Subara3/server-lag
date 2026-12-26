@@ -144,7 +144,7 @@ Unity, C#, Universal Render Pipeline, JetBrains Rider, JetBrains Air, Junie, Uni
 
 ## How JetBrains tools were used
 
-The hackathon asks how thoroughly the JetBrains tools were used. This project built its whole workflow inside Rider 2026.3: not as an editor the code passed through, but as the place where the code was written, checked, refactored and reviewed.
+Category 3 asks for a JetBrains tool, "Rider recommended". This project took that recommendation literally and built its whole workflow inside Rider 2026.3: not as an editor the code passed through, but as the place where the code was written, checked, refactored and reviewed.
 
 **Rider was the workshop.** The Unity project stayed open in Rider for the entire build. The game code, the tests and the build scripts were written there, in an Air agent session running inside the IDE (the ten tests and two fixes that Junie wrote are described below). One developer set the direction and played every build; the agent worked in Rider, ran the tests and builds, and reported what it had and had not checked. The day-by-day record of which tool did what is in DEVLOG_en.md.
 

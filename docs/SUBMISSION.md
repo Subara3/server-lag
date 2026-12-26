@@ -157,3 +157,62 @@ Category 3 asks for a JetBrains tool, "Rider recommended". This project took tha
 **Junie was part of the build, first as the second pair of eyes, then as a second pair of hands.** It reviewed the finished code read-only (Junie CLI, with the brief in `docs/JUNIE_CONSULT.md`; its answer is `docs/JUNIE_REVIEW.md`). It confirmed that the refactorings had not changed behaviour, and found two real defects in edge cases, a mistake in the project's own notes and a weakness in the inspection script. All four were fixed the same day. Then it implemented two items of its own review (`docs/JUNIE_TASK.md`, `docs/JUNIE_CHANGES.md`): ten Play Mode tests for the boundaries it had named, and two fixes in the pause menu. Its first version passed every test and failed the JetBrains inspection with five new findings; they went back to the same Junie session and were fixed. The project's rules for Junie are in `.junie/guidelines.md`. Junie did not write the rest of the game. That is a fair picture of where each tool belongs: Air builds, Rider keeps the code safe to change, and the inspections and Junie catch what the builder missed.
 
 Everything claimed here can be checked in the repository: the `.idea` folder, `.junie/guidelines.md`, `.editorconfig`, the inspection script, the Junie brief, review and changes, and AI_SHOWCASE.md, which also records what was not used and what failed. The longer account is in AI_SHOWCASE.md and DEVLOG_en.md.
+
+## Devpost form, as entered in the draft (2026-12-27)
+
+The public page ("Project details") is made of the sections above, in this order: the short pitch (under the heading "Why this game belongs at a booth"), "About the project", "How JetBrains tools were used".
+
+- Built with (tags): unity, c#, rider, jetbrains, junie, webgl, jetbrains-air, urp, unity-cli
+- "Try it out" links: the browser version, the repository, the latest release
+- Thumbnail: `docs/media/cover-3x2.jpg`
+- Gallery, in order, with captions:
+  1. `play.jpg`: Deliver the drink to the lit seat. The camera answers at once; your body obeys late, by the ping on screen.
+  2. `spill.gif`: Run into something and you fall over and spill the drink.
+  3. `ping999.jpg`: Ping 999, the top of the ladder. The sponsor boards around the arena can be replaced from a settings file.
+  4. `result.jpg`: The result card: a photo of your best fall, the ping you survived to, and a QR code that challenges a friend.
+  5. `ping400.jpg`: Ping 400: packet loss begins. For 0.6 seconds your keys are not sent, after a warning.
+  6. `name-entry.jpg`: A top-five run can enter a name of up to six characters, by keyboard, mouse or touch.
+  7. `title.jpg`: The title screen: three lines of instructions, and a demo run when nobody is playing.
+  8. `pause.jpg`: Esc pauses or quits a run, and the volume can be changed here.
+
+### Additional info (for judges and organizers)
+
+- Category: Category 3 (Event Mini Game)
+- New or existing: New. "N/A. The project is new: nothing of it existed before the submission period."
+- Code repository: https://github.com/Subara3/server-lag
+- Working demo: https://subara3.com/freegame/server-lag/
+- Which JetBrains tools: JetBrains Air, Junie, Rider
+- Junie used: "Yes, briefly" (the other choices are "Yes, extensively" and "No")
+- JetBrains IDE with Air: Yes
+- Methodology write-up: the "Methodology" section above, without the bold marks
+- Bonus prize: Yes, with https://github.com/Subara3/server-lag/blob/main/AI_SHOWCASE.md
+
+Testing instructions:
+
+```
+No account or credentials are needed.
+
+Browser: open https://subara3.com/freegame/server-lag/ in a desktop browser. Press Space or Enter, or click, to start. Move with WASD or the arrow keys, look with the mouse. Esc opens the pause menu (resume, volume, look speed, quit) and M mutes. A gamepad also works, and on a phone held sideways there are touch controls. A run ends after two minutes or when the glass is empty; the result screen then shows the score, the result card and the ranking, and returns to the title by itself.
+
+Windows: download server-lag-windows.zip from https://github.com/Subara3/server-lag/releases/latest, unzip it and run PingGame.exe.
+
+Booth features: leave the title screen untouched to see the demo run (attract mode); F2 shows the statistics of the day; docs/BOOTH.md in the repository describes the settings file (sponsor boards, run length, volume).
+
+From source: Unity 6000.1.3f1. README.md has the steps, and the 78 automated tests run from the Unity Test Runner.
+```
+
+How the project meets the main technology requirement:
+
+```
+Tools used: JetBrains Rider 2026.3, JetBrains Air (an agent session inside Rider) and Junie (Junie CLI).
+
+Rider was the IDE for the whole build. The Unity project stayed open in Rider, and the game code, the tests and the build scripts were written there. Rider's own refactorings were applied 31 times through the IDE tools of the Air session: Extract Method 16, Safe Delete 10, Rename 3, Change Signature 2. When two fields that Unity saves in the scene were renamed, Rider added FormerlySerializedAs by itself. JetBrains code inspections (jb inspectcode, the engine Rider uses) went from 830 findings to 20; each of the 20 is kept with a written reason, and Tools/inspect.py fails when a new finding appears. Rider's formatter (jb cleanupcode) and .editorconfig keep one style.
+
+Air: an AI coding agent in an Air session inside Rider wrote the game code under the direction of one developer, ran the 78 automated tests and the builds, and called the Rider refactorings above. An Air view (docs/air-view/) shows the inspection result before and after.
+
+Junie: reviewed the finished code read-only (docs/JUNIE_CONSULT.md, docs/JUNIE_REVIEW.md). It found two real defects in edge cases, a mistake in the project notes and a weakness in the inspection script; all four were fixed the same day. It then implemented two items of its own review: ten Play Mode tests and two fixes in the pause menu (docs/JUNIE_TASK.md, docs/JUNIE_CHANGES.md). The rules for Junie are in .junie/guidelines.md. Junie did not write the rest of the game.
+
+Evidence in the repository: the .idea folder, .junie/guidelines.md, .editorconfig, Tools/inspect.py, DEVLOG_en.md (day-by-day record) and AI_SHOWCASE.md (which also records what was not used and what failed).
+```
+
+Left for the submitter to fill in: submitter type, organization name, country of residence, province, the question about AI tools, the two survey questions, and the three eligibility boxes.

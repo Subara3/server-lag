@@ -74,6 +74,18 @@ The author asked for crowd reactions, punchier effects, an announcer, a bigger s
 - **Impact and name entry.** `Impact.cs` adds a short freeze, a camera punch, rings, sparks and drink that flies in arcs and stays on the floor as coloured stains. `NameEntry.cs` is an on-screen keyboard for runs in today's top five; it is skippable and closes itself after 20 seconds, so a queue is not held up.
 - **What the screenshots caught.** The impact flash hid the fall it was meant to underline; the name screen's backdrop was too thin, because colours blend in linear space; the caption covered the replay legend. All three were fixed and rendered again.
 
+## A video made without a screen recorder (2026-12-26)
+
+The developer suggested a video in the style of a live commentary: "what kind of game is this?". The agent made it from start to finish, and never played a sound on the machine (in this project every automated check runs silently).
+
+- **Footage.** A Play Mode test ran through the Unity CLI plays one run with the game's own bot at a fixed 30 frames per second and writes every frame to disk. The sound is taken with Unity's `AudioRenderer`, which writes the game's mix to a file while the speakers get silence. The same test logs which frame each delivery, crash, teleport warning and packet loss happened in.
+- **Choosing the player.** The first take used the strongest bot, which finished all eleven deliveries in 35 seconds and left no time to explain anything. The agent then ran 27 silent, picture-less runs with different bot settings and picked a weaker, more human setting that crashes often.
+- **Commentary.** Two commentators were written against the event log, so that "Packet loss!" is said when packet loss happens. The lines were generated with the same open text-to-speech model as the in-game announcer. Because the agent cannot hear, every take was transcribed with a speech recogniser and only takes heard as written were kept; the finished sound track was transcribed again to check that every line is understood over the crowd.
+- **Editing.** A Python script draws subtitles, a checklist that ticks off each rule as it is explained, and frames around the ping and input-delay displays, mixes the voices over the game sound, and encodes the video. The opening shot is a crash from the same run at half speed.
+- **What the agent could not judge:** how the voices and the mix actually sound. The developer has to listen before publishing.
+
+The scripts are in `Tools/video/`.
+
 ## A rules check, and the day the agent stopped itself (2026-12-26)
 
 - **Asked for:** "Check everything against the hackathon rules now, with evidence, so nobody is in trouble later."

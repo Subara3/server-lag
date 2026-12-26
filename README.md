@@ -86,6 +86,7 @@ Unity 6000.1 (URP 17.1, Input System). The IDE is JetBrains Rider.
 | `Assets/StreamingAssets/booth.json` | Settings for booth staff. |
 | `Assets/Tests/` | Edit Mode and Play Mode tests. |
 | `Assets/Editor/` | Scene builder and build menu. |
+| `Tools/` | Scripts that made the assets: character conversion, sound effects, the announcer's voice, build packaging, and the video (`Tools/video/`). |
 | `Assets/WebGLTemplates/Booth/` | The full-window page for the browser version. |
 | `docs/` | Booth guide, video script, submission text, and a guide in Japanese on where each build goes. |
 | `DEVLOG.md`, `DEVLOG_en.md` | What was done with which tool, in order. The log was kept in Japanese; `DEVLOG_en.md` is its English translation. |

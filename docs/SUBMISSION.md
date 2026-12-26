@@ -225,12 +225,12 @@ Solo project. The concept, lag itself as the whole game, is mine, and so is ever
 
 Left for the submitter to fill in: submitter type, organization name, country of residence, province, the two survey questions, and the three eligibility boxes.
 
-## Texts that are ready but not posted
+## Comment and thumbnail on YouTube (2026-12-27)
 
-Pinned comment under the video:
+Comment under the video, posted from the channel. It is not pinned yet: pinning needs a one-time verification of the channel in YouTube Studio, which only the owner can do. The same verification makes the links in the description clickable.
 
 ```
 SERVER LAG is a two-minute booth game: every drink you deliver makes your own ping worse, up to 999 ms. Play it in the browser (touch controls on phones): https://subara3.com/freegame/server-lag/ How far up the ping ladder can you get? Built for the Cloud9 x JetBrains hackathon, Category 3. Source: https://github.com/Subara3/server-lag
 ```
 
-Thumbnail for the video: `docs/media/youtube-thumb.jpg` (1280x720, the ping 999 capture).
+Thumbnail of the video: `docs/media/youtube-thumb.jpg` (1280x720, the ping 999 capture), set in YouTube Studio.

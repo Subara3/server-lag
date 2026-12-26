@@ -76,7 +76,7 @@ Unity 6000.1 (URP 17.1, Input System). The IDE is JetBrains Rider.
 - **Windows build:** `PingGame > Build Windows Version` writes `Builds/Windows/PingGame.exe`.
 - **Browser build:** `PingGame > Build Browser Version (WebGL)` writes `Builds/WebGL/`. Put that folder on any static web host.
 - **Tests:** `Window > General > Test Runner`, or the Unity CLI: `unity test . --mode EditMode` and `unity test . --mode PlayMode`.
-- **Code inspection:** `.editorconfig` holds the code style, so Rider checks the style the project uses. From the command line: `jb inspectcode ping-game.sln --output=inspect.sarif --format=Sarif --severity=SUGGESTION --no-build` (JetBrains ReSharper Command Line Tools; open the project once in Unity or Rider first, so that the solution file exists).
+- **Code inspection and formatting:** `.editorconfig` holds the code style, so Rider checks and formats in the style the project uses. `python Tools/inspect.py` runs the JetBrains inspection (`jb inspectcode`) and fails when a kind of finding has grown since the recorded count (20 findings, each explained in AI_SHOWCASE.md). `jb cleanupcode ping-game.sln --profile="Built-in: Reformat Code" --no-build` formats the code; on the committed code it changes nothing. Both need `dotnet tool install -g JetBrains.ReSharper.GlobalTools`, and the solution file that Unity or Rider writes when the project is opened.
 
 ## Repository map
 
@@ -92,6 +92,7 @@ Unity 6000.1 (URP 17.1, Input System). The IDE is JetBrains Rider.
 | `docs/` | Booth guide, video script, submission text, and a guide in Japanese on where each build goes. |
 | `DEVLOG.md`, `DEVLOG_en.md` | What was done with which tool, in order. The log was kept in Japanese; `DEVLOG_en.md` is its English translation. |
 | `AI_SHOWCASE.md` | How JetBrains tools and an AI agent were used. |
+| `.editorconfig`, `.junie/guidelines.md` | The code style that Rider follows, and the project's rules for Junie. |
 | `CREDITS.md`, `ThirdParty/` | Sources and licences of everything not made here. |
 
 ## Credits

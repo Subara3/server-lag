@@ -345,3 +345,26 @@ The developer read the submission text and said that "Junie was not used" and "R
 - The submission text (`docs/SUBMISSION.md`) got the "Methodology" section that the rules ask for, and a short statement of whose problem the game solves.
 - An Air view: the "before and after" of the inspection was shown in the session view of Rider with `air-ide ui present` (as A2UI; this Rider was set not to show HTML pages). The first try failed because the machine was busy composing the video and the view did not start within 10 seconds. The second try was drawn, and its image is in `docs/air-view/`.
 - Publication: the changes were pushed to the public repository, and the rebuilt Windows build was published as release v1.0.1. Release v1.0.0 was not deleted (it contains the removed water sound).
+
+## 2026-12-26 Using Rider as far as it goes (second round: Extract Method, Rename, the formatter, inspections down to 20)
+
+The developer said that using Rider's own features only a little on the last day should also be put right now, and to use them to the full. Rules for Junie were to be written as well.
+
+- Rider's refactorings (through the IDE tools of the Air session). 21 in this round, 31 with the first round.
+  - Extract Method, 14: `Hud.DrawResult` was split into four (119 lines to 41), `Hud.DrawTitle` into three (84 to 44), `Game.Update` into five (110 to 59), `Mischief.UpdateBall` into two (88 to 24). For blocks that leave the method early, Rider made the new method return bool and wrote `if (UpdateOutsideRun()) return;` at the call.
+  - Rename, 3: `PauseMenu.Row.Look` to `LookSpeed` (refused in the first round, it went through this time), `Game.AskName` to `askName`, `Hud.ShowStats` to `showStats`. The last two are fields Unity saves in the scene, and Rider added `[FormerlySerializedAs]` by itself.
+  - Safe Delete, 4: the unused overloads of `GrayBox.Box` and `GrayBox.Cylinder` (after a preview showed which one would go), then `GrayBox.Material` and its cache, which that had left unused.
+  - What did not work: one extraction (`DrawChallengeBadge`) was reported as applied but was not in the file on disk. After that the file was checked after every call, and that one was applied again. `Tools/video/TempVideo.cs` is outside the solution, so the rename did not reach it and it was changed by hand.
+- Rider's formatter (`jb cleanupcode`, profile "Built-in: Reformat Code")
+  - With default settings it rewrote 42 files and added 1,664 lines (it wraps the long drawing calls and adds blank lines). This was not accepted as it was: the project's style was written into `.editorconfig` and the formatter was run four times (added lines 1,664, 582, 170, 168). The last 168 lines (one statement per line, comments at line ends in one column, braces of initializers) were taken as the formatter wanted. A run now changes nothing.
+  - After "private is not written" was added to `.editorconfig`, the methods made by Rider's Extract Method came without `private`.
+- JetBrains inspection (`jb inspectcode`): 114 findings to 20.
+  - Fixed: 13 locals and parameters named `name`, `tag`, `light` or `renderer`, which hid members of Unity, were renamed. 26 constants, methods and properties that nothing outside their class uses are no longer public. Character ranges became patterns, null handling became `?.` and `??`, last elements `^1`, empty arrays `Array.Empty`, unused lambda parameters `_`.
+  - The settings of the bot are written by the video capture test, which is outside the solution, so they were reported as never assigned. The class got JetBrains' `[PublicAPI]` annotation and a comment naming the caller.
+  - The 20 that were left and the reasons are in the table in `AI_SHOWCASE.md`.
+  - `Tools/inspect.py` was added. It runs the inspection, compares the count of each kind with `Tools/inspection-baseline.json`, and fails if a kind has grown.
+- The agent's own mistake: a scripted rename (its own script, not Rider) also changed `name` in one object initializer. The compile error showed it, and it was put back.
+- Junie: the project's rules were written to `.junie/guidelines.md` (what must not be broken, how to check a change, the code style). The brief `docs/JUNIE_CONSULT.md` was rewritten for the new results. Junie itself has still not been run.
+- Checks: after the last change, 36 Edit Mode and 35 Play Mode tests passed through the Unity CLI with the sound off (2 Edit Mode and 5 Play Mode of them are check-only tests in the copy). The formatter changes nothing, and the inspection reports 20 findings.
+- Builds: with the last code, the browser build (32,600,722 bytes, 0 errors) and the Windows build (0 errors) were made again through the Unity CLI. The Windows build ran silently for 12 seconds with no exception. The browser build was opened in Chrome from a temporary local server with `?mute=1`: the title screen, starting with a click, moving with W and the Esc menu (VOLUME shown as OFF, LOOK SPEED as 1.0X) were checked, with no exception. It was not checked with the sound on. The packages (the site folder and two zips) were made again.
+- The Air view: the inspection page was shown again with the latest numbers (830, 114, 20), and the image and its description in `docs/air-view/` were replaced.

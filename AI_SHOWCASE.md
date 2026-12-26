@@ -4,7 +4,7 @@ This page states what was actually done, and what was not. The day-by-day record
 
 ## The setup
 
-- **IDE:** JetBrains Rider 2026.3 with the Unity project open. Its refactorings were called by the agent, and its inspections were run from the command line (see below).
+- **IDE:** JetBrains Rider 2026.3 with the Unity project open. Its refactorings were called by the agent, and its inspections and its formatter were run from the command line (see below).
 - **Agent:** an AI coding agent running in an Air agent session inside Rider. The agent wrote the code, ran Unity, read the results and fixed what it found, in the same session as the IDE.
 - **Person:** one developer, who set the direction, played the builds, and made the decisions listed at the end of this page.
 
@@ -37,47 +37,104 @@ Two problems never appeared in the editor:
 
 The result changed the game. With the first numbers (a delivery refilled 30% of the drink, a crash cost 25%), every bot finished all eleven deliveries, including one that crashed 27 times. With a refill of 10% and a cost of 30%, the bot that ignores its lag ended at ping 640 in three rounds out of four (the measurement was stopped early, so only one round of a better bot was run with these numbers; it finished). Those are the numbers now in `GameTuning.cs`. A bot is not a person, so this still needs play-testing with people.
 
-## Rider's refactorings and JetBrains inspections, driven by the agent (2026-12-26)
+## Rider's refactorings, inspections and formatter, driven by the agent (2026-12-26)
 
-Until the last day the agent had only edited text. The developer read the first draft of this page, which said so, and asked for Rider's own tools to be used for the finish. This is what happened.
+Until the last day the agent had only edited text. The developer read the first draft of this page, which said so, and asked for Rider's own tools to be used for the finish, and then to be used as far as they go. This is what happened, in two rounds on the same day.
 
-**Refactorings.** The Air session gives the agent a command that calls Rider's refactorings on the open solution. The agent used three of them:
+### Refactorings: 31 applied by Rider
 
-| Refactoring | Where | Result |
+The Air session gives the agent a command that calls Rider's refactorings on the open solution. Rider finds every usage, so nothing is left to a text search.
+
+| Refactoring | Count | Where |
 |---|---|---|
-| Safe Delete | `Game.PauseBusy`, `Humanoid.AimHand`, `Humanoid.Has`, `Look.FitText`, `Look.FlatText`, `GrayBox.Lag` | Six unused members removed. Rider checked that nothing used them. |
-| Change Signature | `Mischief.PoseCat(float dt)`, `Hud.DrawBoard(..., float alpha)` | Two unused parameters removed, and the two call sites of each updated, after a preview with no warnings. |
-| Extract Method | `PauseMenu.Step` | The mouse and gamepad handling became `ReadMouse` and `ReadGamepad`. Rider chose the `bool` return for the early exits by itself. |
+| Extract Method | 16 | `Hud.DrawResult` (4), `Hud.DrawTitle` (3), `Game.Update` (5), `Mischief.UpdateBall` (2), `PauseMenu.Step` (2) |
+| Safe Delete | 10 | `Game.PauseBusy`, `Humanoid.AimHand`, `Humanoid.Has`, `Look.FitText`, `Look.FlatText`, `GrayBox.Lag`, two unused overloads of `GrayBox.Box` and `GrayBox.Cylinder`, then `GrayBox.Material` and its cache, which the deletions had left unused |
+| Rename | 3 | `PauseMenu.Row.Look` to `LookSpeed`, `Game.AskName` to `askName`, `Hud.ShowStats` to `showStats` (usages in the tests included) |
+| Change Signature | 2 | unused parameters of `Mischief.PoseCat` and `Hud.DrawBoard`, with their call sites |
 
-Not everything worked. After the second extraction Rider answered "file has 1 lines" for that file and refused the third extraction and a rename, while it still worked on other files. The agent did the third extraction (`ReadKeyboard`) by hand and left the rename out.
+What the long methods look like now:
 
-**Inspections.** The agent installed JetBrains' ReSharper Command Line Tools 2026.3.2 and ran `jb inspectcode` on the solution: the same inspection engine as Rider, with a report a program can read.
+| Method | Lines before | Lines after | Extracted |
+|---|---|---|---|
+| `Hud.DrawResult` | 119 | 41 | `DrawRankAndName`, `DrawChallengeBadge`, `DrawResultCardAndCode`, `DrawResultBottomBand` |
+| `Game.Update` | 110 | 59 | `UpdateMoodAndMusic`, `UpdateOutsideRun`, `UpdateDemo`, `RecordInput`, `TickLastSeconds` |
+| `Mischief.UpdateBall` | 88 | 24 | `KickBallIfTouched`, `MoveBall` |
+| `Hud.DrawTitle` | 84 | 44 | `DrawTitleLogo`, `DrawTitleHowTo`, `DrawTitleBoards` |
+| `PauseMenu.Step` | 64 | 17 | `ReadMouse`, `ReadGamepad`, and `ReadKeyboard` by hand |
+
+Things Rider did that a text edit would not have:
+
+- For the blocks of `Game.Update` that end the frame early, it made the new methods return `bool` and wrote `if (UpdateOutsideRun()) return;` at the call.
+- For `MoveBall` it saw that the block changes one local variable and returned it: `position = MoveBall(dt, position);`.
+- `askName` and `showStats` are fields that Unity saves in the scene. Rider added `[FormerlySerializedAs("AskName")]` by itself, so the saved value is not lost by the rename.
+- When the last use of a `Dictionary` went away with a Safe Delete, it removed the unused `using` too.
+- Safe Delete picked the unused overload of two methods with the same name, and a preview showed which one before anything was deleted.
+
+What did not work:
+
+- In the first round, after the second extraction in one file, Rider answered "file has 1 lines" for that file and refused the third extraction and a rename, while it still worked on other files. The third method (`ReadKeyboard`) was extracted by hand. In the second round the rename went through.
+- In the second round one extraction was reported as applied but was not in the file on disk afterwards. From then on the agent checked the file after every call, and applied that one again.
+- Rider only knows the files of the solution. A capture test in `Tools/video/` uses one of the renamed fields and had to be changed by hand.
+
+### Inspections: 830 findings, then 114, then 20
+
+The agent installed JetBrains' ReSharper Command Line Tools 2026.3.2 and ran `jb inspectcode` on the solution: the same inspection engine as Rider, with a report a program can read.
 
 | | Findings |
 |---|---|
 | First run | 830 |
-| After the fixes in code (measured before the last two fixes) | 788 |
-| After writing the project's style into `.editorconfig` | 114 |
+| After the first fixes and after the project's style was written into `.editorconfig` | 114 |
+| After the second round | 20 |
 
-- **Gone through changes in the code (44).** Sixteen places formatted a number or a date with the system's culture. On a machine set to German, the result screen would have shown "12,5 S", and the date that names "today's ranking" depended on the system calendar. All now use the invariant culture. Twelve shader properties were set by name and now use cached ids. Three XML comments, six unused members, two unused parameters, one multiplication order and one unused `using` follow, and three more findings sat in the code that was deleted.
-- **Settled by configuration (672).** 509 of the remaining findings were names: private fields in `camelCase` without an underscore, public fields in Unity's `camelCase`, local constants in `PascalCase`. That is the style of the project, not a defect. The agent tried twice to express it as naming rules in `.editorconfig` and both attempts had no effect, so the naming inspection is turned off there with a comment that states the style. Two more style rules (`new Type()` written in full, and one namespace for the whole Unity project) are set the same way.
-- **Looked at and left (114).** For example "division by zero" on a count that always includes the current button, a resource that is optional by design, and 36 "can be private" suggestions. The reasons are listed in `docs/JUNIE_CONSULT.md`.
+- **Real defects found.** Sixteen places formatted a number or a date with the system's culture. On a machine set to German, the result screen would have shown "12,5 S", and the date that names "today's ranking" depended on the system calendar. All now use the invariant culture. Twelve shader properties were set by name and now use cached ids.
+- **Names that hid Unity's own.** Thirteen locals and parameters called `name`, `tag`, `light` or `renderer` hid members of `UnityEngine.Component`. Nothing was broken, but `name` inside a `MonoBehaviour` reads as the object's name. They were renamed (`connection`, `tagWidth`, `lamp`, `meshRenderer` and so on).
+- **Smaller API.** 26 constants, methods and properties that nothing outside their class uses are no longer public.
+- **Modern C# where it reads better.** Character ranges as patterns (`c is >= 'A' and <= 'Z' or >= '0' and <= '9'`), `?.` and `??`, `^1`, object initializers, `Array.Empty`.
+- **Settled by configuration (672).** 509 findings were names: private fields in `camelCase` without an underscore, public fields in Unity's `camelCase`, local constants in `PascalCase`. That is the style of the project, not a defect. The agent tried twice to express it as naming rules in `.editorconfig` and both attempts had no effect, so the naming inspection is turned off there with a comment that states the style. Two more style rules (`new Type()` written in full, and one namespace for the whole Unity project) are set the same way.
+- **An annotation instead of a suppression.** The bot's settings are assigned by the video capture test, which is outside the solution, so Rider reported them as never assigned. The class is marked `[PublicAPI]` (JetBrains.Annotations, which ships with Unity) with a comment that says who the caller is.
 
-**A view inside Rider.** The agent then showed the result as a page in the Air session view, next to the code: `air-ide ui present` takes a description of the page (A2UI messages) and Rider draws it with its own components. The description is in `docs/air-view/inspection-before-after.a2ui.json`, and this is the page as Rider drew it:
+The 20 that are left, and why:
+
+| Finding | Count | Why it stays |
+|---|---|---|
+| Can be private | 8 | Five are entry points that the agent's own check scripts call (`StartDemo`, `ApplyBooth`, `ApplyCamera`, `QueueJump`, `BigScreen.Eye`). Three are colours of a public palette. |
+| Convert to `using` declaration | 3 | The braces show how long a web request lives. |
+| Redundant default argument | 2 | `InputActionType.Value` and a date in a test about dates are written out on purpose. |
+| Division by zero | 1 | The divisor counts buttons in a row that always contains the current button. |
+| Unknown resource | 1 | `Sfx/crowd` is an optional file, and the code checks for null. |
+| Float equality | 1 | Compares a stored value with the one just assigned, to skip a redundant update. |
+| Redundant `return`, unused parameter | 2 | Both are in a method whose body exists only in the browser build (`#if UNITY_WEBGL`). |
+| Unused enum member | 1 | `FadeRight` is pattern 3 of the interface shader; the numbering has to stay. |
+| Unused return value | 1 | `GrayBox.Capsule` returns the object like its siblings. |
+
+`Tools/inspect.py` runs the inspection and compares the count of every kind of finding with `Tools/inspection-baseline.json`. It exits with an error when a kind has more findings than recorded.
+
+### Formatter: the code and Rider now agree
+
+`jb cleanupcode` with the profile "Built-in: Reformat Code" is Rider's formatter on the command line. The first run rewrote 42 files (1,664 lines added, 540 removed), because Rider's defaults are not this project's style (it wrapped the long drawing calls and added blank lines everywhere). The agent did not accept that, and did not give up on the formatter either: it wrote the project's formatting into `.editorconfig` (line length, blank lines, "keep the arrangement the author chose") and ran it again. Over four runs the added lines went 1,664, 582, 170, 168. The last 168 were accepted, because there the formatter was right: one statement per line, comments in one column, initializer braces on their own lines. A run on the result changes nothing.
+
+`.editorconfig` also says that `private` is not written. After that line was added, the methods Rider generated in Extract Method came without `private`, in the project's style, with no hand editing.
+
+### A view inside Rider
+
+The agent showed the inspection result as a page in the Air session view, next to the code: `air-ide ui present` takes a description of the page (A2UI messages) and Rider draws it with its own components. The description is in `docs/air-view/inspection-before-after.a2ui.json`, and this is the page as Rider drew it:
 
 ![The Air session view in Rider, showing inspection findings before and after](docs/air-view/inspection-before-after.png)
 
-(In the table, "Naming style: 0" means the naming inspection is switched off in `.editorconfig`, with the style written beside it, as described above.) The first attempt to show the page failed, because the machine was busy composing the video and the view did not start in time; it worked on the second try.
+The first attempt to show a page failed, because the machine was busy composing the video and the view did not start in time; it worked on the second try.
 
-**What it cost.** One inspection run was started while a video was being captured. The capture depends on real time, so that run of the bot came out different (it delivered all eleven drinks) and the capture had to be repeated on an idle machine.
+### What it cost, and how it was checked
 
-**Checks after the changes.** All 64 repository tests pass (34 Edit Mode, 30 Play Mode), run through the Unity CLI with the sound off, and the browser and Windows builds were made again.
+- One inspection run was started while a video was being captured. The capture depends on real time, so that run of the bot came out different (it delivered all eleven drinks) and the capture had to be repeated on an idle machine.
+- One of the agent's own scripted renames (not Rider's) also changed `name` inside an object initializer. The compiler caught it.
+- After the last change: all 64 repository tests pass (34 Edit Mode, 30 Play Mode), run through the Unity CLI with the sound off; the formatter changes nothing; the browser and Windows builds were made again.
 
-To repeat the inspection: open the project once in Unity or Rider so that `ping-game.sln` exists, then run `dotnet tool install -g JetBrains.ReSharper.GlobalTools` and `jb inspectcode ping-game.sln --output=inspect.sarif --format=Sarif --severity=SUGGESTION --no-build`.
+To repeat: open the project once in Unity or Rider so that `ping-game.sln` exists, run `dotnet tool install -g JetBrains.ReSharper.GlobalTools`, then `python Tools/inspect.py`.
 
-## What was not used
+## Junie
 
-- **Junie** had not been used when this page was written. A brief that asks it to review the pause menu and the inspection decisions is in [docs/JUNIE_CONSULT.md](docs/JUNIE_CONSULT.md). The agent could not start a Junie session from its own session (the IDE answered that it knows no such agent), so that step is the developer's.
+- `.junie/guidelines.md` holds the rules of this project for Junie: what must not be broken (licences, no direct start of Unity, no sound), how to check a change with the tests, the inspection and the formatter, and the code style.
+- **Junie itself had not been run when this page was written.** The agent could not start a Junie session from its own session (the IDE answered that it knows no such agent), so that step is the developer's. The brief for it is [docs/JUNIE_CONSULT.md](docs/JUNIE_CONSULT.md): review the pause menu, give a second opinion on the 20 findings that were left, and write the naming rules that the agent failed to write.
 - No code was generated by any other AI tool.
 
 ## Decisions made by the person

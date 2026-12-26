@@ -114,9 +114,10 @@ Unity, C#, Universal Render Pipeline, JetBrains Rider, JetBrains Air, Unity CLI,
 
 - **JetBrains Rider 2026.3** was the IDE, with the Unity project open the whole time.
 - **JetBrains Air** (an AI agent session inside Rider) wrote the game, the tests and the build scripts, ran them, read the results and fixed what it found. The developer directed the work and played every build.
-- **Rider's refactorings**, called by the agent through the IDE tools of the Air session: Safe Delete removed six unused members, Change Signature removed two unused parameters and updated their call sites, and Extract Method split the pause menu's input handling (two extractions by Rider; the third was refused by the IDE and done by hand).
-- **JetBrains code inspections** (`jb inspectcode`, ReSharper Command Line Tools 2026.3.2, the inspection engine Rider uses): 830 findings on the first run, 114 after. 44 went away through changes in the code, for example 16 places where a number or a date was formatted with the system's culture, which would have shown "12,5 S" on some machines. The rest were settled by writing the project's code style into `.editorconfig`, so that Rider checks the style the project really uses.
+- **Rider's refactorings**, called by the agent through the IDE tools of the Air session: 31 in all. Extract Method (16) split the four longest methods of the game, for example the result screen from 119 lines to 41. Safe Delete (10), Rename (3) and Change Signature (2) did the rest. When two fields that Unity saves in the scene were renamed, Rider added `FormerlySerializedAs` by itself.
+- **JetBrains code inspections** (`jb inspectcode`, the inspection engine Rider uses): 830 findings on the first run, 20 now, each of the 20 with a written reason. They found real defects, for example 16 places where a number or a date was formatted with the system's culture, which would have shown "12,5 S" on some machines. `Tools/inspect.py` fails when a kind of finding grows.
+- **Rider's formatter** (`jb cleanupcode`): the project's formatting style was written into `.editorconfig` over four runs, until the formatter and the code agreed. A run now changes nothing.
 - **An Air view** in Rider shows the inspection result before and after (`docs/air-view/`).
-- **Junie** had not been used at the time of writing. A review brief for it is in `docs/JUNIE_CONSULT.md`.
+- **Junie**: the project's rules for it are in `.junie/guidelines.md`, and a review brief is in `docs/JUNIE_CONSULT.md`. Junie itself had not been run at the time of writing.
 
-The full account, including what failed and what was not done, is in AI_SHOWCASE.md and DEVLOG_en.md. The `.idea` folder and `.editorconfig` are in the repository.
+The full account, including what failed and what was not done, is in AI_SHOWCASE.md and DEVLOG_en.md. The `.idea` folder, the `.junie` folder and `.editorconfig` are in the repository.

@@ -158,16 +158,66 @@ def job(args):
     return n
 
 
+# 盛り上げのために足す歓声と拍手。どれもゲームに入っている CC0 の素材（CREDITS.md に出どころがある）。
+# (時刻, 冒頭からの時刻か本編の時刻か, 素材, 大きさdB)
+ASSETS = os.path.join(HERE, "..", "..", "Assets", "Resources").replace("\\", "/")
+# 拍手は、台詞のすき間に置く。台詞に重なる分は下で小さくする
+ACCENTS = [(1.15, "video", "Crowd/ouch_2", -18, 0),          # 冒頭の転倒
+           (3.45, "video", "Crowd/applause_2", -19, 1.7), (3.7, "video", "Crowd/whistle", -22, 1.4),   # 題名へ切り替わる
+           (12.0, "main", "Music/cheer", -19, 0),             # 走り出す
+           (36.8, "main", "Crowd/ooh_3", -18, 0),             # ping 500
+           (49.3, "main", "Crowd/applause", -19, 3.5),        # 1回が終わる
+           (65.1, "main", "Crowd/applause_3", -21, 2.7),      # 最後の題名の前
+           (75.5, "main", "Music/cheer_long", -17, 0), (76.0, "main", "Crowd/whistle", -21, 0)]     # しめくくり
+# 区間ごとの、ゲームの音（曲と会場）の持ち上げ（本編の時刻, dB）。静かな題名と結果の画面で曲が聞こえるようにする
+BED_GAIN = [(0.0, 4.5), (11.5, 4.5), (12.5, 0.0), (46.8, 0.0), (48.0, 3.5), (66.5, 3.5), (67.5, 5.0), (999.0, 5.0)]
+
+
+def clip(name):
+    from scipy.signal import resample_poly
+    a, rate = sf.read(f"{ASSETS}/{name}.ogg", dtype="float32", always_2d=True)
+    if a.shape[1] == 1: a = np.repeat(a, 2, axis=1)
+    if rate != RATE: a = resample_poly(a, RATE, rate, axis=0).astype(np.float32)
+    return a[:, :2]
+
+
+def bands(x):
+    """低い音・声の帯域・高い音に分ける。3つを足すと元に戻る。"""
+    from scipy.signal import butter, sosfiltfilt
+    low = sosfiltfilt(butter(2, 220, "low", fs=RATE, output="sos"), x, axis=0).astype(np.float32)
+    high = sosfiltfilt(butter(2, 4500, "high", fs=RATE, output="sos"), x, axis=0).astype(np.float32)
+    return low, x - low - high, high
+
+
+def db(x):
+    return round(float(20 * np.log10(np.sqrt(np.mean(x ** 2)) + 1e-9)), 1)
+
+
 def audio(plan):
     game = np.fromfile(V + "/audio.f32", dtype=np.float32).reshape(-1, 2)
     per = RATE // FPS
+    # 曲が小さい題名・結果の画面は、ゲームの音を持ち上げる
+    t = np.arange(len(game)) / RATE
+    game = game * (10 ** (np.interp(t, [g[0] for g in BED_GAIN], [g[1] for g in BED_GAIN]) / 20))[:, None].astype(np.float32)
     piece = game[COLD_FROM * per:(COLD_TO + 1) * per]
     slow = np.stack([np.interp(np.arange(0, len(piece), 0.5), np.arange(len(piece)), piece[:, c]) for c in range(2)], axis=1).astype(np.float32)
     bed = np.concatenate([slow * 0.7, game])[:TOTAL * per]
     bed = np.concatenate([bed, np.zeros((max(0, TOTAL * per - len(bed)), 2), np.float32)])
-    level = np.sqrt(np.mean(game ** 2))
-    bed *= 10 ** (-24 / 20) / (level + 1e-9)           # ゲームの音は平均 -24dB にそろえる
-    duck = np.ones(len(bed), np.float32)
+    bed *= 10 ** (-20.5 / 20) / (np.sqrt(np.mean(bed ** 2)) + 1e-9)       # ゲームの音は平均 -20.5dB にそろえる
+    # 足す歓声と拍手
+    crowd = np.zeros_like(bed)
+    for at, base, name, level, seconds in ACCENTS:
+        a = clip(name)
+        if seconds > 0: a = a[:int(seconds * RATE)]
+        a = a * (10 ** (level / 20) / (np.sqrt(np.mean(a ** 2)) + 1e-9))
+        edge = int(0.04 * RATE)
+        a[:edge] *= np.linspace(0, 1, edge)[:, None]
+        tail = min(len(a), int(0.5 * RATE))
+        a[-tail:] *= np.linspace(1, 0, tail)[:, None]
+        i = int((at + (OFF if base == "main" else 0.0)) * RATE)
+        a = a[:max(0, len(crowd) - i)]
+        crowd[i:i + len(a)] += a
+    duck = np.zeros(len(bed), np.float32)          # 1 のとき、声が鳴っている
     voice = np.zeros_like(bed)
     for p in plan:
         a, rate = sf.read(f"{V}/voice/timed/{p['key']}.wav", dtype="float32")
@@ -175,17 +225,30 @@ def audio(plan):
         a = a[:max(0, len(bed) - i)]
         voice[i:i + len(a)] += a[:, None] * 1.25
         lo, hi = max(0, i - int(0.15 * RATE)), min(len(bed), i + len(a) + int(0.25 * RATE))
-        duck[lo:hi] = 0.4
+        duck[lo:hi] = 1.0
     kernel = np.ones(int(0.12 * RATE), np.float32) / int(0.12 * RATE)
-    duck = np.convolve(duck, kernel, mode="same")
-    mix = bed * duck[:, None] + voice
+    duck = np.convolve(duck, kernel, mode="same")[:, None]
+    # 声が鳴っている間は、声と重なる帯域だけを深く下げる。低い音（拍）と高い音は残して、曲が聞こえ続けるようにする
+    low, mid, high = bands(bed)
+    under = low * (1 - 0.25 * duck) + mid * (1 - 0.62 * duck) + high * (1 - 0.4 * duck)
+    # 拍手や歓声は子音を隠しやすいので、声の間は全体を下げる
+    under = under + crowd * (1 - 0.72 * duck)
+    mix = under + voice
     fade = int(1.5 * RATE)
     mix[-fade:] *= np.linspace(1, 0, fade)[:, None]
     mix[:int(0.05 * RATE)] *= np.linspace(0, 1, int(0.05 * RATE))[:, None]
-    mix = np.tanh(mix * 1.1) / 1.1
-    peak = np.max(np.abs(mix))
-    print("game level dB", round(20 * np.log10(level + 1e-9), 1), "mix peak", round(float(peak), 3), "seconds", round(len(mix) / RATE, 2))
-    sf.write(V + "/mix.wav", mix, RATE)
+    mix = np.tanh(mix * 1.1) / 1.1 * 0.93      # 圧縮したあとの山が -1dB を超えないように、少し下げておく
+    speaking = duck[:, 0] > 0.9
+    _, under_mid, _ = bands(under)
+    print("while speaking: voice dB", db(voice[speaking]), "everything else dB", db(under[speaking]), "its voice band dB", db(under_mid[speaking]))
+    print("between lines: everything else dB", db(under[duck[:, 0] < 0.1]), "| mix peak", round(float(np.max(np.abs(mix))), 3), "seconds", round(len(mix) / RATE, 2))
+    sf.write(V + "/mix.wav", mix.astype(np.float32), RATE)
+
+
+def mux():
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-i", V + "/out/o%05d.jpg", "-i", V + "/mix.wav",
+                    "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "256k",
+                    "-movflags", "+faststart", "-shortest", V + "/server-lag-video.mp4"], check=True)
 
 
 if __name__ == "__main__":
@@ -195,6 +258,9 @@ if __name__ == "__main__":
         print("cold frames", COLD, "offset", OFF, "main frames", MAIN, "total s", round(TOTAL / FPS, 2))
         for p in plan:
             print(f"{p['key']} {SPEAKER[p['voice']][0]:5s} {p['start'] - OFF:6.2f} -> {p['end'] - OFF:6.2f} late {p['late']:4.2f} | {p['line']}")
+    elif mode == "audio":      # 絵はそのままで、音だけ作り直す
+        audio(plan)
+        mux()
     elif mode == "frames":
         os.makedirs(V + "/preview", exist_ok=True)
         for n in [int(x) for x in sys.argv[2].split(",")]:
@@ -206,7 +272,5 @@ if __name__ == "__main__":
             for n in pool.imap_unordered(job, [(n, plan) for n in range(TOTAL)], chunksize=20):
                 pass
         audio(plan)
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-i", V + "/out/o%05d.jpg", "-i", V + "/mix.wav",
-                        "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
-                        "-movflags", "+faststart", "-shortest", V + "/server-lag-video.mp4"], check=True)
+        mux()
         print("done", TOTAL / FPS)

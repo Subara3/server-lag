@@ -8,6 +8,7 @@ Built for the Cloud9 x JetBrains "Sky's The Limit" Hackathon, Category 3 (Event 
 
 - **Play in the browser:** https://subara3.com/freegame/server-lag/ (keyboard and mouse, a gamepad, or touch on a phone held sideways)
 - **Windows build:** see [Releases](https://github.com/Subara3/server-lag/releases)
+- **Video (1:44):** https://youtu.be/s5lxyN4QXno
 
 > "Server" means both the person who serves drinks and the machine you are lagging against.
 

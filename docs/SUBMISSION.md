@@ -19,7 +19,7 @@ Category 3: Event Mini Game
 - Play in the browser: https://subara3.com/freegame/server-lag/
 - Source: https://github.com/Subara3/server-lag
 - Windows build: https://github.com/Subara3/server-lag/releases/latest
-- Video: (YouTube address)
+- Video: https://youtu.be/s5lxyN4QXno
 
 ## Video on YouTube (title and description)
 
@@ -154,6 +154,6 @@ The hackathon asks how thoroughly the JetBrains tools were used. This project bu
 
 **The formatter ended style arguments.** The project's formatting style was written into `.editorconfig` over four runs of Rider's formatter (`jb cleanupcode`), until the formatter and the code agreed. A run now changes nothing, so a later change, by a person or by an agent, can be brought to the same style with one command.
 
-**Junie was part of the build, first as the second pair of eyes, then as a second pair of hands.** It reviewed the finished code read-only (Junie CLI, with the brief in `docs/JUNIE_CONSULT.md`; its answer is `docs/JUNIE_REVIEW.md`). It confirmed that the refactorings had not changed behaviour, and found two real defects in edge cases, a mistake in our own notes and a weakness in the inspection script. All four were fixed the same day. Then it implemented two items of its own review (`docs/JUNIE_TASK.md`, `docs/JUNIE_CHANGES.md`): ten Play Mode tests for the boundaries it had named, and two fixes in the pause menu. Its first version passed every test and failed the JetBrains inspection with five new findings; they went back to the same Junie session and were fixed. The project's rules for Junie are in `.junie/guidelines.md`. Junie did not write the rest of the game. That is a fair picture of where each tool belongs: Air builds, Rider keeps the code safe to change, and the inspections and Junie catch what the builder missed.
+**Junie was part of the build, first as the second pair of eyes, then as a second pair of hands.** It reviewed the finished code read-only (Junie CLI, with the brief in `docs/JUNIE_CONSULT.md`; its answer is `docs/JUNIE_REVIEW.md`). It confirmed that the refactorings had not changed behaviour, and found two real defects in edge cases, a mistake in the project's own notes and a weakness in the inspection script. All four were fixed the same day. Then it implemented two items of its own review (`docs/JUNIE_TASK.md`, `docs/JUNIE_CHANGES.md`): ten Play Mode tests for the boundaries it had named, and two fixes in the pause menu. Its first version passed every test and failed the JetBrains inspection with five new findings; they went back to the same Junie session and were fixed. The project's rules for Junie are in `.junie/guidelines.md`. Junie did not write the rest of the game. That is a fair picture of where each tool belongs: Air builds, Rider keeps the code safe to change, and the inspections and Junie catch what the builder missed.
 
 Everything claimed here can be checked in the repository: the `.idea` folder, `.junie/guidelines.md`, `.editorconfig`, the inspection script, the Junie brief, review and changes, and AI_SHOWCASE.md, which also records what was not used and what failed. The longer account is in AI_SHOWCASE.md and DEVLOG_en.md.

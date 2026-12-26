@@ -170,7 +170,7 @@ Windows版は自分のアドレスを知らないので、サイトのアドレ�
 | 説明文（英語） | `README.md` を元にする |
 | 作り方の短い説明 | `AI_SHOWCASE.md` を元にする |
 | ボーナス賞の文章 | `AI_SHOWCASE.md` と `DEVLOG.md` を元にする |
-| 画像（ギャラリー） | `docs/media/` の `title.jpg`（表紙向き）、`play.jpg`、`ping400.jpg`、`spill.jpg`、`result.jpg`、`name-entry.jpg`、`pause.jpg`、`spill.gif`（転ぶ瞬間）。どれもゲームの画面そのもの |
+| 画像（ギャラリー） | `docs/media/` の `cover-3x2.jpg`（表紙用、3:2）、`title.jpg`、`play.jpg`、`ping400.jpg`、`spill.jpg`、`result.jpg`、`name-entry.jpg`、`pause.jpg`、`spill.gif`（転ぶ瞬間）。どれもゲームの画面そのもの |
 
 欄の名前と数は、提出フォームを開いて確かめること（フォームそのものはまだ見ていない）。
 締切は日本時間 2027-01-13 4:00。

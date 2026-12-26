@@ -215,4 +215,22 @@ Junie: reviewed the finished code read-only (docs/JUNIE_CONSULT.md, docs/JUNIE_R
 Evidence in the repository: the .idea folder, .junie/guidelines.md, .editorconfig, Tools/inspect.py, DEVLOG_en.md (day-by-day record) and AI_SHOWCASE.md (which also records what was not used and what failed).
 ```
 
-Left for the submitter to fill in: submitter type, organization name, country of residence, province, the question about AI tools, the two survey questions, and the three eligibility boxes.
+- AI tools: JetBrains Air (the agent session inside Rider), Junie, Kyutai Pocket TTS for the announcer voice, faster-whisper to check the generated lines, and a chat assistant for advice on the wording of the submission text. No image or music generator was used.
+
+"Describe your contribution" (public, on the project page):
+
+```
+Solo project. The concept, lag itself as the whole game, is mine, and so is every call on feel, difficulty, sound and licences. I played every build and decided what stayed. The code was written by an AI coding agent in a JetBrains Air session inside Rider, working to my direction; Junie reviewed the result and then wrote ten tests and two fixes of its own. What I brought was the booth-first design, the final say on the tuning, and the refusal to ship anything I had not played.
+```
+
+Left for the submitter to fill in: submitter type, organization name, country of residence, province, the two survey questions, and the three eligibility boxes.
+
+## Texts that are ready but not posted
+
+Pinned comment under the video:
+
+```
+SERVER LAG is a two-minute booth game: every drink you deliver makes your own ping worse, up to 999 ms. Play it in the browser (touch controls on phones): https://subara3.com/freegame/server-lag/ How far up the ping ladder can you get? Built for the Cloud9 x JetBrains hackathon, Category 3. Source: https://github.com/Subara3/server-lag
+```
+
+Thumbnail for the video: `docs/media/youtube-thumb.jpg` (1280x720, the ping 999 capture).

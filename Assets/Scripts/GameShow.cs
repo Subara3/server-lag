@@ -113,7 +113,7 @@ namespace PingGame
         /// <summary>名前が決まったときに呼ばれる（飛ばしたときは呼ばれない）。</summary>
         public event Action<string> NameEntered;
         /// <summary>いまの回の名前。入れていなければ空。</summary>
-        public string PlayerName => LastRun != null && LastRun.name != null ? LastRun.name : "";
+        public string PlayerName => LastRun?.name ?? "";
         /// <summary>名前入力が出ている間と、閉じた直後。この間は、決定キーでやり直しを始めない。</summary>
         public bool NameBusy => Names != null && (Names.Active || Time.unscaledTime - Names.ClosedAt < 0.4f);
 
@@ -246,7 +246,7 @@ namespace PingGame
         // 結果の画面に入ったとき（順位が決まったあと）
         void ShowResult()
         {
-            bool ranked = ClearedPing > 0 && Rank >= 1 && Rank <= NameEntry.TopRanks;
+            bool ranked = ClearedPing > 0 && Rank is >= 1 and <= NameEntry.TopRanks;
             if (ranked && Rank == 1 && RankOutOf > 1)
             {
                 Sfx.PlayFanfare();
@@ -289,8 +289,8 @@ namespace PingGame
         void ReadJump()
         {
             if (Autopilot != null || LossActive || Elapsed < 0.25f) return;
-            bool pressed = Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame;
-            if (Gamepad.current != null && Gamepad.current.buttonSouth.wasPressedThisFrame) pressed = true;
+            bool pressed = (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame)
+                || (Gamepad.current != null && Gamepad.current.buttonSouth.wasPressedThisFrame);
             if (pressed) QueueJump();
         }
 
@@ -360,7 +360,7 @@ namespace PingGame
             {
                 nameAsked = true;
                 bool wanted = Booth == null || Booth.nameEntry;
-                if (askName && wanted && !IsDemo && LastRun != null && ClearedPing > 0 && Rank >= 1 && Rank <= NameEntry.TopRanks) Names.Open(Rank);
+                if (askName && wanted && !IsDemo && LastRun != null && ClearedPing > 0 && Rank is >= 1 and <= NameEntry.TopRanks) Names.Open(Rank);
             }
         }
 

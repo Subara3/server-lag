@@ -1,3 +1,4 @@
+using JetBrains.Annotations;
 using UnityEngine;
 
 namespace PingGame
@@ -8,6 +9,8 @@ namespace PingGame
     /// foresight が 0 のときは「いま体がある場所」から舵を切る（遅れを考えない人）。
     /// 1 のときは「送った入力が全部届いたときの場所」から舵を切る（遅れを読める人）。
     /// </summary>
+    // The knobs are public for callers outside the solution: the video capture test in Tools/video sets them.
+    [PublicAPI]
     public class Bot
     {
         public float foresight = 1f;

@@ -112,8 +112,7 @@ namespace PingGame
             fonts[(int)FontKind.Label] = LoadFont("BarlowCondensed-SemiBold");
             for (int i = 0; i < fonts.Length; i++)
             {
-                textMaterials[i] = new Material(Look.FindShader("UiText")) { name = "UI Text " + (FontKind)i };
-                textMaterials[i].mainTexture = fonts[i].material.mainTexture;
+                textMaterials[i] = new Material(Look.FindShader("UiText")) { name = "UI Text " + (FontKind)i, mainTexture = fonts[i].material.mainTexture };
             }
 
             unitQuad = new Mesh { name = "UI Picture" };
@@ -227,7 +226,7 @@ namespace PingGame
 
         public void Pop()
         {
-            current = stack[stack.Count - 1];
+            current = stack[^1];
             stack.RemoveAt(stack.Count - 1);
         }
 
@@ -335,11 +334,11 @@ namespace PingGame
                 Mesh mesh = new Mesh { name = "UI Shapes" };
                 mesh.MarkDynamic();
                 go.AddComponent<MeshFilter>().sharedMesh = mesh;
-                MeshRenderer renderer = go.AddComponent<MeshRenderer>();
-                renderer.sharedMaterial = shapeMaterial;
-                renderer.shadowCastingMode = ShadowCastingMode.Off;
-                renderer.receiveShadows = false;
-                batches.Add(new Batch { renderer = renderer, mesh = mesh });
+                MeshRenderer meshRenderer = go.AddComponent<MeshRenderer>();
+                meshRenderer.sharedMaterial = shapeMaterial;
+                meshRenderer.shadowCastingMode = ShadowCastingMode.Off;
+                meshRenderer.receiveShadows = false;
+                batches.Add(new Batch { renderer = meshRenderer, mesh = mesh });
             }
             Batch batch = batches[batchCount++];
             batch.mesh.Clear();
@@ -409,17 +408,17 @@ namespace PingGame
             text.transform.localPosition = position;
             text.transform.localRotation = Quaternion.Euler(0f, 0f, -degrees);
 
-            MeshRenderer renderer = label.renderer;
+            MeshRenderer meshRenderer = label.renderer;
             Material material = textMaterials[(int)kind];
-            if (renderer.sharedMaterial != material) renderer.sharedMaterial = material;
+            if (meshRenderer.sharedMaterial != material) meshRenderer.sharedMaterial = material;
             if (label.skew != skew)
             {
                 label.skew = skew;
                 block.SetFloat(SkewId, skew);
-                renderer.SetPropertyBlock(block);
+                meshRenderer.SetPropertyBlock(block);
             }
-            renderer.sortingOrder = order++;
-            renderer.enabled = true;
+            meshRenderer.sortingOrder = order++;
+            meshRenderer.enabled = true;
         }
 
         /// <summary>ずらした濃い色の影をつけた文字。</summary>

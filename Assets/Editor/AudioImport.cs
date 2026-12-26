@@ -11,9 +11,9 @@ namespace PingGame.EditorTools
     /// </summary>
     public class AudioImport : AssetPostprocessor
     {
-        public const string Folder = "Assets/Resources/Music/";
-        public const string CrowdFolder = "Assets/Resources/Crowd/";
-        public const string VoiceFolder = "Assets/Resources/Voice/";
+        const string Folder = "Assets/Resources/Music/";
+        const string CrowdFolder = "Assets/Resources/Crowd/";
+        const string VoiceFolder = "Assets/Resources/Voice/";
 
         // 設定を変えたら数を上げる（上げると、音声が取り込み直される）
         public override uint GetVersion()

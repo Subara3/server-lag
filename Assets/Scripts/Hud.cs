@@ -134,13 +134,13 @@ namespace PingGame
 
             float alpha = Mathf.Clamp01((fun.ToastUntil - now) / 0.3f) * Mathf.Clamp01((now - fun.ToastAt) / 0.1f);
             const float Size = 24f, Y = 212f;
-            float tag = ui.Measure(fun.ToastTag, 19f, Label) + 30f;
-            float width = ui.Measure(fun.Toast, Size, Label) + tag + 44f;
+            float tagWidth = ui.Measure(fun.ToastTag, 19f, Label) + 30f;
+            float width = ui.Measure(fun.Toast, Size, Label) + tagWidth + 44f;
             float x = (ui.Width - width) * 0.5f;
             ui.Slab(new Rect(x, Y, width, 34f), new Color(Ink.r, Ink.g, Ink.b, 0.86f * alpha));
-            ui.Slab(new Rect(x, Y, tag, 34f), new Color(Cyan.r, Cyan.g, Cyan.b, alpha));
+            ui.Slab(new Rect(x, Y, tagWidth, 34f), new Color(Cyan.r, Cyan.g, Cyan.b, alpha));
             ui.Text(fun.ToastTag, x + 15f, Y + 6f, 19f, new Color(Ink.r, Ink.g, Ink.b, alpha), TextAnchor.UpperLeft, Label, 0f);
-            ui.Text(fun.Toast, x + tag + 18f, Y + 4f, Size, new Color(Paper.r, Paper.g, Paper.b, alpha), TextAnchor.UpperLeft, Label, 0f);
+            ui.Text(fun.Toast, x + tagWidth + 18f, Y + 4f, Size, new Color(Paper.r, Paper.g, Paper.b, alpha), TextAnchor.UpperLeft, Label, 0f);
         }
 
         // その日の回数、1回の平均の長さ、どの段階まで届いたかの分布
@@ -231,8 +231,7 @@ namespace PingGame
             }
 
             // 減った分を少しの間だけ白く残してから縮める
-            if (game.Drink > drinkGhost) drinkGhost = game.Drink;
-            else drinkGhost = Mathf.MoveTowards(drinkGhost, game.Drink, Time.unscaledDeltaTime * 45f);
+            drinkGhost = game.Drink > drinkGhost ? game.Drink : Mathf.MoveTowards(drinkGhost, game.Drink, Time.unscaledDeltaTime * 45f);
             drinkBefore = game.Drink;
         }
 
@@ -399,7 +398,7 @@ namespace PingGame
         void DrawDemo(float w)
         {
             // 段階が上がったときの帯（上のほう）と重ならない高さに置く
-            ui.Push(new Vector2(w * 0.5f, 334f), -4f, 1f);
+            ui.Push(new Vector2(w * 0.5f, 334f), -4f);
             ui.Slab(new Rect(w * 0.5f - 164f, 296f, 340f, 84f), Hot);
             ui.Slab(new Rect(w * 0.5f - 176f, 286f, 340f, 84f), Ink);
             ui.Text("DEMO PLAY", w * 0.5f - 2f, 292f, 64f, Hot, TextAnchor.UpperCenter);
@@ -694,8 +693,8 @@ namespace PingGame
 
             ui.Text("DELIVERED!  YOUR CONNECTION GOT WORSE", w * 0.5f - 330f, Y + 8f, 18f, accent, TextAnchor.UpperLeft, Label, 0f);
             ui.Text("PING " + game.Ping, w * 0.5f - 336f, Y + 18f, 76f, Paper);
-            string name = RankName(game.Ping).ToUpperInvariant();
-            ui.TextShadow(name, w * 0.5f + 20f, Y + 40f, 40f, accent, Ink, TextAnchor.UpperLeft, Display, Ui.Slant, 2f);
+            string rankName = RankName(game.Ping).ToUpperInvariant();
+            ui.TextShadow(rankName, w * 0.5f + 20f, Y + 40f, 40f, accent, Ink, TextAnchor.UpperLeft, Display, Ui.Slant, 2f);
             ui.Pop();
         }
 
@@ -710,7 +709,7 @@ namespace PingGame
                 float rise = EaseOut(t / 0.5f) * 34f;
                 float alpha = 1f - Mathf.Clamp01((t - 0.7f) / 0.4f);
                 Color color = new Color(Red.r, Red.g, Red.b, alpha);
-                ui.TextShadow("-" + Mathf.RoundToInt(spillAmount) + "%", w * 0.5f + 300f, 640f - rise, 44f, color, new Color(Ink.r, Ink.g, Ink.b, alpha), TextAnchor.UpperLeft);
+                ui.TextShadow("-" + Mathf.RoundToInt(spillAmount) + "%", w * 0.5f + 300f, 640f - rise, 44f, color, new Color(Ink.r, Ink.g, Ink.b, alpha));
             }
         }
 
@@ -749,7 +748,7 @@ namespace PingGame
             if (t < 0f || t > duration) return;
             float hit = Mathf.Clamp01(t / 0.12f);
             float scale = Mathf.Lerp(2.4f, 1f, hit * hit);
-            if (t > 0.12f && t < 0.22f) scale = 1f + 0.08f * Mathf.Sin((t - 0.12f) / 0.1f * Mathf.PI);
+            if (t is > 0.12f and < 0.22f) scale = 1f + 0.08f * Mathf.Sin((t - 0.12f) / 0.1f * Mathf.PI);
             float alpha = Mathf.Clamp01(t / 0.06f) * (1f - Mathf.Clamp01((t - (duration - 0.25f)) / 0.25f));
             Color c = new Color(color.r, color.g, color.b, alpha);
             Color s = new Color(shadow.r, shadow.g, shadow.b, alpha);
@@ -797,7 +796,7 @@ namespace PingGame
                 // 行き先のほうを指す矢印
                 Vector2 direction = (p - clamped).sqrMagnitude > 0.01f ? (p - clamped).normalized : Vector2.down;
                 float degrees = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
-                ui.Push(c, degrees, 1f);
+                ui.Push(c, degrees);
                 ui.Triangle(c + new Vector2(32f, 0f), c + new Vector2(-4f, -24f), c + new Vector2(-4f, 24f), Ink);
                 ui.Triangle(c + new Vector2(24f, 0f), c + new Vector2(0f, -16f), c + new Vector2(0f, 16f), Hot);
                 ui.Pop();
@@ -877,10 +876,10 @@ namespace PingGame
         void DrawRankAndName(string headline)
         {
             float nameX = 60f + ui.Measure(headline, 112f) + 50f;
-            string name = "CONNECTION: " + RankName(game.ClearedPing).ToUpperInvariant();
-            float nameWidth = ui.Measure(name, 30f) + 50f;
+            string connection = "CONNECTION: " + RankName(game.ClearedPing).ToUpperInvariant();
+            float nameWidth = ui.Measure(connection, 30f) + 50f;
             ui.Slab(new Rect(nameX, 30f, nameWidth, 44f), Hot);
-            ui.Text(name, nameX + 30f, 34f, 30f, Ink);
+            ui.Text(connection, nameX + 30f, 34f, 30f, Ink);
             if (game.Rank > 0)
             {
                 string rank = "#" + game.Rank;
@@ -908,7 +907,7 @@ namespace PingGame
             if (game.Card != null && game.Card.Texture != null)
             {
                 Rect card = new Rect(w - 372f, 204f, 344f, 180.6f);
-                ui.Push(card.center, 2.5f, 1f);
+                ui.Push(card.center, 2.5f);
                 ui.Box(new Rect(card.x + 8f, card.y + 10f, card.width, card.height + 34f), new Color(0f, 0f, 0f, 0.45f));
                 ui.Box(new Rect(card.x - 8f, card.y - 8f, card.width + 16f, card.height + 42f), Paper);
                 ui.Image(card, game.Card.Texture);
@@ -978,7 +977,7 @@ namespace PingGame
         {
             if (game.Board == null) return y;
             List<RunRecord> top = game.Board.Top(Leaderboard.Today, 5);
-            return DrawRows(x, y, title, top, game.LastRun != null ? game.LastRun.number : 0);
+            return DrawRows(x, y, title, top, game.LastRun?.number ?? 0);
         }
 
         // 順位表を描く。mineNumber の回を白地にする（0なら無し）。下の端の位置を返す。

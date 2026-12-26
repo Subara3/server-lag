@@ -13,11 +13,11 @@ namespace PingGame
     /// </summary>
     public class NameEntry : MonoBehaviour
     {
-        public const int MaxLength = 6;
+        const int MaxLength = 6;
         /// <summary>今日の順位がこの位までなら、名前を聞く。</summary>
         public const int TopRanks = 5;
         /// <summary>開いたときに入っている名前。</summary>
-        public const string DefaultName = "YOU";
+        const string DefaultName = "YOU";
         const float IdleSeconds = 20f;
 
         const float KeyWidth = 58f, KeyHeight = 50f, Gap = 8f;
@@ -83,7 +83,7 @@ namespace PingGame
             System.Text.StringBuilder name = new System.Text.StringBuilder();
             foreach (char c in raw.ToUpperInvariant())
             {
-                if ((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9')) name.Append(c);
+                if (c is >= 'A' and <= 'Z' or >= '0' and <= '9') name.Append(c);
                 if (name.Length >= MaxLength) break;
             }
             string cleaned = name.ToString();
@@ -99,7 +99,7 @@ namespace PingGame
         {
             if (!Active) return;
             c = char.ToUpperInvariant(c);
-            if (!((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9'))) return;
+            if (c is not (>= 'A' and <= 'Z' or >= '0' and <= '9')) return;
             lastInputAt = Time.unscaledTime;
             // 最初の1文字で、入っていた名前（YOU）を消して空から始める
             if (Untouched)
@@ -133,8 +133,8 @@ namespace PingGame
                 Skip();
                 return;
             }
-            string name = Clean(Text);
-            if (name.Length == 0)
+            string cleaned = Clean(Text);
+            if (cleaned.Length == 0)
             {
                 Text = "";
                 Untouched = false;
@@ -142,7 +142,7 @@ namespace PingGame
                 if (game != null) game.Sfx.PlayBack();
                 return;
             }
-            Close(name);
+            Close(cleaned);
         }
 
         public void Skip()
@@ -151,11 +151,11 @@ namespace PingGame
             Close("");
         }
 
-        void Close(string name)
+        void Close(string entered)
         {
             Active = false;
             ClosedAt = Time.unscaledTime;
-            Done?.Invoke(name);
+            Done?.Invoke(entered);
         }
 
         void Update()

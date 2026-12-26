@@ -13,8 +13,8 @@ namespace PingGame
     /// </summary>
     public class Ads : MonoBehaviour
     {
-        public const int WideWidth = 1024, WideHeight = 128;
-        public const int TallWidth = 560, TallHeight = 600;
+        const int WideWidth = 1024, WideHeight = 128;
+        const int TallWidth = 560, TallHeight = 600;
 
         public enum Motif { Mug, Pizza, Pigeon, Wifi, Bolt, Bed, Badge, Keys, Plus, Initial }
 
@@ -234,8 +234,8 @@ namespace PingGame
 
             // 売り文句
             y += 14f;
-            string[] tag = ui.Measure(ad.tagline, 46f, Label) > w - 80f ? TwoLines(ad.tagline) : new[] { ad.tagline };
-            foreach (string line in tag)
+            string[] taglineLines = ui.Measure(ad.tagline, 46f, Label) > w - 80f ? TwoLines(ad.tagline) : new[] { ad.tagline };
+            foreach (string line in taglineLines)
             {
                 float tagSize = Fit(line, 46f, w - 60f, Label);
                 ui.Text(line, middle, y, tagSize, ad.ink, TextAnchor.UpperCenter, Label, 0f);
@@ -435,18 +435,18 @@ namespace PingGame
 
         IEnumerator LoadList(string[] names, List<Texture> into)
         {
-            foreach (string name in names)
+            foreach (string imageName in names)
             {
-                using (UnityWebRequest request = UnityWebRequestTexture.GetTexture(UrlFor(name), true))
+                using (UnityWebRequest request = UnityWebRequestTexture.GetTexture(UrlFor(imageName), true))
                 {
                     yield return request.SendWebRequest();
                     if (request.result != UnityWebRequest.Result.Success)
                     {
-                        Debug.LogWarning("Ad image could not be read: " + name);
+                        Debug.LogWarning("Ad image could not be read: " + imageName);
                         continue;
                     }
                     Texture2D texture = DownloadHandlerTexture.GetContent(request);
-                    texture.name = "Ad " + name;
+                    texture.name = "Ad " + imageName;
                     texture.wrapMode = TextureWrapMode.Clamp;
                     texture.filterMode = FilterMode.Trilinear;
                     texture.anisoLevel = 4;
@@ -474,7 +474,7 @@ namespace PingGame
             if (name.StartsWith("/") || name.Contains("..") || name.Contains("//")) return false;
             foreach (char c in name)
             {
-                bool ok = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_' || c == '-' || c == '.' || c == '/';
+                bool ok = c is >= 'a' and <= 'z' or >= 'A' and <= 'Z' or >= '0' and <= '9' or '_' or '-' or '.' or '/';
                 if (!ok) return false;
             }
             string lower = name.ToLowerInvariant();

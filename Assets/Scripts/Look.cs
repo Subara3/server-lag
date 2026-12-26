@@ -62,8 +62,7 @@ namespace PingGame
         {
             string key = "G" + color.ToString("F3", CultureInfo.InvariantCulture) + intensity.ToString("F2", CultureInfo.InvariantCulture);
             if (Cache.TryGetValue(key, out Material material) && material != null) return material;
-            material = new Material(FindShader("Glow")) { name = "Glow " + ColorUtility.ToHtmlStringRGB(color) };
-            material.color = Bright(color, intensity);
+            material = new Material(FindShader("Glow")) { name = "Glow " + ColorUtility.ToHtmlStringRGB(color), color = Bright(color, intensity) };
             Cache[key] = material;
             return material;
         }
@@ -73,8 +72,7 @@ namespace PingGame
         {
             string key = "A" + color.ToString("F3", CultureInfo.InvariantCulture) + intensity.ToString("F2", CultureInfo.InvariantCulture) + soft.ToString("F2", CultureInfo.InvariantCulture);
             if (Cache.TryGetValue(key, out Material material) && material != null) return material;
-            material = new Material(FindShader("Additive")) { name = "Additive " + ColorUtility.ToHtmlStringRGB(color) };
-            material.color = Bright(color, intensity);
+            material = new Material(FindShader("Additive")) { name = "Additive " + ColorUtility.ToHtmlStringRGB(color), color = Bright(color, intensity) };
             material.SetFloat(SoftId, soft);
             Cache[key] = material;
             return material;
@@ -170,9 +168,7 @@ namespace PingGame
 
         static Material NewTextMaterial(string materialName)
         {
-            Material material = new Material(FindShader("WorldText")) { name = materialName };
-            material.mainTexture = BuiltinFont.material.mainTexture;
-            return material;
+            return new Material(FindShader("WorldText")) { name = materialName, mainTexture = BuiltinFont.material.mainTexture };
         }
 
         public static TextMesh Text(string name, Transform parent, Vector3 localPosition, string content, float lineHeight,

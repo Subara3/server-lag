@@ -13,7 +13,7 @@ namespace PingGame
 
         /// <summary>中継カメラ。転んだ瞬間の写真を撮るのにも使う。</summary>
         public Camera Eye { get; private set; }
-        public RenderTexture Feed { get; private set; }
+        RenderTexture Feed { get; set; }
         /// <summary>最後に撮った写真。まだ撮っていなければ null。</summary>
         public RenderTexture Photo { get; private set; }
 
@@ -36,7 +36,7 @@ namespace PingGame
             GrayBox.Box("Edge Top", transform, new Vector3(0f, size.y * 0.5f + 0.12f, 0.03f), new Vector3(size.x + 0.3f, 0.07f, 0.06f), Look.AccentGlow, false);
             GrayBox.Box("Edge Bottom", transform, new Vector3(0f, -size.y * 0.5f - 0.12f, 0.03f), new Vector3(size.x + 0.3f, 0.07f, 0.06f), Look.AccentGlow, false);
 
-            GameObject panel = Look.Shape("Panel", transform, Look.PrimitiveMesh(PrimitiveType.Quad), Look.Screen(Feed), new Vector3(0f, 0f, 0.02f), false);
+            GameObject panel = Look.Shape("Panel", transform, Look.PrimitiveMesh(PrimitiveType.Quad), Look.Screen(Feed), new Vector3(0f, 0f, 0.02f));
             panel.transform.localScale = new Vector3(size.x, size.y, 1f);
 
             // 左下にpingの表示、左上に「LIVE」

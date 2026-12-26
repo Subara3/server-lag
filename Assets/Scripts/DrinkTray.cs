@@ -129,7 +129,7 @@ namespace PingGame
 
             GameObject shell = Look.Shape("Shell", root, Look.PrimitiveMesh(PrimitiveType.Cylinder), Look.Additive(new Color(0.7f, 0.88f, 1f), 0.07f), new Vector3(0f, GlassHeight * 0.5f, 0f));
             shell.transform.localScale = new Vector3(GlassRadius * 2f, GlassHeight * 0.5f, GlassRadius * 2f);
-            Look.Shape("Rim", root, Look.Ring(0.86f, 32), Look.Glow(Color.white, 1.5f), new Vector3(0f, GlassHeight, 0f))
+            Look.Shape("Rim", root, Look.Ring(0.86f, 32), Look.Glow(Color.white), new Vector3(0f, GlassHeight, 0f))
                 .transform.localScale = new Vector3(GlassRadius, 1f, GlassRadius);
             GrayBox.Cylinder("Base", root, new Vector3(0f, Floor * 0.5f, 0f), new Vector3(GlassRadius * 1.9f, Floor, GlassRadius * 1.9f), Look.Glow(new Color(0.75f, 0.9f, 1f), 0.45f), false);
 
@@ -232,7 +232,7 @@ namespace PingGame
         }
 
         /// <summary>揺れを止めて、構える場所へ戻す。</summary>
-        public void Snap()
+        void Snap()
         {
             position = lastTarget = anchor.position;
             velocity = felt = Vector3.zero;

@@ -40,7 +40,7 @@ namespace PingGame
         /// <summary>入力が前回から変わったときだけ記録する。</summary>
         public void Record(float now, Vector2 dir)
         {
-            if ((log[log.Count - 1].Dir - dir).sqrMagnitude < 1e-6f) return;
+            if ((log[^1].Dir - dir).sqrMagnitude < 1e-6f) return;
             log.Add(new Entry(now, dir));
         }
 

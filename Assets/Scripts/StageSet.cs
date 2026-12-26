@@ -139,7 +139,7 @@ namespace PingGame
                 beam.spot.position = new Vector3(target.x, 0.02f, target.z);
             }
 
-            foreach (Light light in accentLights) light.color = Look.Accent;
+            foreach (Light lamp in accentLights) lamp.color = Look.Accent;
 
             // 2階席のカメラのフラッシュ。届けた直後は一斉に光る。
             flashDue += Time.deltaTime * (4f + cheer * 70f);
@@ -437,13 +437,13 @@ namespace PingGame
             GameObject go = new GameObject("Color Light");
             go.transform.SetParent(overhead, false);
             go.transform.localPosition = position;
-            Light light = go.AddComponent<Light>();
-            light.type = LightType.Point;
-            light.color = color;
-            light.intensity = 14f;
-            light.range = 20f;
-            light.shadows = LightShadows.None;
-            if (accent) accentLights.Add(light);
+            Light lamp = go.AddComponent<Light>();
+            lamp.type = LightType.Point;
+            lamp.color = color;
+            lamp.intensity = 14f;
+            lamp.range = 20f;
+            lamp.shadows = LightShadows.None;
+            if (accent) accentLights.Add(lamp);
         }
 
         // ---- 外側のすり鉢 ----

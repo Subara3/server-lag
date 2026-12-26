@@ -37,7 +37,7 @@ namespace PingGame
         public int BestPing { get; private set; }
         public string Message { get; private set; } = "";
         public float MessageTime { get; private set; }
-        public bool ShowGhost { get; private set; }
+        bool ShowGhost { get; set; }
         /// <summary>新しい仕掛けが始まるときに出す、短い説明。</summary>
         public string Hint { get; private set; } = "";
         public float HintTime { get; private set; }
@@ -45,7 +45,7 @@ namespace PingGame
         /// <summary>パケットロスの予告が出ている残り秒数（出ていなければ0）。</summary>
         public float LossWarning { get; private set; }
         /// <summary>入力が届かなくなっている残り秒数（起きていなければ0）。</summary>
-        public float LossLeft { get; private set; }
+        float LossLeft { get; set; }
         public bool LossActive => LossLeft > 0f;
         /// <summary>
         /// 入れると、キーやスティックの代わりにこの関数の返す向き（世界の向き）で動く。
@@ -74,13 +74,13 @@ namespace PingGame
         /// <summary>画面の表示を描く層。</summary>
         public Ui Ui { get; private set; }
         /// <summary>タイトルや結果の画面になってからの秒数。</summary>
-        public float StateTime { get; private set; }
+        float StateTime { get; set; }
         public Sfx Sfx { get; private set; }
         public Music Music { get; private set; }
         public ReplayView Replay { get; private set; }
         public Vector3 TargetPoint => Arena.Seats[Mathf.Max(seatIndex, 0)].point;
         /// <summary>最後に届けたのが開始から何秒後か。同じpingなら、これが短いほうが順位が上。</summary>
-        public float LastDeliveryTime { get; private set; }
+        float LastDeliveryTime { get; set; }
         public Leaderboard Board { get; private set; }
         /// <summary>直前の回の記録。結果が出るまでは null。</summary>
         public RunRecord LastRun { get; private set; }
@@ -126,7 +126,7 @@ namespace PingGame
         /// <summary>題名画面で誰も触らないときに流す、自動のお手本プレイの最中か。記録には残さない。</summary>
         public bool IsDemo { get; private set; }
 
-        public const float RetryWait = 1f;
+        const float RetryWait = 1f;
 
         InputAction moveAction, startAction, ghostAction;
         GameObject ghost;
@@ -202,7 +202,7 @@ namespace PingGame
             StartCoroutine(BoothConfig.Load(ApplyBooth));
 
             // 手元の位置（いま送った入力がすべて届いたときに着く場所）を示す床の印
-            ghost = GrayBox.Cylinder("Ghost", transform, Vector3.zero, new Vector3(0.9f, 0.04f, 0.9f), Look.Glow(GrayBox.Drink, 1.5f), false);
+            ghost = GrayBox.Cylinder("Ghost", transform, Vector3.zero, new Vector3(0.9f, 0.04f, 0.9f), Look.Glow(GrayBox.Drink), false);
             ghost.SetActive(false);
 
             moveAction = new InputAction("Move", InputActionType.Value);

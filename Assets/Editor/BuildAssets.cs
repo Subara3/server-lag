@@ -7,7 +7,7 @@ namespace PingGame.EditorTools
     /// <summary>ビルドに入れるために、ファイルとして置いておく必要があるものを作る。</summary>
     public static class BuildAssets
     {
-        public const string LitMaterialPath = "Assets/Resources/Materials/Lit.mat";
+        const string LitMaterialPath = "Assets/Resources/Materials/Lit.mat";
 
         /// <summary>
         /// URPのLitを使ったマテリアルを Resources に作る（すでにあれば何もしない）。
@@ -23,7 +23,7 @@ namespace PingGame.EditorTools
                 Debug.LogError("URP Lit shader not found");
                 return;
             }
-            Directory.CreateDirectory(Path.GetDirectoryName(LitMaterialPath));
+            Directory.CreateDirectory(Path.GetDirectoryName(LitMaterialPath) ?? "Assets");
             AssetDatabase.Refresh();
             AssetDatabase.CreateAsset(new Material(lit) { name = "Lit" }, LitMaterialPath);
             AssetDatabase.SaveAssets();

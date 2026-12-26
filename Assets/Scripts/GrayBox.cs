@@ -37,7 +37,7 @@ namespace PingGame
         }
 
         /// <summary>その色のマテリアル。同じ色は1つを使い回す。</summary>
-        public static Material Material(Color color)
+        static Material Material(Color color)
         {
             if (Materials.TryGetValue(color, out Material material) && material != null) return material;
             material = new Material(Standard) { name = "Plain " + ColorUtility.ToHtmlStringRGB(color), color = color };

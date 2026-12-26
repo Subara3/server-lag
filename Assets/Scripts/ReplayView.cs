@@ -86,7 +86,7 @@ namespace PingGame
         {
             readonly Mesh mesh;
             readonly float width, y;
-            int[] triangles = new int[0];
+            int[] triangles = System.Array.Empty<int>();
             int segments;
 
             public Ribbon(string name, Transform parent, Color color, float ribbonWidth, float height)

@@ -60,10 +60,10 @@ namespace PingGame
             string headline = delivered ? "PING " + game.ClearedPing : "NO DELIVERY";
             ui.Text(delivered ? "I SURVIVED UP TO" : "NOT A SINGLE DRINK ARRIVED", 44f, 378f, 28f, paper, TextAnchor.UpperLeft, Label, 0f);
             ui.TextShadow(headline, 34f, 372f, 196f, paper, hot, TextAnchor.UpperLeft, Ui.FontKind.Display, Ui.Slant, 9f);
-            string name = "CONNECTION: " + Hud.RankName(game.ClearedPing).ToUpperInvariant();
-            float nameWidth = ui.Measure(name, 34f) + 56f;
+            string connection = "CONNECTION: " + Hud.RankName(game.ClearedPing).ToUpperInvariant();
+            float nameWidth = ui.Measure(connection, 34f) + 56f;
             ui.Slab(new Rect(38f, 610f, nameWidth, 50f), hot);
-            ui.Text(name, 70f, 615f, 34f, ink);
+            ui.Text(connection, 70f, 615f, 34f, ink);
             string stats = game.Deliveries + " DELIVERED   /   " + Count(game.Crashes, "CRASH", "CRASHES") + "   /   " + game.PeopleKnocked + " KNOCKED OVER";
             ui.Text(stats, 46f, 672f, 24f, dim, TextAnchor.UpperLeft, Label, 0f);
 

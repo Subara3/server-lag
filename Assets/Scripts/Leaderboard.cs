@@ -144,7 +144,7 @@ namespace PingGame
                     if (File.Exists(FilePath))
                     {
                         Leaderboard loaded = JsonUtility.FromJson<Leaderboard>(File.ReadAllText(FilePath));
-                        if (loaded != null && loaded.records != null)
+                        if (loaded?.records != null)
                         {
                             loaded.records.Sort(Compare);
                             return loaded;

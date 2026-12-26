@@ -43,7 +43,7 @@ namespace PingGame
         {
             get
             {
-                if (available == null) available = Load(StaffModel) != null && Clips.Length > 0;
+                available ??= Load(StaffModel) != null && Clips.Length > 0;
                 return available.Value;
             }
         }
@@ -52,7 +52,7 @@ namespace PingGame
         {
             get
             {
-                if (clips == null) clips = Resources.LoadAll<AnimationClip>(Folder + "Anims");
+                clips ??= Resources.LoadAll<AnimationClip>(Folder + "Anims");
                 return clips;
             }
         }
@@ -70,7 +70,7 @@ namespace PingGame
         public Transform Root { get; private set; }
         public Transform Hips { get; private set; }
         public Transform Head { get; private set; }
-        public SkinnedMeshRenderer Skin { get; private set; }
+        SkinnedMeshRenderer Skin { get; set; }
 
         readonly Transform[] upperArm = new Transform[2], lowerArm = new Transform[2], wrist = new Transform[2];
         readonly Transform[] upperLeg = new Transform[2], lowerLeg = new Transform[2], foot = new Transform[2];
@@ -257,7 +257,7 @@ namespace PingGame
         }
 
         /// <summary>骨 bone を、その先の骨 child が direction の向きに来るように回す。</summary>
-        public static void Aim(Transform bone, Transform child, Vector3 direction)
+        static void Aim(Transform bone, Transform child, Vector3 direction)
         {
             if (bone == null || child == null) return;
             Vector3 current = child.position - bone.position;

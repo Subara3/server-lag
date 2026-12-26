@@ -103,7 +103,7 @@ namespace PingGame
             try
             {
                 Reply reply = JsonUtility.FromJson<Reply>(json);
-                return reply != null && reply.ok ? reply : null;
+                return reply is { ok: true } ? reply : null;
             }
             catch (ArgumentException)
             {

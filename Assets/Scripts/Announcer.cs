@@ -141,7 +141,7 @@ namespace PingGame
         {
             AudioClip[] set = clips[group];
             // 一巡するまで同じ台詞を出さず、巡り目でも同じ台詞が続かないようにする
-            if (!last.TryGetValue(group, out int before)) before = -1;
+            int before = last.GetValueOrDefault(group, -1);
             if (!unused.TryGetValue(group, out List<int> bag)) unused[group] = bag = new List<int>();
             if (bag.Count == 0)
             {

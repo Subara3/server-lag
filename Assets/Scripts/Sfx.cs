@@ -31,17 +31,17 @@ namespace PingGame
 
             crash = LoadSet("crash", () => Build("Crash", 0.4f, Crash));
             splash = LoadSet("splash", () => Build("Splash", 0.5f, Splash));
-            bonk = LoadSet("bonk", () => Build("Bonk", 0.16f, (t, i) => Mathf.Sin(Tau * (220f * t + 180f * (1f - Mathf.Exp(-t * 20f)) / 20f)) * Mathf.Exp(-t * 22f) * 0.5f));
+            bonk = LoadSet("bonk", () => Build("Bonk", 0.16f, (t, _) => Mathf.Sin(Tau * (220f * t + 180f * (1f - Mathf.Exp(-t * 20f)) / 20f)) * Mathf.Exp(-t * 22f) * 0.5f));
             fly = LoadSet("fly", () => Build("Fly", 0.35f, Whoosh));
-            deliver = LoadSet("deliver", () => Build("Deliver", 0.6f, (t, i) => Bell(t, 1046.5f) * 0.3f + Bell(t - 0.1f, 1568f) * 0.3f));
-            pingUp = LoadSet("pingup", () => Build("Ping Up", 0.45f, (t, i) => Mathf.Sin(Tau * (700f - 500f * t) * t) * Mathf.Exp(-t * 6f) * 0.3f));
-            tick = LoadSet("tick", () => Build("Tick", 0.06f, (t, i) => Mathf.Sin(Tau * 1200f * t) * Mathf.Exp(-t * 60f) * 0.3f));
-            step = LoadSet("step", () => Build("Step", 0.08f, (t, i) => Mathf.Sin(Tau * (70f * t + 120f * (1f - Mathf.Exp(-t * 30f)) / 30f)) * Mathf.Exp(-t * 40f) * 0.35f));
-            lose = LoadSet("lose", () => Build("Lose", 1.5f, (t, i) => Melody(t, new[] { 392f, 370f, 349f, 330f }, 0.28f, 0.66f, true)));
-            win = LoadSet("win", () => Build("Win", 1.1f, (t, i) => Melody(t, new[] { 523.3f, 659.3f, 784f, 1046.5f }, 0.12f, 0.7f, false)));
-            warp = LoadSet("warp", () => Build("Warp", 0.12f, (t, i) => Mathf.Sin(Tau * (900f + 2400f * t) * t) * Mathf.Exp(-t * 25f) * 0.3f));
+            deliver = LoadSet("deliver", () => Build("Deliver", 0.6f, (t, _) => Bell(t, 1046.5f) * 0.3f + Bell(t - 0.1f, 1568f) * 0.3f));
+            pingUp = LoadSet("pingup", () => Build("Ping Up", 0.45f, (t, _) => Mathf.Sin(Tau * (700f - 500f * t) * t) * Mathf.Exp(-t * 6f) * 0.3f));
+            tick = LoadSet("tick", () => Build("Tick", 0.06f, (t, _) => Mathf.Sin(Tau * 1200f * t) * Mathf.Exp(-t * 60f) * 0.3f));
+            step = LoadSet("step", () => Build("Step", 0.08f, (t, _) => Mathf.Sin(Tau * (70f * t + 120f * (1f - Mathf.Exp(-t * 30f)) / 30f)) * Mathf.Exp(-t * 40f) * 0.35f));
+            lose = LoadSet("lose", () => Build("Lose", 1.5f, (t, _) => Melody(t, new[] { 392f, 370f, 349f, 330f }, 0.28f, 0.66f, true)));
+            win = LoadSet("win", () => Build("Win", 1.1f, (t, _) => Melody(t, new[] { 523.3f, 659.3f, 784f, 1046.5f }, 0.12f, 0.7f, false)));
+            warp = LoadSet("warp", () => Build("Warp", 0.12f, (t, _) => Mathf.Sin(Tau * (900f + 2400f * t) * t) * Mathf.Exp(-t * 25f) * 0.3f));
             // ワープの予告：短い高い音を2回
-            warn = LoadSet("warn", () => Build("Warn", 0.2f, (t, i) => (Blip(t, 1500f) + Blip(t - 0.09f, 1900f)) * 0.22f));
+            warn = LoadSet("warn", () => Build("Warn", 0.2f, (t, _) => (Blip(t, 1500f) + Blip(t - 0.09f, 1900f)) * 0.22f));
 
             glitch = LoadOptional("glitch");
             stutter = LoadOptional("stutter");

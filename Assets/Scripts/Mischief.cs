@@ -25,12 +25,12 @@ namespace PingGame
             "HAVE YOU TRIED TURNING THE WAITER OFF AND ON AGAIN?",
             "SKILL ISSUE NOT DETECTED. PROBABLY."
         };
-        public const string CatSawLine = "THE CAT SAW THAT.";
-        public const string CatScaredLine = "YOU SCARED THE CAT. +0 POINTS.";
+        const string CatSawLine = "THE CAT SAW THAT.";
+        const string CatScaredLine = "YOU SCARED THE CAT. +0 POINTS.";
         public const string BallLine = "KICKING THE BALL IS WORTH 0 POINTS.";
-        public const string BallAgainLine = "STILL 0 POINTS.";
+        const string BallAgainLine = "STILL 0 POINTS.";
 
-        public const float BallRadius = 0.36f;
+        const float BallRadius = 0.36f;
         const float CatScale = 1.3f, CatWalkSpeed = 1.7f, CatRunSpeed = 7.5f, CatNoticeDistance = 1.5f;
         const float ToastSeconds = 2.6f;
 
@@ -48,7 +48,7 @@ namespace PingGame
         public Transform Cat => cat;
         public bool CatVisible => catState != CatState.Away;
         public bool CatWatching => catState == CatState.Watching;
-        public bool On { get; private set; } = true;
+        bool On { get; set; } = true;
 
         enum CatState
         {
@@ -149,9 +149,9 @@ namespace PingGame
 
         // ---- 一言 ----
 
-        void Say(string tag, string text, float seconds = ToastSeconds)
+        void Say(string speaker, string text, float seconds = ToastSeconds)
         {
-            ToastTag = tag;
+            ToastTag = speaker;
             Toast = text;
             ToastAt = Time.unscaledTime;
             ToastUntil = ToastAt + seconds;

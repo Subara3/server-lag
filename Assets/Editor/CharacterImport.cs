@@ -10,7 +10,7 @@ namespace PingGame.EditorTools
     /// </summary>
     public class CharacterImport : AssetPostprocessor
     {
-        public const string Folder = "Assets/Resources/Characters/";
+        const string Folder = "Assets/Resources/Characters/";
 
         void OnPreprocessModel()
         {

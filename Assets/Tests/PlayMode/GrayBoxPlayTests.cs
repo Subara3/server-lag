@@ -468,7 +468,7 @@ namespace PingGame.Tests
         GameObject AddPersonAt(Vector3 position)
         {
             Assert.IsTrue(game.Arena.TryAddObstacle(new Vector3(-10f, 0f, 0f), false));
-            GameObject person = game.Arena.Obstacles[game.Arena.Obstacles.Count - 1];
+            GameObject person = game.Arena.Obstacles[^1];
             Assert.IsNotNull(person.GetComponent<Knockable>(), "置かれたのが人ではない");
             person.transform.position = position;
             person.GetComponent<Rigidbody>().position = position;
@@ -510,7 +510,7 @@ namespace PingGame.Tests
 
         Vector2 LastRecorded()
         {
-            return game.Delay[game.Delay.Count - 1].Dir;
+            return game.Delay[^1].Dir;
         }
 
         [UnityTest]

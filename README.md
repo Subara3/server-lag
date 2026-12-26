@@ -76,7 +76,7 @@ Unity 6000.1 (URP 17.1, Input System). The IDE is JetBrains Rider.
 - **Windows build:** `PingGame > Build Windows Version` writes `Builds/Windows/PingGame.exe`.
 - **Browser build:** `PingGame > Build Browser Version (WebGL)` writes `Builds/WebGL/`. Put that folder on any static web host.
 - **Tests:** `Window > General > Test Runner`, or the Unity CLI: `unity test . --mode EditMode` and `unity test . --mode PlayMode`.
-- **Code inspection and formatting:** `.editorconfig` holds the code style, so Rider checks and formats in the style the project uses. `python Tools/inspect.py` runs the JetBrains inspection (`jb inspectcode`) and fails when a finding appears that is not in the recorded list.md). `jb cleanupcode ping-game.sln --profile="Built-in: Reformat Code" --no-build` formats the code; on the committed code it changes nothing. Both need `dotnet tool install -g JetBrains.ReSharper.GlobalTools`, and the solution file that Unity or Rider writes when the project is opened.
+- **Code inspection and formatting:** `.editorconfig` holds the code style, so Rider checks and formats in the style the project uses. `python Tools/inspect.py` runs the JetBrains inspection (`jb inspectcode`) and fails when a finding appears that is not in the recorded list (20 findings, each explained in AI_SHOWCASE.md). `jb cleanupcode ping-game.sln --profile="Built-in: Reformat Code" --no-build` formats the code; on the committed code it changes nothing. Both need `dotnet tool install -g JetBrains.ReSharper.GlobalTools`, and the solution file that Unity or Rider writes when the project is opened.
 
 ## Repository map
 

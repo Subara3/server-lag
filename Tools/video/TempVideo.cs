@@ -72,6 +72,7 @@ namespace PingGame.Tests
             Assert.IsTrue(started, "AudioRenderer を始められない");
             recording = true;
             // 取り出しを始めてから音量を上げる（スピーカーには出ない）
+            game.AllowSoundForCapture(true);      // 取り出している間だけ。スピーカーへは無音が出ている
             game.SetMuted(false, false);
 
             // 題名
@@ -141,7 +142,11 @@ namespace PingGame.Tests
         {
             // 先に音を消してから、取り出しをやめる
             AudioListener.volume = 0f;
-            if (game != null) game.SetMuted(true, false);
+            if (game != null)
+            {
+                game.SetMuted(true, false);
+                game.AllowSoundForCapture(false);
+            }
             if (recording) AudioRenderer.Stop();
             recording = false;
             Time.captureFramerate = 0;

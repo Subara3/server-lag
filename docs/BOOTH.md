@@ -53,7 +53,7 @@ Edit this file with any text editor, then restart the game (or reload the page).
 | `adImages` | Image files for the eight boards on the wall around the floor, in place of drawn ads. 8:1, for example 1024 x 128. PNG or JPG, in the `ads` folder next to `booth.json`. Up to 12. | Drawn ads (from `sponsors`, or the built-in ones). |
 | `bannerImages` | Image files for the two big boards beside the screen. 14:15, for example 560 x 600. | Drawn ads. |
 | `shareUrl` | Where the QR code on the result card points: the address of the browser version. | Browser version: its own address. Windows version: no QR code. |
-| `timeLimit` | Length of one run in seconds. Kept between 30 and 170. | 120 seconds. |
+| `timeLimit` | Length of one run in seconds. Kept between 30 and 120; a run is two minutes at most, and the world ranking takes 120-second runs only. | 120 seconds. |
 | `idleReturnSeconds` | How long an untouched result screen stays before the title returns. | 45 seconds. |
 | `volume` | Overall volume, from 0 (silent) to 1. | 1 when the line is left out. Note that 0 means silent. |
 | `muteDemo` | `true` keeps the self-playing demo silent, so an empty booth is quiet. Sound returns when someone starts a run. | The demo plays with sound. |
@@ -62,7 +62,7 @@ Edit this file with any text editor, then restart the game (or reload the page).
 | `nameEntry` | `false` never asks for a name; every run is a numbered run. | A top-five run is asked for a name. |
 | `mischief` | `false` removes the extras that do not affect a run: the support-desk lines shown while the runner is down, the cat and the beach ball. | The extras are on. |
 
-The browser version also starts silent when `?mute=1` (or `&mute=1`) is added to its address.
+The browser version also starts silent when `?mute=1` (or `&mute=1`) is added to its address. M still turns the sound on for that visit, but the choice is not saved.
 
 Text is shown in capital letters. The fonts cover Latin letters, digits and common punctuation only.
 

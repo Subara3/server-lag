@@ -30,6 +30,8 @@ namespace PingGame
         const string VolumeKey = "PingGame.Volume", LookKey = "PingGame.Look";
         // 音を出さない確認の最中か（バッチ実行、またはアドレスに mute=1）。この間は、メニューで音量を変えても音を出さず、設定にも残さない。
         bool silentCheck;
+        // 自動の確認（バッチ実行）の最中か。この間は、消音を解いても音量は 0 のまま。
+        bool forcedSilent;
         // カーソルを捕まえ続けている時間を数える（ブラウザがEscでカーソルを放したのを見分けるため）
         float lockedSince = -1f;
 
@@ -43,7 +45,12 @@ namespace PingGame
         public void SetVolumeStep(int step)
         {
             VolumeStep = Mathf.Clamp(step, 0, PauseMenu.Steps);
-            if (silentCheck) return;
+            if (silentCheck)
+            {
+                // 設定には残さない。Mキーで音を出しているときだけ、選んだ大きさで鳴らす
+                SetMuted(Muted, false);
+                return;
+            }
             PlayerPrefs.SetInt(VolumeKey, VolumeStep);
             if (Muted && VolumeStep > 0) SetMuted(false);
             else

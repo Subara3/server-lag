@@ -562,7 +562,7 @@ namespace PingGame.Tests
         }
 
         [UnityTest]
-        public IEnumerator 自動の確認では音を消して始まりMキーの切り替えで戻せる()
+        public IEnumerator 自動の確認では音を消して始まりMキーを押しても音は出ず設定にも残らない()
         {
             // バッチ実行のテストは、必ず無音で始まる
             if (Application.isBatchMode)
@@ -572,15 +572,29 @@ namespace PingGame.Tests
             }
             game.SetMuted(true, false);
             Assert.AreEqual(0f, AudioListener.volume);
+            PlayerPrefs.DeleteKey("PingGame.Muted");
             Hold(Key.M);
             yield return null;
+            float volumeAfterKey = AudioListener.volume;
             yield return null;
             Hold();
-            bool turnedOn = !game.Muted && AudioListener.volume > 0.99f;
+            bool switched = !game.Muted;
+            bool saved = PlayerPrefs.HasKey("PingGame.Muted");
             // 音を出したままにしない（設定にも残さない）
             game.SetMuted(true, false);
             PlayerPrefs.DeleteKey("PingGame.Muted");
-            Assert.IsTrue(turnedOn, "Mキーで音が戻らない");
+            Assert.IsTrue(switched, "Mキーで消音の表示が切り替わらない");
+            if (Application.isBatchMode)
+            {
+                Assert.AreEqual(0f, volumeAfterKey, "自動の確認の間に、Mキーで音が出た");
+                Assert.IsFalse(saved, "自動の確認の間の選択が、設定に残った");
+                // メニューで音量を上げても同じ
+                game.SetMuted(false, false);
+                game.SetVolumeStep(PauseMenu.Steps);
+                Assert.AreEqual(0f, AudioListener.volume, "自動の確認の間に、音量の変更で音が出た");
+                game.SetMuted(true, false);
+            }
+            else Assert.Greater(volumeAfterKey, 0f, "Mキーで音が戻らない");
             Assert.AreEqual(0f, AudioListener.volume);
         }
 

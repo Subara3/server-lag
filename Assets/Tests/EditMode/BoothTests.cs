@@ -16,7 +16,7 @@ namespace PingGame.Tests
             Assert.AreEqual("ACME KEYBOARDS", config.sponsors[0]);
             Assert.LessOrEqual(config.sponsors[1].Length, BoothConfig.MaxSponsorLength);
             Assert.AreEqual("https://example.com/game/", config.shareUrl, "アドレスの ? 以降は落とす");
-            Assert.AreEqual(170f, config.timeLimit, "1回は3分未満に収める");
+            Assert.AreEqual(120f, config.timeLimit, "1回は2分までに収める");
             Assert.AreEqual(10f, config.idleReturnSeconds);
         }
 

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using JetBrains.Annotations;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -108,20 +109,32 @@ namespace PingGame
         public bool Muted { get; private set; }
         const string MutedKey = "PingGame.Muted";
 
-        /// <summary>音を消す・戻す。</summary>
+        /// <summary>音を消す・戻す。無音で始めた回（自動の確認、アドレスに mute=1）では、選んだ結果を次の起動に残さない。</summary>
         public void SetMuted(bool muted, bool remember = true)
         {
             Muted = muted;
             AudioListener.volume = OutputVolume;
-            if (remember)
+            if (remember && !silentCheck)
             {
                 PlayerPrefs.SetInt(MutedKey, muted ? 1 : 0);
                 PlayerPrefs.Save();
             }
         }
 
-        // 出す音の大きさ：ブースの設定（booth.json の volume）に、Escのメニューで選んだ音量を掛ける
-        float OutputVolume => Muted ? 0f : masterVolume * VolumeStep / PauseMenu.Steps;
+        // 出す音の大きさ：ブースの設定（booth.json の volume）に、Escのメニューで選んだ音量を掛ける。
+        // 自動の確認（バッチ実行）の間は、Mキーやメニューで何を選んでも音を出さない
+        float OutputVolume => Muted || forcedSilent ? 0f : masterVolume * VolumeStep / PauseMenu.Steps;
+
+        /// <summary>
+        /// 録音の道具（Tools/video）用。AudioRenderer で音をファイルへ取り出している間だけ、自動の確認の無音を外す。
+        /// その間、Unity はスピーカーへは無音を出している。
+        /// </summary>
+        [PublicAPI]
+        public void AllowSoundForCapture(bool allow)
+        {
+            forcedSilent = Application.isBatchMode && !allow;
+            AudioListener.volume = OutputVolume;
+        }
 
         /// <summary>題名画面で誰も触らないときに流す、自動のお手本プレイの最中か。記録には残さない。</summary>
         public bool IsDemo { get; private set; }
@@ -197,6 +210,7 @@ namespace PingGame
             string url = Application.absoluteURL ?? "";
             bool muteByUrl = url.Contains("?mute=1") || url.Contains("&mute=1");
             silentCheck = Application.isBatchMode || muteByUrl;
+            forcedSilent = Application.isBatchMode;
             LoadSettings();
             SetMuted(Application.isBatchMode || muteByUrl || PlayerPrefs.GetInt(MutedKey, 0) == 1, false);
             StartCoroutine(BoothConfig.Load(ApplyBooth));

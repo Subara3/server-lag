@@ -33,8 +33,9 @@ namespace PingGame
         /// ゲームとランキングを別の場所に置くとき（ゲームは itch.io、ランキングは自分のサーバーなど）に書く。
         /// </summary>
         public string rankingUrl = "";
-        /// <summary>1回の制限時間（秒）。30〜170 に丸める。</summary>
+        /// <summary>1回の制限時間（秒）。30〜120 に丸める（1回は2分まで。全体ランキングも120秒の回だけ受け付ける）。</summary>
         public float timeLimit;
+        const float MaxTimeLimit = 120f;
         /// <summary>結果画面のまま放置されたとき、題名へ戻るまでの秒数。</summary>
         public float idleReturnSeconds;
         /// <summary>全体の音量（0〜1）。書かなければ1。</summary>
@@ -79,7 +80,7 @@ namespace PingGame
             config.bannerImages = SafeImages(config.bannerImages);
             config.shareUrl = ShareLink.BaseOf(config.shareUrl ?? "");
             config.rankingUrl = SafeRankingUrl(config.rankingUrl);
-            config.timeLimit = config.timeLimit > 0f ? Mathf.Clamp(config.timeLimit, 30f, 170f) : 0f;
+            config.timeLimit = config.timeLimit > 0f ? Mathf.Clamp(config.timeLimit, 30f, MaxTimeLimit) : 0f;
             config.idleReturnSeconds = config.idleReturnSeconds > 0f ? Mathf.Clamp(config.idleReturnSeconds, 10f, 600f) : 0f;
             config.volume = Mathf.Clamp01(config.volume);
             return config;

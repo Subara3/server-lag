@@ -18,7 +18,7 @@ Category 3: Event Mini Game
 
 - Play in the browser: https://subara3.com/freegame/server-lag/
 - Source: https://github.com/Subara3/server-lag
-- Windows build: https://github.com/Subara3/server-lag/releases
+- Windows build: https://github.com/Subara3/server-lag/releases/tag/v1.0.0
 - Video: (YouTube address)
 
 ## About the project

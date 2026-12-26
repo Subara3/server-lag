@@ -6,7 +6,7 @@ SERVER LAG is a Unity mini game for an esports booth: you carry drinks to the pl
 
 - Unity 6000.1.3f1, URP 17.1, Input System. One scene: `Assets/Scenes/GrayBox.unity`.
 - All game code is in `Assets/Scripts/`, in the namespace `PingGame`. Almost everything in the scene is built at run time from code, so there are few asset files.
-- `Assets/Tests/EditMode/` and `Assets/Tests/PlayMode/` hold 64 tests. The Play Mode tests run the real game.
+- `Assets/Tests/EditMode/` and `Assets/Tests/PlayMode/` hold 74 tests. The Play Mode tests run the real game.
 - `Assets/Editor/` holds the scene builder and the build menu. `Tools/` holds the Python scripts that made the sounds, the voice, the packages and the video.
 - `README.md` has a map of the repository. `DEVLOG_en.md` says what was done, in order.
 

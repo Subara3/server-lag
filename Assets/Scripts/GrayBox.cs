@@ -45,11 +45,6 @@ namespace PingGame
             return material;
         }
 
-        public static GameObject Box(string name, Transform parent, Vector3 localPosition, Vector3 size, Color color, bool collider = true)
-        {
-            return Make(PrimitiveType.Cube, name, parent, localPosition, size, Material(color), collider);
-        }
-
         public static GameObject Box(string name, Transform parent, Vector3 localPosition, Vector3 size, Material material, bool collider = true)
         {
             return Make(PrimitiveType.Cube, name, parent, localPosition, size, material, collider);
@@ -59,12 +54,6 @@ namespace PingGame
         public static GameObject Capsule(string name, Transform parent, Vector3 localPosition, Vector3 size, Material material, bool collider = true)
         {
             return Make(PrimitiveType.Capsule, name, parent, localPosition, new Vector3(size.x, size.y * 0.5f, size.z), material, collider);
-        }
-
-        /// <summary>size.x が直径、size.y が高さ。</summary>
-        public static GameObject Cylinder(string name, Transform parent, Vector3 localPosition, Vector3 size, Color color, bool collider = true)
-        {
-            return Cylinder(name, parent, localPosition, size, Material(color), collider);
         }
 
         /// <summary>size.x が直径、size.y が高さ。</summary>

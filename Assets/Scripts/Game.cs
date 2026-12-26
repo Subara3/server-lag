@@ -336,11 +336,7 @@ namespace PingGame
             UpdateSlowMo();
 
             // pingが上がるほど、会場の色が青から赤へ寄っていく
-            float wantMood = State == GameState.Title ? 0f : Level / (float)(tuning.pings.Length - 1);
-            mood = Mathf.MoveTowards(mood, wantMood, Time.unscaledDeltaTime * 0.6f);
-            Look.SetMood(mood);
-            Music.Set(State == GameState.Title ? Music.Scene.Title : ResultShown ? Music.Scene.Result : Music.Scene.Play,
-                Level / (float)(tuning.pings.Length - 1));
+            UpdateMoodAndMusic();
 
             // 転んだ少しあと（体が宙にある瞬間）を、中継カメラで写真に残す
             if (snapAt >= 0f && Time.unscaledTime >= snapAt)
@@ -350,43 +346,9 @@ namespace PingGame
                 hasPhoto = true;
             }
 
-            if (State != GameState.Playing)
-            {
-                ghost.SetActive(false);
-                StateTime += Time.unscaledDeltaTime;
-                if (ResultShown && !resultStarted) BeginResult();
-                // ブースで放置されたら、次の人のためにタイトルへ戻る
-                if (State == GameState.Over && StateTime > tuning.resultDelay + tuning.idleReturnSeconds)
-                {
-                    ReturnToTitle();
-                    return;
-                }
-                // ブラウザ版は、Cキーで成績カードを持ち帰れる
-                if (ResultShown && !NameBusy && ResultCard.CanDownload && Keyboard.current != null && Keyboard.current.cKey.wasPressedThisFrame)
-                {
-                    Card.Download("ping-" + ClearedPing + "-run-" + LastRun.number.ToString("0000") + ".png");
-                }
-                // 結果が出た直後の連打で、読む前にやり直しにならないよう少し待つ
-                bool ready = State == GameState.Title || CanRetry;
-                if (ready && startAction.WasPressedThisFrame()) StartRun();
-                // 題名のまま誰も触らなければ、自動のお手本プレイを流す
-                else if (State == GameState.Title && tuning.demoAfterSeconds > 0f && StateTime > tuning.demoAfterSeconds) StartDemo();
-                return;
-            }
+            if (UpdateOutsideRun()) return;
 
-            if (IsDemo)
-            {
-                if (startAction.WasPressedThisFrame())
-                {
-                    StartRun();
-                    return;
-                }
-                if (Elapsed >= tuning.demoSeconds || (demoEndAt >= 0f && Time.unscaledTime >= demoEndAt))
-                {
-                    ReturnToTitle();
-                    return;
-                }
-            }
+            if (UpdateDemo()) return;
 
             // Escで外れたカーソルは、クリックで戻す
             if (!IsDemo && Cursor.lockState != CursorLockMode.Locked && Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
@@ -407,6 +369,82 @@ namespace PingGame
 
             // 入力は、押した時点のカメラの向きで世界の向きに直してから記録する。
             // 視点はすぐ動き、体だけがping分遅れて動く。
+            RecordInput();
+
+            UpdateGhost();
+            RecordTrail();
+
+            // 残り10秒から、1秒ごとに音で知らせる
+            TickLastSeconds();
+
+            if (Player.State == PlayerRunner.Mode.Running &&
+                Arena.FlatDistance(Player.transform.position, TargetPoint) < tuning.deliveryRadius)
+            {
+                Deliver();
+            }
+
+            if (State == GameState.Playing && Elapsed >= tuning.timeLimit) End(EndReason.TimeUp);
+        }
+
+        void UpdateMoodAndMusic()
+        {
+            float wantMood = State == GameState.Title ? 0f : Level / (float)(tuning.pings.Length - 1);
+            mood = Mathf.MoveTowards(mood, wantMood, Time.unscaledDeltaTime * 0.6f);
+            Look.SetMood(mood);
+            Music.Set(State == GameState.Title ? Music.Scene.Title : ResultShown ? Music.Scene.Result : Music.Scene.Play,
+                Level / (float)(tuning.pings.Length - 1));
+        }
+
+        bool UpdateOutsideRun()
+        {
+            if (State != GameState.Playing)
+            {
+                ghost.SetActive(false);
+                StateTime += Time.unscaledDeltaTime;
+                if (ResultShown && !resultStarted) BeginResult();
+                // ブースで放置されたら、次の人のためにタイトルへ戻る
+                if (State == GameState.Over && StateTime > tuning.resultDelay + tuning.idleReturnSeconds)
+                {
+                    ReturnToTitle();
+                    return true;
+                }
+                // ブラウザ版は、Cキーで成績カードを持ち帰れる
+                if (ResultShown && !NameBusy && ResultCard.CanDownload && Keyboard.current != null && Keyboard.current.cKey.wasPressedThisFrame)
+                {
+                    Card.Download("ping-" + ClearedPing + "-run-" + LastRun.number.ToString("0000") + ".png");
+                }
+                // 結果が出た直後の連打で、読む前にやり直しにならないよう少し待つ
+                bool ready = State == GameState.Title || CanRetry;
+                if (ready && startAction.WasPressedThisFrame()) StartRun();
+                // 題名のまま誰も触らなければ、自動のお手本プレイを流す
+                else if (State == GameState.Title && tuning.demoAfterSeconds > 0f && StateTime > tuning.demoAfterSeconds) StartDemo();
+                return true;
+            }
+
+            return false;
+        }
+
+        bool UpdateDemo()
+        {
+            if (IsDemo)
+            {
+                if (startAction.WasPressedThisFrame())
+                {
+                    StartRun();
+                    return true;
+                }
+                if (Elapsed >= tuning.demoSeconds || (demoEndAt >= 0f && Time.unscaledTime >= demoEndAt))
+                {
+                    ReturnToTitle();
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        void RecordInput()
+        {
             Vector2 command;
             if (Autopilot != null) command = Autopilot();
             else
@@ -419,22 +457,13 @@ namespace PingGame
             UpdateLoss();
             if (!LossActive) Delay.Record(Time.time, Vector2.ClampMagnitude(command, 1f));
             ReadJump();
+        }
 
-            UpdateGhost();
-            RecordTrail();
-
-            // 残り10秒から、1秒ごとに音で知らせる
+        void TickLastSeconds()
+        {
             int secondsLeft = Mathf.CeilToInt(TimeLeft);
             if (secondsLeft <= 10 && secondsLeft < lastTickSecond && secondsLeft > 0) Sfx.PlayTick();
             lastTickSecond = secondsLeft;
-
-            if (Player.State == PlayerRunner.Mode.Running &&
-                Arena.FlatDistance(Player.transform.position, TargetPoint) < tuning.deliveryRadius)
-            {
-                Deliver();
-            }
-
-            if (State == GameState.Playing && Elapsed >= tuning.timeLimit) End(EndReason.TimeUp);
         }
 
         /// <summary>体に反映する入力（ping分だけ古いもの）。PlayerRunnerが物理更新のたびに呼ぶ。</summary>

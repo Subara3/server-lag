@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Serialization;
 
 namespace PingGame
 {
@@ -31,7 +32,7 @@ namespace PingGame
         // 出来事が起きた時刻（スローの影響を受けない時計で持つ）
         float now;
         /// <summary>ブースの担当者向けのまとめを出しているか（F2で切り替え）。</summary>
-        public bool ShowStats;
+        [FormerlySerializedAs("ShowStats")] public bool showStats;
         GameState shownState = GameState.Title;
         float stateAt;
         float resultAt = -100f;
@@ -95,8 +96,8 @@ namespace PingGame
                 ui.Text("SOUND OFF   M: ON", ui.Width - 16f, 127f, 16f, Hot, TextAnchor.UpperRight, Label, 0f);
             }
             // ブースの担当者向けのまとめ（F2で出し入れ）。遊んでいる最中には出さない。
-            if (!game.NameBusy && Keyboard.current != null && Keyboard.current.f2Key.wasPressedThisFrame) ShowStats = !ShowStats;
-            if (ShowStats && game.State != GameState.Playing) DrawStats();
+            if (!game.NameBusy && Keyboard.current != null && Keyboard.current.f2Key.wasPressedThisFrame) showStats = !showStats;
+            if (showStats && game.State != GameState.Playing) DrawStats();
             // 順位表に入ったときの名前入力は、いちばん手前に描く
             if (game.Names != null) game.Names.Draw(ui);
             if (game.Pause != null) game.Pause.Draw(ui);
@@ -252,6 +253,38 @@ namespace PingGame
             ui.Quad(new Vector2(edgeTop, 0f), new Vector2(edgeTop + 10f, 0f), new Vector2(edgeBottom + 10f, Ui.Height), new Vector2(edgeBottom, Ui.Height), Hot);
 
             // 題名。2行目は「遅れて届く」ように、少しあとから入ってきて、ときどき引っかかる
+            DrawTitleLogo(t);
+
+            // ひとことの説明
+            float tagIn = EaseOut((t - 0.7f) / 0.3f);
+            if (tagIn > 0f)
+            {
+                const string Tag = "DELIVER THE DRINKS. SURVIVE THE PING.";
+                float tagWidth = ui.Measure(Tag, 30f) + 56f;
+                float tagX = -40f - (1f - tagIn) * 500f;
+                ui.Slab(new Rect(tagX, 460f, tagWidth + 60f, 46f), Paper);
+                ui.Text(Tag, tagX + 96f, 465f, 30f, Ink);
+            }
+
+            // 遊び方（3つだけ）
+            DrawTitleHowTo(t, w);
+
+            // 始め方。黄色の帯を点滅させる
+            float blink = 0.72f + 0.28f * Mathf.Sin(now * 5f);
+            float startWidth = edgeBottom + 120f;
+            ui.Slab(new Rect(-40f, 634f, startWidth + 40f, 54f), new Color(Hot.r, Hot.g, Hot.b, blink));
+            ui.Slab(new Rect(startWidth - 104f, 634f, 104f, 54f), new Color(Ink.r, Ink.g, Ink.b, 0.85f), Ui.Pattern.Stripes, 22f);
+            ui.Text("PRESS SPACE / CLICK TO START", 54f, 641f, 34f, Ink);
+
+            // 右上にその日の上位、その下に挑戦の内容
+            DrawTitleBoards(w);
+
+            string place = game.Booth != null && game.Booth.eventName.Length > 0 ? game.Booth.eventName : "THE ARENA";
+            DrawTicker(w, "LIVE FROM " + place + "   ///   THE PING IS RISING   ///   SOMEBODY BRING THE PLAYERS A DRINK   ///   ");
+        }
+
+        void DrawTitleLogo(float t)
+        {
             string title = string.IsNullOrEmpty(game.tuning.title) ? "PING" : game.tuning.title.ToUpperInvariant();
             int space = title.IndexOf(' ');
             string first = space > 0 ? title.Substring(0, space) : title;
@@ -270,19 +303,10 @@ namespace PingGame
                 ui.Text(second, x + split, 236f, 196f, new Color(Red.r, Red.g, Red.b, 0.8f));
                 ui.Text(second, x, 236f, 196f, Hot);
             }
+        }
 
-            // ひとことの説明
-            float tagIn = EaseOut((t - 0.7f) / 0.3f);
-            if (tagIn > 0f)
-            {
-                const string Tag = "DELIVER THE DRINKS. SURVIVE THE PING.";
-                float tagWidth = ui.Measure(Tag, 30f) + 56f;
-                float tagX = -40f - (1f - tagIn) * 500f;
-                ui.Slab(new Rect(tagX, 460f, tagWidth + 60f, 46f), Paper);
-                ui.Text(Tag, tagX + 96f, 465f, 30f, Ink);
-            }
-
-            // 遊び方（3つだけ）
+        void DrawTitleHowTo(float t, float w)
+        {
             float howIn = EaseOut((t - 0.9f) / 0.3f);
             if (howIn > 0f)
             {
@@ -292,15 +316,10 @@ namespace PingGame
                 HowTo(58f, 590f, "EVERY DELIVERY", "YOUR PING GETS WORSE", alpha);
                 ui.Text("ESC: SETTINGS     M: SOUND ON / OFF", w - 24f, Ui.Height - 58f, 15f, new Color(Dim.r, Dim.g, Dim.b, alpha), TextAnchor.UpperRight, Label, 0f);
             }
+        }
 
-            // 始め方。黄色の帯を点滅させる
-            float blink = 0.72f + 0.28f * Mathf.Sin(now * 5f);
-            float startWidth = edgeBottom + 120f;
-            ui.Slab(new Rect(-40f, 634f, startWidth + 40f, 54f), new Color(Hot.r, Hot.g, Hot.b, blink));
-            ui.Slab(new Rect(startWidth - 104f, 634f, 104f, 54f), new Color(Ink.r, Ink.g, Ink.b, 0.85f), Ui.Pattern.Stripes, 22f);
-            ui.Text("PRESS SPACE / CLICK TO START", 54f, 641f, 34f, Ink);
-
-            // 右上にその日の上位、その下に挑戦の内容
+        void DrawTitleBoards(float w)
+        {
             float boardBottom = DrawBoard(w - 330f, 28f, "TODAY'S BEST");
             // その下に、ブラウザ版の全体の上位
             if (game.Online.Top.Count > 0)
@@ -317,9 +336,6 @@ namespace PingGame
                 ui.Text("BEAT PING " + game.Challenge.ping, w - 332f, y + 26f, 42f, Paper);
                 ui.Text("IN " + game.Challenge.seconds.ToString("0.0", CultureInfo.InvariantCulture) + " S", w - 26f, y + 44f, 20f, Dim, TextAnchor.UpperRight, Label, 0f);
             }
-
-            string place = game.Booth != null && game.Booth.eventName.Length > 0 ? game.Booth.eventName : "THE ARENA";
-            DrawTicker(w, "LIVE FROM " + place + "   ///   THE PING IS RISING   ///   SOMEBODY BRING THE PLAYERS A DRINK   ///   ");
         }
 
         void HowTo(float x, float y, string key, string what, float alpha)
@@ -819,6 +835,38 @@ namespace PingGame
             ui.Pop();
 
             // 呼び名と順位
+            DrawRankAndName(headline);
+            DrawChallengeBadge(w);
+            ui.Pop();
+
+            // 左：その日の上位
+            ui.PushOffset(new Vector2(-(1f - side) * 400f, 0f));
+            if (game.Online.Rank > 0) DrawRows(22f, 238f, "WORLD BEST", game.Online.Top, game.Online.Number);
+            else DrawBoard(22f, 238f, "TODAY'S BEST");
+            ui.Pop();
+
+            // 右：成績カード（少し傾けて、写真のように）と、挑戦用のQRコード
+            DrawResultCardAndCode(side, w);
+
+            // 下の帯（上の辺が斜め）
+            DrawResultBottomBand(bottom, w);
+        }
+
+        void DrawChallengeBadge(float w)
+        {
+            if (game.Challenge != null)
+            {
+                bool beaten = game.ChallengeBeaten;
+                string text = beaten ? "CHALLENGE BEATEN!" : "CHALLENGE NOT BEATEN";
+                float width = ui.Measure(text, 26f) + 50f;
+                ui.Slab(new Rect(w - width - 30f, 82f, width + 60f, 40f), beaten ? Hot : new Color(Dim.r, Dim.g, Dim.b, 0.9f));
+                ui.Text(text, w - 26f, 86f, 26f, Ink, TextAnchor.UpperRight);
+                ui.Text("TARGET: PING " + game.Challenge.ping + " IN " + game.Challenge.seconds.ToString("0.0", CultureInfo.InvariantCulture) + " S", w - 26f, 60f, 16f, Dim, TextAnchor.UpperRight, Label, 0f);
+            }
+        }
+
+        void DrawRankAndName(string headline)
+        {
             float nameX = 60f + ui.Measure(headline, 112f) + 50f;
             string name = "CONNECTION: " + RankName(game.ClearedPing).ToUpperInvariant();
             float nameWidth = ui.Measure(name, 30f) + 50f;
@@ -843,24 +891,10 @@ namespace PingGame
                 }
                 else if (game.Online.Failed) ui.Text("WORLD RANK NOT RECORDED", worldX, 108f, 18f, Dim, TextAnchor.UpperLeft, Label, 0f);
             }
-            if (game.Challenge != null)
-            {
-                bool beaten = game.ChallengeBeaten;
-                string text = beaten ? "CHALLENGE BEATEN!" : "CHALLENGE NOT BEATEN";
-                float width = ui.Measure(text, 26f) + 50f;
-                ui.Slab(new Rect(w - width - 30f, 82f, width + 60f, 40f), beaten ? Hot : new Color(Dim.r, Dim.g, Dim.b, 0.9f));
-                ui.Text(text, w - 26f, 86f, 26f, Ink, TextAnchor.UpperRight);
-                ui.Text("TARGET: PING " + game.Challenge.ping + " IN " + game.Challenge.seconds.ToString("0.0", CultureInfo.InvariantCulture) + " S", w - 26f, 60f, 16f, Dim, TextAnchor.UpperRight, Label, 0f);
-            }
-            ui.Pop();
+        }
 
-            // 左：その日の上位
-            ui.PushOffset(new Vector2(-(1f - side) * 400f, 0f));
-            if (game.Online.Rank > 0) DrawRows(22f, 238f, "WORLD BEST", game.Online.Top, game.Online.Number);
-            else DrawBoard(22f, 238f, "TODAY'S BEST");
-            ui.Pop();
-
-            // 右：成績カード（少し傾けて、写真のように）と、挑戦用のQRコード
+        void DrawResultCardAndCode(float side, float w)
+        {
             ui.PushOffset(new Vector2((1f - side) * 460f, 0f));
             if (game.Card != null && game.Card.Texture != null)
             {
@@ -886,8 +920,10 @@ namespace PingGame
                 ui.TextShadow("CHALLENGE", w - 200f, 534f, 18f, Paper, Ink, TextAnchor.UpperRight, Label, 0f, 1.5f);
             }
             ui.Pop();
+        }
 
-            // 下の帯（上の辺が斜め）
+        void DrawResultBottomBand(float bottom, float w)
+        {
             ui.PushOffset(new Vector2(0f, (1f - bottom) * 200f));
             ui.Quad(new Vector2(0f, 612f), new Vector2(w, 580f), new Vector2(w, Ui.Height), new Vector2(0f, Ui.Height), Ink);
             ui.Quad(new Vector2(0f, 606f), new Vector2(w, 574f), new Vector2(w, 580f), new Vector2(0f, 612f), Hot);

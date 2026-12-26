@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Serialization;
 
 namespace PingGame
 {
@@ -108,7 +109,7 @@ namespace PingGame
         }
 
         /// <summary>順位表に入ったときに名前を聞くか。自動の確認（バッチ実行）では聞かない。</summary>
-        public bool AskName = true;
+        [FormerlySerializedAs("AskName")] public bool askName = true;
         /// <summary>名前が決まったときに呼ばれる（飛ばしたときは呼ばれない）。</summary>
         public event Action<string> NameEntered;
         /// <summary>いまの回の名前。入れていなければ空。</summary>
@@ -141,7 +142,7 @@ namespace PingGame
             Fun.Setup(this);
             Pause = gameObject.AddComponent<PauseMenu>();
             Pause.Setup(this);
-            if (Application.isBatchMode) AskName = false;
+            if (Application.isBatchMode) askName = false;
         }
 
         // 回の始まり
@@ -359,7 +360,7 @@ namespace PingGame
             {
                 nameAsked = true;
                 bool wanted = Booth == null || Booth.nameEntry;
-                if (AskName && wanted && !IsDemo && LastRun != null && ClearedPing > 0 && Rank >= 1 && Rank <= NameEntry.TopRanks) Names.Open(Rank);
+                if (askName && wanted && !IsDemo && LastRun != null && ClearedPing > 0 && Rank >= 1 && Rank <= NameEntry.TopRanks) Names.Open(Rank);
             }
         }
 

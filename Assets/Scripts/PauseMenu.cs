@@ -11,7 +11,7 @@ namespace PingGame
     /// </summary>
     public class PauseMenu : MonoBehaviour
     {
-        public enum Row { Resume, Volume, Look, Quit }
+        public enum Row { Resume, Volume, LookSpeed, Quit }
 
         /// <summary>音量と視点の速さの段階の数。</summary>
         public const int Steps = 10;
@@ -26,7 +26,7 @@ namespace PingGame
         public float ClosedAt { get; private set; } = -10f;
         /// <summary>選んでいる行。</summary>
         public int Selected { get; private set; }
-        public Row[] Rows { get; private set; } = { Row.Resume, Row.Volume, Row.Look };
+        public Row[] Rows { get; private set; } = { Row.Resume, Row.Volume, Row.LookSpeed };
 
         Game game;
         float openedAt, lastInputAt;
@@ -49,8 +49,8 @@ namespace PingGame
             midRun = game.State == GameState.Playing;
             // 題名の画面には「題名へ戻る」が要らない
             Rows = game.State == GameState.Title
-                ? new[] { Row.Resume, Row.Volume, Row.Look }
-                : new[] { Row.Resume, Row.Volume, Row.Look, Row.Quit };
+                ? new[] { Row.Resume, Row.Volume, Row.LookSpeed }
+                : new[] { Row.Resume, Row.Volume, Row.LookSpeed, Row.Quit };
             resumeScale = Time.timeScale;
             Time.timeScale = 0f;
             Cursor.lockState = CursorLockMode.None;
@@ -96,7 +96,7 @@ namespace PingGame
                 game.SetVolumeStep(from + by);
                 game.Sfx.PlayTick();
             }
-            else if (Rows[Selected] == Row.Look)
+            else if (Rows[Selected] == Row.LookSpeed)
             {
                 game.SetLookStep(game.LookStep + by);
                 game.Sfx.PlayKey();
@@ -221,7 +221,7 @@ namespace PingGame
             if (index < 0) return false;
             Selected = index;
             Row row = Rows[index];
-            if (row == Row.Volume || row == Row.Look)
+            if (row == Row.Volume || row == Row.LookSpeed)
             {
                 // 目盛りを押すと、その段階になる（目盛りの左は 0）
                 Rect bar = BarRect(index);
@@ -303,7 +303,7 @@ namespace PingGame
                 ui.Slab(row, back);
                 ui.Text(LabelOf(Rows[i]), row.x + 30f, row.y + 9f, 38f, text);
 
-                if (Rows[i] != Row.Volume && Rows[i] != Row.Look) continue;
+                if (Rows[i] != Row.Volume && Rows[i] != Row.LookSpeed) continue;
                 int step = Rows[i] == Row.Volume ? (game.Muted ? 0 : game.VolumeStep) : game.LookStep;
                 Rect bar = BarRect(i);
                 for (int s = 0; s < Steps; s++)
@@ -334,7 +334,7 @@ namespace PingGame
             {
                 case Row.Resume: return midRun ? "RESUME" : "CLOSE";
                 case Row.Volume: return "VOLUME";
-                case Row.Look: return "LOOK SPEED";
+                case Row.LookSpeed: return "LOOK SPEED";
                 default: return midRun ? "QUIT TO TITLE" : "BACK TO TITLE";
             }
         }

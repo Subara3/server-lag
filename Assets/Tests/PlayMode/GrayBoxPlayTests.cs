@@ -183,7 +183,7 @@ namespace PingGame.Tests
         [UnityTest]
         public IEnumerator 順位表に入ると名前を聞かれ入れた名前が順位表に残る()
         {
-            game.AskName = true;
+            game.askName = true;
             Place(game.TargetPoint + Vector3.up * 0.9f);
             yield return WaitFor(() => game.Level == 1, 1f, "席に着いても届いたことにならない");
             // 届けた直後はこぼれない時間があるので、こぼせるようになるまで待つ
@@ -230,7 +230,7 @@ namespace PingGame.Tests
         [UnityTest]
         public IEnumerator 名前を打たずにOKを押すとYOUで登録される()
         {
-            game.AskName = true;
+            game.askName = true;
             Place(game.TargetPoint + Vector3.up * 0.9f);
             yield return WaitFor(() => game.Level == 1, 1f, "席に着いても届いたことにならない");
             yield return WaitFor(() => game.Spill(100f, "test"), 5f, "届けたあと、こぼせるようにならない");
@@ -291,7 +291,7 @@ namespace PingGame.Tests
         [UnityTest]
         public IEnumerator 名前は飛ばせて飛ばした回は名前なしで残る()
         {
-            game.AskName = true;
+            game.askName = true;
             Place(game.TargetPoint + Vector3.up * 0.9f);
             yield return WaitFor(() => game.Level == 1, 1f, "席に着いても届いたことにならない");
             yield return WaitFor(() => game.Spill(100f, "test"), 5f, "届けたあと、こぼせるようにならない");
@@ -734,7 +734,7 @@ namespace PingGame.Tests
             // 自動の確認（バッチ実行）では、音量を変えても音は出ない
             if (Application.isBatchMode) Assert.AreEqual(0f, AudioListener.volume);
 
-            Assert.IsTrue(game.Pause.Select(PauseMenu.Row.Look));
+            Assert.IsTrue(game.Pause.Select(PauseMenu.Row.LookSpeed));
             Assert.AreEqual(Game.DefaultLookStep, game.LookStep);
             Assert.AreEqual(1f, game.Orbit.lookScale, 0.001f);
             yield return Tap(Key.RightArrow);

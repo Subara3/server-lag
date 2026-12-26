@@ -25,3 +25,8 @@ resharper_arrange_object_creation_when_type_evident_highlighting = none
 
 # Unity looks scripts up by file, not by namespace: everything is in `PingGame`.
 resharper_check_namespace_highlighting = none
+
+# Members with no access modifier are private; `private` is not written.
+# With this, the code Rider generates (for example Extract Method) follows the same style.
+csharp_default_private_modifier = implicit
+resharper_csharp_default_private_modifier = implicit

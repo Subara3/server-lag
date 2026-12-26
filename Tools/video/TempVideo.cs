@@ -123,9 +123,9 @@ namespace PingGame.Tests
             for (int i = 0; i < Fps * 8; i++) yield return Frame();
 
             // 担当者向けのまとめ
-            game.GetComponent<Hud>().ShowStats = true;
+            game.GetComponent<Hud>().showStats = true;
             for (int i = 0; i < Fps * 5; i++) yield return Frame();
-            game.GetComponent<Hud>().ShowStats = false;
+            game.GetComponent<Hud>().showStats = false;
             for (int i = 0; i < 10; i++) yield return Frame();
             // 最後に題名へ戻る（ここに、作り方と入手先の文字を重ねる）
             game.ReturnToTitle();
@@ -193,7 +193,7 @@ namespace PingGame.Tests
             }
             string now = game.State + " ping=" + game.Ping + " del=" + game.Deliveries + " crash=" + game.Crashes + " knocked=" + game.PeopleKnocked
                 + " warn=" + (game.LossWarning > 0f ? 1 : 0) + " loss=" + (game.LossActive ? 1 : 0) + " result=" + (game.ResultShown ? 1 : 0)
-                + " name=" + (game.Names.Active ? 1 : 0) + " stats=" + (game.GetComponent<Hud>().ShowStats ? 1 : 0);
+                + " name=" + (game.Names.Active ? 1 : 0) + " stats=" + (game.GetComponent<Hud>().showStats ? 1 : 0);
             if (now != last)
             {
                 log.WriteLine("EVT f=" + frame + " " + now + " drink=" + game.Drink.ToString("0") + " t=" + game.Elapsed.ToString("0.0"));

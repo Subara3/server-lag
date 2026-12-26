@@ -224,6 +224,27 @@ namespace PingGame
             Vector3 position = ball.position;
 
             // プレイヤーが触れたら蹴られる（プレイヤーの側には何も起きない）
+            KickBallIfTouched(player, position);
+
+            // 重力、床での弾み、転がりの減速
+            position = MoveBall(dt, position);
+            ball.position = position;
+
+            // 進んだ分だけ回す
+            Vector3 roll = new Vector3(ballVelocity.x, 0f, ballVelocity.z);
+            if (roll.sqrMagnitude > 0.0001f)
+            {
+                Vector3 axis = Vector3.Cross(Vector3.up, roll.normalized);
+                ball.Rotate(axis, roll.magnitude * dt / BallRadius * Mathf.Rad2Deg, Space.World);
+            }
+
+            // 飛んできたボールに、猫が驚く
+            if (CatVisible && catState != CatState.Fleeing && catState != CatState.Hopping && roll.sqrMagnitude > 9f
+                && Arena.FlatDistance(position, cat.position) < 0.9f) StartleCat(position, false);
+        }
+
+        void KickBallIfTouched(PlayerRunner player, Vector3 position)
+        {
             if (player != null && kickCooldown <= 0f && game.State == GameState.Playing)
             {
                 Vector3 from = player.transform.position;
@@ -253,8 +274,10 @@ namespace PingGame
                     }
                 }
             }
+        }
 
-            // 重力、床での弾み、転がりの減速
+        Vector3 MoveBall(float dt, Vector3 position)
+        {
             ballVelocity.y -= 15f * dt;
             Vector3 step = ballVelocity * dt;
 
@@ -262,7 +285,7 @@ namespace PingGame
             Vector3 flat = new Vector3(step.x, 0f, step.z);
             float distance = flat.magnitude;
             if (distance > 0.0005f && Physics.SphereCast(position, BallRadius * 0.9f, flat / distance, out RaycastHit hit, distance + 0.02f, ~0, QueryTriggerInteraction.Ignore)
-                && hit.collider.GetComponentInParent<PlayerRunner>() == null && Mathf.Abs(hit.normal.y) < 0.6f)
+                                   && hit.collider.GetComponentInParent<PlayerRunner>() == null && Mathf.Abs(hit.normal.y) < 0.6f)
             {
                 Vector3 normal = new Vector3(hit.normal.x, 0f, hit.normal.z).normalized;
                 Vector3 side = new Vector3(ballVelocity.x, 0f, ballVelocity.z);
@@ -292,19 +315,8 @@ namespace PingGame
                 position.z = Mathf.Sign(position.z) * limitZ;
                 ballVelocity.z = -ballVelocity.z * 0.7f;
             }
-            ball.position = position;
 
-            // 進んだ分だけ回す
-            Vector3 roll = new Vector3(ballVelocity.x, 0f, ballVelocity.z);
-            if (roll.sqrMagnitude > 0.0001f)
-            {
-                Vector3 axis = Vector3.Cross(Vector3.up, roll.normalized);
-                ball.Rotate(axis, roll.magnitude * dt / BallRadius * Mathf.Rad2Deg, Space.World);
-            }
-
-            // 飛んできたボールに、猫が驚く
-            if (CatVisible && catState != CatState.Fleeing && catState != CatState.Hopping && roll.sqrMagnitude > 9f
-                && Arena.FlatDistance(position, cat.position) < 0.9f) StartleCat(position, false);
+            return position;
         }
 
         Vector3 PlayerVelocity(PlayerRunner player)

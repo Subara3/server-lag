@@ -142,6 +142,12 @@ namespace PingGame
         const float RetryWait = 1f;
 
         InputAction moveAction, startAction, ghostAction;
+
+        /// <summary>タッチ画面の操作（スマホで挑戦のリンクを開いた人のため）。</summary>
+        public TouchPad Touch { get; } = new TouchPad();
+
+        // 始める・やり直すの合図。キー、クリック、ボタンに加えて、画面に触れたとき
+        bool StartPressed => startAction.WasPressedThisFrame() || Touch.Tapped;
         GameObject ghost;
         int seatIndex;
         float safeTime;
@@ -342,8 +348,11 @@ namespace PingGame
 
         void Update()
         {
+            // タッチは最初に1回だけ読む。移動と視点に使うのは、遊んでいる間だけ
+            Touch.Step(State == GameState.Playing && !IsDemo && !Pause.Active && !NameBusy);
             // Escのメニューを開いている間は、時間を止めて何も進めない
             if (UpdatePause()) return;
+            Orbit.AddLook(Touch.Look);
             if (ghostAction.WasPressedThisFrame()) ShowGhost = !ShowGhost;
             // 名前を打っている間は、Mキーを消音の切り替えに使わない
             if (!NameBusy && Keyboard.current != null && Keyboard.current.mKey.wasPressedThisFrame) SetMuted(!Muted);
@@ -429,7 +438,7 @@ namespace PingGame
                 }
                 // 結果が出た直後の連打で、読む前にやり直しにならないよう少し待つ
                 bool ready = State == GameState.Title || CanRetry;
-                if (ready && startAction.WasPressedThisFrame()) StartRun();
+                if (ready && StartPressed) StartRun();
                 // 題名のまま誰も触らなければ、自動のお手本プレイを流す
                 else if (State == GameState.Title && tuning.demoAfterSeconds > 0f && StateTime > tuning.demoAfterSeconds) StartDemo();
                 return true;
@@ -442,7 +451,7 @@ namespace PingGame
         {
             if (IsDemo)
             {
-                if (startAction.WasPressedThisFrame())
+                if (StartPressed)
                 {
                     StartRun();
                     return true;
@@ -464,6 +473,7 @@ namespace PingGame
             else
             {
                 Vector2 stick = moveAction.ReadValue<Vector2>();
+                if (Touch.Move != Vector2.zero) stick = Touch.Move;
                 Vector3 world = Quaternion.Euler(0f, Orbit.Yaw, 0f) * new Vector3(stick.x, 0f, stick.y);
                 command = new Vector2(world.x, world.z);
             }
@@ -613,6 +623,7 @@ namespace PingGame
             Time.timeScale = 1f;
             Time.fixedDeltaTime = baseFixedDeltaTime;
             slowMoLeft = 0f;
+            Touch.Reset();
             Arena.ShowTarget(-1);
             ClearShareCode();
             State = GameState.Title;

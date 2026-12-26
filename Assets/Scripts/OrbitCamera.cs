@@ -113,6 +113,14 @@ namespace PingGame
             hasFocus = false;
         }
 
+        /// <summary>視点を回す（度）。タッチでなぞった分を Game が渡す。</summary>
+        public void AddLook(Vector2 degrees)
+        {
+            if (inputOff) return;
+            Yaw += degrees.x * lookScale;
+            pitch = Mathf.Clamp(pitch - degrees.y * lookScale, minPitch, maxPitch);
+        }
+
         void LateUpdate()
         {
             if (target == null) return;

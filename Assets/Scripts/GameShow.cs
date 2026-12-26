@@ -81,6 +81,12 @@ namespace PingGame
             Orbit.lookScale = LookScaleOf(LookStep);
         }
 
+        /// <summary>タッチで遊んでいる人に、メニューのボタンを見せる場面か（題名と、遊んでいる最中）。</summary>
+        public bool TouchMenuShown => Touch.Used && !IsDemo && !NameBusy && (State == GameState.Title || State == GameState.Playing);
+
+        bool TouchMenuPressed => TouchMenuShown && Touch.Tapped && Ui != null
+            && TouchPad.MenuButton(Ui.Width, State == GameState.Title).Contains(NameEntry.PointerOnUi(Touch.TapPoint, Ui.Scale));
+
         // Escのメニューを開く・動かす。開いている間は true を返し、その間ゲームは進まない。
         bool UpdatePause()
         {
@@ -100,10 +106,12 @@ namespace PingGame
             {
                 bool asked = lostLock
                     || (keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
-                    || (pad != null && pad.selectButton.wasPressedThisFrame);
+                    || (pad != null && pad.selectButton.wasPressedThisFrame)
+                    || TouchMenuPressed;
                 if (!asked || NameBusy || now - Pause.ClosedAt < 0.25f) return false;
                 // お手本プレイの最中なら、止めて題名に戻してから開く
                 if (IsDemo) ReturnToTitle();
+                Touch.Release();
                 Pause.Open();
                 return true;
             }

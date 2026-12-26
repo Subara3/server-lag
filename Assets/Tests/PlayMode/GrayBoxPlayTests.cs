@@ -5,6 +5,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.TestTools;
+using TouchPhase = UnityEngine.InputSystem.TouchPhase;
 
 namespace PingGame.Tests
 {
@@ -1038,6 +1039,175 @@ namespace PingGame.Tests
             Hold();
             for (int i = 0; i < 3 && game.Elapsed <= elapsed; i++) yield return null;
             Assert.Greater(game.Elapsed, elapsed);
+        }
+
+        [UnityTest]
+        public IEnumerator タッチは左半分のドラッグで体が動き右半分のドラッグで視点が回る()
+        {
+            Touchscreen screen = InputSystem.AddDevice<Touchscreen>();
+            try
+            {
+                yield return null;
+                Transform player = game.Player.transform;
+                float startX = player.position.x;
+                float yaw = game.Orbit.Yaw;
+
+                // 左半分に置いた指を、右へつまみの半径いっぱいまで引く
+                Vector2 left = new Vector2(Screen.width * 0.25f, Screen.height * 0.4f);
+                TouchAt(screen, 1, TouchPhase.Began, left);
+                yield return null;
+                Assert.IsTrue(game.Touch.Used);
+                Assert.IsTrue(game.Touch.StickActive);
+                TouchAt(screen, 1, TouchPhase.Moved, left + new Vector2(Screen.height * TouchPad.StickRadius, 0f));
+                yield return null;
+                Assert.AreEqual(1f, game.Touch.Move.x, 0.02f);
+                Assert.AreEqual(0f, game.Touch.Move.y, 0.02f);
+                yield return WaitFor(() => player.position.x > startX + 1f, 3f, "左半分のドラッグで体が動かない");
+                Assert.AreEqual(yaw, game.Orbit.Yaw, 0.01f, "移動の指で視点が回った");
+
+                // 右半分に置いた2本目の指を、画面の幅の4分の1だけ横へなぞる
+                Vector2 right = new Vector2(Screen.width * 0.75f, Screen.height * 0.5f);
+                TouchAt(screen, 2, TouchPhase.Began, right);
+                yield return null;
+                TouchAt(screen, 2, TouchPhase.Moved, right + new Vector2(Screen.width * 0.25f, 0f));
+                yield return null;
+                Assert.AreEqual(TouchPad.DegreesPerWidth * 0.25f * game.Orbit.lookScale, Mathf.DeltaAngle(yaw, game.Orbit.Yaw), 1f);
+                Assert.IsTrue(game.Touch.StickActive, "視点の指で移動のつまみが外れた");
+
+                // 指を放すと、つまみは戻る
+                TouchAt(screen, 1, TouchPhase.Ended, left);
+                TouchAt(screen, 2, TouchPhase.Ended, right);
+                yield return null;
+                Assert.IsFalse(game.Touch.StickActive);
+                Assert.AreEqual(Vector2.zero, game.Touch.Move);
+            }
+            finally
+            {
+                InputSystem.RemoveDevice(screen);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator 題名で画面に触れると始まりその指は移動に使われない()
+        {
+            Touchscreen screen = InputSystem.AddDevice<Touchscreen>();
+            try
+            {
+                game.ReturnToTitle();
+                yield return null;
+                Assert.AreEqual(GameState.Title, game.State);
+                Vector2 at = new Vector2(Screen.width * 0.2f, Screen.height * 0.3f);
+                TouchAt(screen, 1, TouchPhase.Began, at);
+                yield return null;
+                AssertNewRun(false);
+
+                // 始めるのに使った指を置いたまま動かしても、体は動かない
+                TouchAt(screen, 1, TouchPhase.Moved, at + new Vector2(Screen.height * 0.2f, 0f));
+                for (int i = 0; i < 3; i++) yield return null;
+                Assert.AreEqual(GameState.Playing, game.State, "置いたままの指でやり直しになった");
+                Assert.IsFalse(game.Touch.StickActive);
+                Assert.AreEqual(Vector2.zero, game.Touch.Move);
+                TouchAt(screen, 1, TouchPhase.Ended, at);
+                yield return null;
+            }
+            finally
+            {
+                InputSystem.RemoveDevice(screen);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator タッチではメニューのボタンで開き行に触れて閉じる()
+        {
+            Touchscreen screen = InputSystem.AddDevice<Touchscreen>();
+            try
+            {
+                yield return null;
+                Assert.IsFalse(game.TouchMenuShown, "キーボードで遊んでいる人にタッチ用のボタンが出ている");
+
+                // 1回触れると、タッチで遊んでいると分かってボタンが出る
+                Vector2 anywhere = new Vector2(Screen.width * 0.8f, Screen.height * 0.3f);
+                TouchAt(screen, 1, TouchPhase.Began, anywhere);
+                yield return null;
+                TouchAt(screen, 1, TouchPhase.Ended, anywhere);
+                yield return null;
+                Assert.IsTrue(game.TouchMenuShown);
+                Assert.IsFalse(game.Pause.Active);
+
+                TouchAt(screen, 2, TouchPhase.Began, OnScreen(TouchPad.MenuButton(game.Ui.Width, false).center));
+                yield return null;
+                Assert.IsTrue(game.Pause.Active, "メニューのボタンに触れても開かない");
+                Assert.IsFalse(game.Touch.StickActive);
+                TouchAt(screen, 2, TouchPhase.Ended, OnScreen(TouchPad.MenuButton(game.Ui.Width, false).center));
+                yield return null;
+
+                // 行の外に触れても閉じない。RESUME の行に触れると続きに戻る
+                SetHiddenField(game.Pause, "openedAt", Time.unscaledTime - 1f);
+                TouchAt(screen, 3, TouchPhase.Began, new Vector2(4f, 4f));
+                yield return null;
+                TouchAt(screen, 3, TouchPhase.Ended, new Vector2(4f, 4f));
+                yield return null;
+                Assert.IsTrue(game.Pause.Active);
+                Vector2 resume = OnScreen(game.Pause.RowRect(0).center);
+                TouchAt(screen, 4, TouchPhase.Began, resume);
+                yield return null;
+                Assert.IsFalse(game.Pause.Active, "RESUME の行に触れても閉じない");
+                Assert.AreEqual(GameState.Playing, game.State);
+                TouchAt(screen, 4, TouchPhase.Ended, resume);
+                yield return null;
+            }
+            finally
+            {
+                InputSystem.RemoveDevice(screen);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator 名前入力のキーは触れても押せ決定してもやり直しにならない()
+        {
+            Touchscreen screen = InputSystem.AddDevice<Touchscreen>();
+            try
+            {
+                game.askName = true;
+                Place(game.TargetPoint + Vector3.up * 0.9f);
+                yield return WaitFor(() => game.Level == 1, 1f, "席に着いても届いたことにならない");
+                yield return WaitFor(() => game.Spill(100f, "test"), 5f, "届けたあと、こぼせるようにならない");
+                yield return WaitFor(() => game.Names.Active, 6f, "順位表に入ったのに名前を聞かれない");
+                // 開いた直後は、連打していた入力を拾わない作りなので、少し待ってから触れる
+                yield return new WaitForSecondsRealtime(0.35f);
+
+                Vector2 key = OnScreen(game.Names.CenterOf("G"));
+                TouchAt(screen, 1, TouchPhase.Began, key);
+                yield return null;
+                TouchAt(screen, 1, TouchPhase.Ended, key);
+                for (int i = 0; i < 2; i++) yield return null;
+                Assert.AreEqual("G", game.Names.Text, "触れたキーが入らない");
+
+                Vector2 ok = OnScreen(game.Names.CenterOf("OK"));
+                TouchAt(screen, 2, TouchPhase.Began, ok);
+                for (int i = 0; i < 2; i++) yield return null;
+                Assert.IsFalse(game.Names.Active);
+                Assert.AreEqual(GameState.Over, game.State, "名前を決めた指でやり直しになった");
+                TouchAt(screen, 2, TouchPhase.Ended, ok);
+                yield return null;
+                Assert.AreEqual(GameState.Over, game.State);
+                Assert.AreEqual("G", game.Board.Top(Leaderboard.Today, 5)[0].name);
+            }
+            finally
+            {
+                InputSystem.RemoveDevice(screen);
+            }
+        }
+
+        static void TouchAt(Touchscreen screen, int id, TouchPhase phase, Vector2 position)
+        {
+            InputSystem.QueueStateEvent(screen, new TouchState { touchId = id, phase = phase, position = position });
+        }
+
+        // UIの座標（左上が原点）を、画面の座標（左下が原点）へ直す
+        Vector2 OnScreen(Vector2 ui)
+        {
+            return new Vector2(ui.x * game.Ui.Scale, Screen.height - ui.y * game.Ui.Scale);
         }
 
         static void InvokeUpdate(Game owner)

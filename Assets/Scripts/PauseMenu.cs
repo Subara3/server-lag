@@ -145,6 +145,7 @@ namespace PingGame
             if (ReadKeyboard()) return;
             if (ReadGamepad()) return;
             ReadMouse(now);
+            ReadTouch(now);
         }
 
         /// <summary>キーボードを読む。メニューを閉じたら true（その後の入力は読まない）。</summary>
@@ -214,6 +215,15 @@ namespace PingGame
                     || mouse.forwardButton.wasPressedThisFrame || mouse.backButton.wasPressedThisFrame) lastInputAt = now;
                 if (mouse.leftButton.wasPressedThisFrame && over >= 0) ClickAt(point);
             }
+        }
+
+        /// <summary>タッチを読む。触れた行を、マウスで押したのと同じに扱う。</summary>
+        void ReadTouch(float now)
+        {
+            if (!Active || !game.Touch.Tapped || game.Ui == null) return;
+            lastInputAt = now;
+            Vector2 point = NameEntry.PointerOnUi(game.Touch.TapPoint, game.Ui.Scale);
+            if (RowAt(point) >= 0) ClickAt(point);
         }
 
         void Touch(System.Action action)

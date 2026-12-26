@@ -214,6 +214,13 @@ namespace PingGame
                 if (mouse.delta.ReadValue().sqrMagnitude > 0.5f && over >= 0) cursor = over;
                 if (mouse.leftButton.wasPressedThisFrame && over >= 0) Press(over);
             }
+
+            // タッチ画面では、触れたキーをそのまま押す
+            if (Active && game != null && game.Ui != null && game.Touch.Tapped)
+            {
+                int touched = ButtonAt(PointerOnUi(game.Touch.TapPoint, game.Ui.Scale));
+                if (touched >= 0) Press(touched);
+            }
         }
 
         /// <summary>画面の座標（左下が原点、ピクセル）を、UIの座標（左上が原点、高さ720）へ直す。</summary>

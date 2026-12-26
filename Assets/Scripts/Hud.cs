@@ -92,16 +92,43 @@ namespace PingGame
             // 音を消しているときは、右端に小さく出す（左下は結果画面の成績と重なるので、時間の表示の下に置く）
             if (game.Muted)
             {
-                ui.Slab(new Rect(ui.Width - 194f, 124f, 214f, 26f), new Color(Ink.r, Ink.g, Ink.b, 0.85f));
-                ui.Text("SOUND OFF   M: ON", ui.Width - 16f, 127f, 16f, Hot, TextAnchor.UpperRight, Label, 0f);
+                // 題名の画面では右上にその日の順位が出るので、右下の説明のすぐ上へ下げる
+                // タッチの人には同じ場所にメニューのボタンを出しているので、その分ずらす
+                bool touch = game.Touch.Used;
+                float y = game.State == GameState.Title ? Ui.Height - (touch ? 116f : 92f) : touch ? 160f : 124f;
+                string how = touch ? "SOUND OFF   MENU: ON" : "SOUND OFF   M: ON";
+                float wide = ui.Measure(how, 16f, Label) + 46f;
+                ui.Slab(new Rect(ui.Width - wide, y, wide + 20f, 26f), new Color(Ink.r, Ink.g, Ink.b, 0.85f));
+                ui.Text(how, ui.Width - 16f, y + 3f, 16f, Hot, TextAnchor.UpperRight, Label, 0f);
             }
             // ブースの担当者向けのまとめ（F2で出し入れ）。遊んでいる最中には出さない。
             if (!game.NameBusy && Keyboard.current != null && Keyboard.current.f2Key.wasPressedThisFrame) showStats = !showStats;
             if (showStats && game.State != GameState.Playing) DrawStats();
+            DrawTouch();
             // 順位表に入ったときの名前入力は、いちばん手前に描く
             if (game.Names != null) game.Names.Draw(ui);
             if (game.Pause != null) game.Pause.Draw(ui);
             ui.End();
+        }
+
+        // タッチで遊んでいる人にだけ、メニューのボタンと、指の下の移動のつまみを描く
+        void DrawTouch()
+        {
+            TouchPad touch = game.Touch;
+            if (game.Pause != null && game.Pause.Active) return;
+            if (game.TouchMenuShown)
+            {
+                Rect button = TouchPad.MenuButton(ui.Width, game.State == GameState.Title);
+                ui.Slab(button, new Color(Hot.r, Hot.g, Hot.b, 0.92f));
+                ui.Text("MENU", button.center.x, button.y + 9f, 20f, Ink, TextAnchor.UpperCenter, Label, 0f);
+            }
+
+            if (!touch.StickActive || game.State != GameState.Playing) return;
+            Vector2 from = NameEntry.PointerOnUi(touch.StickFrom, ui.Scale);
+            Vector2 to = NameEntry.PointerOnUi(touch.StickTo, ui.Scale);
+            float radius = Ui.Height * TouchPad.StickRadius;
+            ui.Ring(from, radius, 3f, new Color(Paper.r, Paper.g, Paper.b, 0.45f));
+            ui.Disc(from + Vector2.ClampMagnitude(to - from, radius), 26f, new Color(Hot.r, Hot.g, Hot.b, 0.8f));
         }
 
         // 実況の台詞を字幕で出す（会場がうるさいとき、音を消しているときにも伝わるように）
@@ -273,7 +300,7 @@ namespace PingGame
             float startWidth = edgeBottom + 120f;
             ui.Slab(new Rect(-40f, 634f, startWidth + 40f, 54f), new Color(Hot.r, Hot.g, Hot.b, blink));
             ui.Slab(new Rect(startWidth - 104f, 634f, 104f, 54f), new Color(Ink.r, Ink.g, Ink.b, 0.85f), Ui.Pattern.Stripes, 22f);
-            ui.Text("PRESS SPACE / CLICK TO START", 54f, 641f, 34f, Ink);
+            ui.Text(game.Touch.Used ? "TAP TO START" : "PRESS SPACE / CLICK TO START", 54f, 641f, 34f, Ink);
 
             // 右上にその日の上位、その下に挑戦の内容
             DrawTitleBoards(w);
@@ -310,10 +337,12 @@ namespace PingGame
             if (howIn > 0f)
             {
                 float alpha = howIn;
-                HowTo(58f, 526f, "WASD / STICK", "MOVE", alpha);
-                HowTo(58f, 558f, "MOUSE / R-STICK", "LOOK AROUND", alpha);
+                bool touch = game.Touch.Used;
+                HowTo(58f, 526f, touch ? "DRAG LEFT SIDE" : "WASD / STICK", "MOVE", alpha);
+                HowTo(58f, 558f, touch ? "DRAG RIGHT SIDE" : "MOUSE / R-STICK", "LOOK AROUND", alpha);
                 HowTo(58f, 590f, "EVERY DELIVERY", "YOUR PING GETS WORSE", alpha);
-                ui.Text("ESC: SETTINGS     M: SOUND ON / OFF", w - 24f, Ui.Height - 58f, 15f, new Color(Dim.r, Dim.g, Dim.b, alpha), TextAnchor.UpperRight, Label, 0f);
+                // タッチの人には、キーの代わりにメニューのボタンを出している
+                if (!touch) ui.Text("ESC: SETTINGS     M: SOUND ON / OFF", w - 24f, Ui.Height - 58f, 15f, new Color(Dim.r, Dim.g, Dim.b, alpha), TextAnchor.UpperRight, Label, 0f);
             }
         }
 
@@ -384,7 +413,9 @@ namespace PingGame
                 if (game.IsDemo) DrawDemo(w);
                 else
                 {
-                    string keys = "ESC: MENU     SPACE: JUMP (JUST FOR FUN)     G: SHOW WHERE YOUR INPUT IS" + (game.DebugKeys ? "     PGUP / PGDN: CHANGE PING (DEBUG)" : "");
+                    string keys = game.Touch.Used
+                        ? "LEFT THUMB: MOVE     RIGHT THUMB: LOOK AROUND"
+                        : "ESC: MENU     SPACE: JUMP (JUST FOR FUN)     G: SHOW WHERE YOUR INPUT IS" + (game.DebugKeys ? "     PGUP / PGDN: CHANGE PING (DEBUG)" : "");
                     ui.Text(keys, 22f, Ui.Height - 24f, 14f, new Color(Dim.r, Dim.g, Dim.b, 0.8f), TextAnchor.UpperLeft, Label, 0f);
                 }
             }
@@ -405,11 +436,11 @@ namespace PingGame
             ui.Pop();
 
             float blink = 0.72f + 0.28f * Mathf.Sin(now * 5f);
-            const string Call = "PRESS SPACE / CLICK TO PLAY";
-            float width = ui.Measure(Call, 40f) + 110f;
+            string call = game.Touch.Used ? "TAP TO PLAY" : "PRESS SPACE / CLICK TO PLAY";
+            float width = ui.Measure(call, 40f) + 110f;
             ui.Slab(new Rect((w - width) * 0.5f + 8f, 524f, width, 62f), Ink);
             ui.Slab(new Rect((w - width) * 0.5f, 516f, width, 62f), new Color(Hot.r, Hot.g, Hot.b, blink));
-            ui.Text(Call, w * 0.5f + 4f, 523f, 40f, Ink, TextAnchor.UpperCenter);
+            ui.Text(call, w * 0.5f + 4f, 523f, 40f, Ink, TextAnchor.UpperCenter);
         }
 
         // パケットロス：予告のあいだは残り時間の棒を出し、起きているあいだは画面に横線を走らせる
@@ -953,7 +984,7 @@ namespace PingGame
             {
                 float blink = 0.7f + 0.3f * Mathf.Sin(now * 5f);
                 ui.Slab(new Rect(w - 400f, 640f, 460f, 52f), new Color(Hot.r, Hot.g, Hot.b, blink));
-                ui.Text("PRESS SPACE TO RETRY", w - 28f, 646f, 34f, Ink, TextAnchor.UpperRight);
+                ui.Text(game.Touch.Used ? "TAP TO RETRY" : "PRESS SPACE TO RETRY", w - 28f, 646f, 34f, Ink, TextAnchor.UpperRight);
             }
             ui.Pop();
         }

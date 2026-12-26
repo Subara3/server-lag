@@ -4,10 +4,29 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
     <title>{{{ PRODUCT_NAME }}}</title>
+    <meta name="description" content="A two-minute arena game: every drink you deliver makes your own ping worse. How much lag can you survive?">
+    <!-- The card that chat apps and social networks show when the challenge link is pasted. -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="SERVER LAG">
+    <meta property="og:description" content="Every drink you deliver makes your own ping worse. How much lag can you survive?">
+    <meta property="og:url" content="https://subara3.com/freegame/server-lag/">
+    <meta property="og:image" content="https://subara3.com/freegame/server-lag/share.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="theme-color" content="#090a12">
     <style>
-      html, body { margin: 0; height: 100%; background: #090a12; overflow: hidden; }
+      html, body { margin: 0; height: 100%; background: #090a12; overflow: hidden; overscroll-behavior: none; }
       body { font-family: "Arial Narrow", Arial, sans-serif; color: #f7f7ed; }
-      #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; }
+      /* touch-action: a finger on the game steers the runner; it must not scroll or zoom the page. */
+      #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; touch-action: none;
+              -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+      /* A phone held upright: the game is a wide arena, so ask for the other way round. */
+      #rotate { position: fixed; inset: 0; z-index: 5; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+                background: #090a12; text-align: center; padding: 24px; }
+      #rotate-title { font-size: 34px; font-weight: 900; font-style: italic; text-transform: uppercase; color: #ffd921; }
+      #rotate-note { font-size: 15px; letter-spacing: 2px; color: #a1a8bd; text-transform: uppercase; }
+      @media (orientation: portrait) and (pointer: coarse) { #rotate { display: flex; } }
       #loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; }
       #loading-title { font-size: 44px; font-weight: 900; font-style: italic; letter-spacing: 1px; text-transform: uppercase; }
       #loading-track { width: min(420px, 70vw); height: 18px; background: #1c1e2b; transform: skewX(-12deg); }
@@ -29,6 +48,10 @@
     </div>
     <button id="fullscreen" type="button">FULLSCREEN</button>
     <div id="problem"></div>
+    <div id="rotate">
+      <div id="rotate-title">Turn your phone sideways</div>
+      <div id="rotate-note">The arena is wide. Left thumb moves, right thumb looks.</div>
+    </div>
     <script>
       var canvas = document.querySelector("#game");
       var problem = document.querySelector("#problem");

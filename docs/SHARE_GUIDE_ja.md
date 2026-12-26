@@ -156,7 +156,7 @@ Windows版は自分のアドレスを知らないので、サイトのアドレ�
 | `AI_SHOWCASE.md` | |
 | `.idea`（JetBrainsのツールを使った証拠として、入れるのが推奨されている） | |
 
-- リポジトリは https://github.com/Subara3/server-lag （公開、2026-12-26 作成）。「入れない」ものは `.gitignore` に書いてある。Windows版の zip は、同じリポジトリの Releases に置いてある（最新は v1.0.2）。
+- リポジトリは https://github.com/Subara3/server-lag （公開、2026-12-26 作成）。「入れない」ものは `.gitignore` に書いてある。Windows版の zip は、同じリポジトリの Releases に置いてある（最新は v1.0.3）。
 - エージェント用の設定フォルダ（Unity CLI の手引きなどが入っている）は、リポジトリに入れていない。動作には関係しない。
 - リポジトリの README の先頭に、ロリポップのアドレス（遊べるリンク）と動画のアドレスを書き足す。
 

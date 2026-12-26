@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>{{{ PRODUCT_NAME }}}</title>
+    <style>
+      html, body { margin: 0; height: 100%; background: #090a12; overflow: hidden; }
+      body { font-family: "Arial Narrow", Arial, sans-serif; color: #f7f7ed; }
+      #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; }
+      #loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; }
+      #loading-title { font-size: 44px; font-weight: 900; font-style: italic; letter-spacing: 1px; text-transform: uppercase; }
+      #loading-track { width: min(420px, 70vw); height: 18px; background: #1c1e2b; transform: skewX(-12deg); }
+      #loading-fill { width: 0%; height: 100%; background: #ffd921; transition: width 0.15s linear; }
+      #loading-note { font-size: 14px; letter-spacing: 2px; color: #a1a8bd; text-transform: uppercase; }
+      /* Small and in the corner, so it does not cover the game's own interface. */
+      #fullscreen { position: fixed; right: 8px; bottom: 4px; padding: 3px 9px; border: 0; background: #ffd921; color: #090a12; opacity: 0.75;
+                    font: 900 italic 11px "Arial Narrow", Arial, sans-serif; letter-spacing: 1px; cursor: pointer; transform: skewX(-12deg); display: none; }
+      #fullscreen:hover { opacity: 1; }
+      #problem { position: fixed; left: 0; right: 0; top: 0; padding: 10px; background: #ff3345; color: #fff; display: none; text-align: center; }
+    </style>
+  </head>
+  <body>
+    <canvas id="game" tabindex="-1"></canvas>
+    <div id="loading">
+      <div id="loading-title">{{{ PRODUCT_NAME }}}</div>
+      <div id="loading-track"><div id="loading-fill"></div></div>
+      <div id="loading-note">Connecting to the arena</div>
+    </div>
+    <button id="fullscreen" type="button">FULLSCREEN</button>
+    <div id="problem"></div>
+    <script>
+      var canvas = document.querySelector("#game");
+      var problem = document.querySelector("#problem");
+
+      function showBanner(message, type) {
+        if (type !== "error") return;
+        problem.textContent = message;
+        problem.style.display = "block";
+      }
+
+      var buildUrl = "Build";
+      var loaderUrl = buildUrl + "/{{{ LOADER_FILENAME }}}";
+      var config = {
+        arguments: [],
+        dataUrl: buildUrl + "/{{{ DATA_FILENAME }}}",
+        frameworkUrl: buildUrl + "/{{{ FRAMEWORK_FILENAME }}}",
+#if USE_THREADS
+        workerUrl: buildUrl + "/{{{ WORKER_FILENAME }}}",
+#endif
+#if USE_WASM
+        codeUrl: buildUrl + "/{{{ CODE_FILENAME }}}",
+#endif
+#if SYMBOLS_FILENAME
+        symbolsUrl: buildUrl + "/{{{ SYMBOLS_FILENAME }}}",
+#endif
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+        productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+        productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+        showBanner: showBanner,
+        // Keep today's leaderboard between visits.
+        autoSyncPersistentDataPath: true,
+        // Very dense screens would render four times the pixels for little gain.
+        devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1.5)
+      };
+
+      var script = document.createElement("script");
+      script.src = loaderUrl;
+      script.onload = function () {
+        createUnityInstance(canvas, config, function (progress) {
+          document.querySelector("#loading-fill").style.width = Math.round(progress * 100) + "%";
+        }).then(function (instance) {
+          document.querySelector("#loading").style.display = "none";
+          var button = document.querySelector("#fullscreen");
+          button.style.display = "block";
+          button.onclick = function () { instance.SetFullscreen(1); canvas.focus(); };
+          canvas.focus();
+        }).catch(function (message) {
+          showBanner(String(message), "error");
+        });
+      };
+      document.body.appendChild(script);
+    </script>
+  </body>
+</html>

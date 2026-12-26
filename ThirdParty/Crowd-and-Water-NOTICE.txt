@@ -1,0 +1,63 @@
+Crowd reactions in Assets/Resources/Crowd/ and water splashes in Assets/Resources/Sfx/wet*.ogg
+=============================================================================================
+
+All eleven source sounds were published by their authors on Freesound under
+Creative Commons 0 (CC0 1.0 Universal, public domain dedication):
+https://creativecommons.org/publicdomain/zero/1.0/
+
+The licence shown on each sound's own page was checked on 2026-12-26, before download.
+Source file in every case: the high-quality MP3 preview served on that page.
+Processing: the parts listed below were cut out, faded in and out, levelled and
+encoded as Ogg Vorbis by Tools/cut_crowd.py. Times are seconds in the source.
+
+ouch.ogg, ouch_2.ogg, ouch_3.ogg, ouch_4.ogg
+  "Crowd Ouch.wav" by deleted_user_2104797
+  https://freesound.org/s/324897/
+  0.90-3.50, 6.90-9.70, 11.50-13.50, 15.30-17.70
+
+shock.ogg
+  "Crowd shock.wav" by deleted_user_2104797
+  https://freesound.org/s/324898/
+  0.55-3.45
+
+aww.ogg
+  "aww.wav" by phmiller42
+  https://freesound.org/s/124996/
+  0.00-1.99
+
+ooh.ogg, ooh_2.ogg, ooh_3.ogg, ooh_4.ogg, ooh_5.ogg
+  "Crowd Ooohs and Ahhhs in Excitement" by noah0189
+  https://freesound.org/s/264499/
+  5.95-8.00, 0.05-1.60, 2.25-4.20, 11.25-13.10, 22.05-24.70
+
+ooh_6.ogg
+  "Group Ooh 2" by CHallSmith
+  https://freesound.org/s/870651/
+  0.30-2.85
+
+applause.ogg
+  "cheering and clapping crowd 2" by AlaskaRobotics
+  https://freesound.org/s/221567/
+  0.00-6.50
+
+applause_2.ogg, applause_3.ogg
+  "applause cheer ext medium crowd enthusiastic whistling..." by kyles
+  https://freesound.org/s/455659/
+  0.00-5.50, 9.50-15.00
+
+whistle.ogg, whistle_2.ogg
+  "hits and whistling sequence.aiff" by SoundCollectah
+  https://freesound.org/s/109748/
+  5.45-8.35, 11.25-12.95
+
+wet.ogg
+  "SPLASH.wav" by petenice
+  https://freesound.org/s/9508/
+
+wet_2.ogg
+  "Big Water Splash" by qubodup
+  https://freesound.org/s/442773/
+
+wet_3.ogg
+  "Splash" by swordofkings128
+  https://freesound.org/s/398032/

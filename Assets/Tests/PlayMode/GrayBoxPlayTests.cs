@@ -1,0 +1,791 @@
+using System.Collections;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.TestTools;
+
+namespace PingGame.Tests
+{
+    /// <summary>
+    /// 実際にゲームを動かして確かめる。キー入力は仮のキーボードから送る。
+    /// 障害物は乱数で置かれるので、ここでは0個にして結果が毎回同じになるようにする。
+    /// </summary>
+    public class GrayBoxPlayTests
+    {
+        Game game;
+        Keyboard keyboard;
+        InputSettings.EditorInputBehaviorInPlayMode savedEditorBehavior;
+        InputSettings.BackgroundBehavior savedBackgroundBehavior;
+
+        [UnitySetUp]
+        public IEnumerator SetUp()
+        {
+            // バッチ実行ではゲーム画面にフォーカスが無い。それでも入力がゲームに届くようにする。
+            savedEditorBehavior = InputSystem.settings.editorInputBehaviorInPlayMode;
+            savedBackgroundBehavior = InputSystem.settings.backgroundBehavior;
+            InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            keyboard = InputSystem.AddDevice<Keyboard>();
+
+            // 自動テストの結果を、この機械の順位表に混ぜない
+            Leaderboard.Persist = false;
+            game = new GameObject("Game").AddComponent<Game>();
+            game.tuning.obstaclesAtStart = 0;
+            game.tuning.obstaclesMax = 0;
+            // パケットロスは、それを確かめるテストでだけ起こす
+            game.tuning.lossFromLevel = 99;
+            // 自動のお手本プレイも、それを確かめるテストでだけ流す
+            game.tuning.demoAfterSeconds = 0f;
+            yield return null;
+            game.StartRun();
+            yield return null;
+        }
+
+        [UnityTearDown]
+        public IEnumerator TearDown()
+        {
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+            yield return null;
+            Object.Destroy(game.Player.gameObject);
+            Object.Destroy(game.Orbit.gameObject);
+            Object.Destroy(game.gameObject);
+            yield return null;
+            InputSystem.RemoveDevice(keyboard);
+            InputSystem.settings.editorInputBehaviorInPlayMode = savedEditorBehavior;
+            InputSystem.settings.backgroundBehavior = savedBackgroundBehavior;
+        }
+
+        [UnityTest]
+        public IEnumerator 押した入力はping分たってから体に届く()
+        {
+            game.SetLevel(7);
+            Assert.AreEqual(500, game.Ping);
+            Transform player = game.Player.transform;
+
+            // 前後には席があるので、何も無い横方向（右）へ走らせる
+            float pressed = Time.time;
+            Hold(Key.D);
+            yield return WaitUntilTime(pressed + 0.25f);
+            Assert.Less(Mathf.Abs(player.position.x), 0.3f, "ping 500なのに0.25秒で動き出した");
+
+            yield return WaitUntilTime(pressed + 1.3f);
+            Assert.Greater(player.position.x, 2f, "1.3秒たっても進んでいない");
+
+            // 離してもping分は走り続け、そのあと止まる
+            float released = Time.time;
+            float xAtRelease = player.position.x;
+            Hold();
+            yield return WaitUntilTime(released + 0.4f);
+            Assert.Greater(player.position.x, xAtRelease + 1f, "離した直後に止まってしまった");
+            yield return WaitUntilTime(released + 1.2f);
+            float xStopped = player.position.x;
+            yield return WaitUntilTime(released + 1.5f);
+            Assert.AreEqual(xStopped, player.position.x, 0.05f, "離してping分たっても止まらない");
+            Assert.AreEqual(GameState.Playing, game.State);
+            Assert.AreEqual(100f, game.Drink, "何にもぶつかっていないのにこぼれた");
+        }
+
+        [UnityTest]
+        public IEnumerator 壁に走り込むと転んでこぼし起き上がる()
+        {
+            Place(new Vector3(5f, 0.9f, game.tuning.arenaSize.y * 0.5f - 1.6f));
+            yield return new WaitForFixedUpdate();
+
+            Hold(Key.W);
+            yield return WaitFor(() => game.Player.State == PlayerRunner.Mode.Tumbling, 3f, "壁にぶつかっても転ばない");
+            Assert.AreEqual(100f - game.tuning.spillOnWall, game.Drink, 0.01f);
+            Hold();
+
+            yield return WaitFor(() => game.Player.State == PlayerRunner.Mode.Running, 4f, "転んだまま起き上がらない");
+            yield return new WaitForFixedUpdate();
+            Assert.Greater(game.Player.transform.up.y, 0.99f, "起き上がったのに体が傾いている");
+            Assert.AreEqual(0.9f, game.Player.transform.position.y, 0.1f);
+            Assert.AreEqual(GameState.Playing, game.State);
+        }
+
+        [UnityTest]
+        public IEnumerator 人物のモデルが読めて転ぶとお盆が手を離れ起き上がると戻る()
+        {
+            Assert.IsTrue(Character.ModelsReady, "人物のモデル（Resources/Characters）が読めていない");
+            foreach (string model in Humanoid.FanModels) Assert.IsNotNull(Resources.Load<GameObject>("Characters/" + model), model + " が読めない");
+            Assert.IsNotNull(game.Player.GetComponentInChildren<SkinnedMeshRenderer>(), "係がモデルで出ていない");
+            Assert.IsTrue(game.Player.Tray.Held, "始まったときにお盆を持っていない");
+
+            Place(new Vector3(5f, 0.9f, game.tuning.arenaSize.y * 0.5f - 1.6f));
+            yield return new WaitForFixedUpdate();
+            Hold(Key.W);
+            yield return WaitFor(() => game.Player.State == PlayerRunner.Mode.Tumbling, 3f, "壁にぶつかっても転ばない");
+            Hold();
+            Assert.IsFalse(game.Player.Tray.Held, "転んだのにお盆を持ったまま");
+
+            yield return WaitFor(() => game.Player.State == PlayerRunner.Mode.Running, 4f, "転んだまま起き上がらない");
+            Assert.IsTrue(game.Player.Tray.Held, "起き上がったのにお盆が戻らない");
+            // お盆は手を追うので、体から離れすぎない
+            yield return new WaitForSeconds(0.5f);
+            Assert.Less(Vector3.Distance(game.Player.Tray.transform.position, game.Player.transform.position), 1.2f, "お盆が体から離れている");
+        }
+
+        [UnityTest]
+        public IEnumerator 看板には広告が用意され曲と歓声はファイルから流れる()
+        {
+            Vector2Int count = game.Arena.Stage.AdCount;
+            Assert.AreEqual(Ads.House.Length, count.x, "横長の広告の数");
+            Assert.AreEqual(Ads.House.Length, count.y, "縦長の広告の数");
+            foreach (string clip in new[] { "play", "title", "crowd", "cheer", "cheer_2", "cheer_long" })
+            {
+                Assert.IsNotNull(Resources.Load<AudioClip>("Music/" + clip), "Resources/Music/" + clip + " が読めない");
+            }
+            yield return WaitFor(() => game.Music.Ready, 5f, "音楽の用意が終わらない");
+            Assert.IsTrue(game.Music.UsesFiles, "曲がファイルから流れていない");
+
+            // スポンサーの名前を渡すと、その数だけの看板に置き換わる
+            game.Arena.Stage.SetSponsors(new[] { "ACME KEYS", "NIMBUS" }, "SKY CUP");
+            Assert.AreEqual(new Vector2Int(2, 2), game.Arena.Stage.AdCount);
+        }
+
+        [UnityTest]
+        public IEnumerator 実況と観客と効果音の音声ファイルがすべて読める()
+        {
+            int lines = 0;
+            foreach (string[] group in Announcer.Lines.Values) lines += group.Length;
+            Assert.AreEqual(lines, game.Announcer.LoadedLines, "Resources/Voice に、台詞の数だけの音声が無い");
+            Assert.AreEqual(Crowd.Kinds.Length, game.Crowd.LoadedKinds, "Resources/Crowd に、読めない種類がある");
+            Assert.AreEqual(12, game.Sfx.OptionalSets, "Resources/Sfx に、読めない自作の音がある");
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator ぶつかると輪としぶきが出て観客と実況が反応する()
+        {
+            // 回が始まると、実況が始まりの一言を話す（字幕にも出る）
+            yield return WaitFor(() => game.Announcer.LastGroup == "start", 2f, "始まりの実況が流れない");
+            Assert.IsNotEmpty(game.Announcer.Caption);
+
+            Place(new Vector3(5f, 0.9f, game.tuning.arenaSize.y * 0.5f - 1.6f));
+            yield return new WaitForFixedUpdate();
+            Hold(Key.W);
+            yield return WaitFor(() => game.Player.State == PlayerRunner.Mode.Tumbling, 3f, "壁にぶつかっても転ばない");
+            Hold();
+            Assert.Greater(game.Impact.Count, 10, "ぶつかった演出が出ていない");
+            Assert.AreEqual("ouch", game.Crowd.LastPlayed, "観客が反応していない");
+            // 飛んだしずくは転がらず、床に落ちて跡になる
+            int before = game.Impact.Splats;
+            yield return WaitFor(() => game.Impact.Splats >= before + 5, 4f, "しずくが床の跡にならない");
+            Assert.IsNull(GameObject.Find("Drop"), "転がる球のしずくが残っている");
+
+            // 次の回が始まると、前の回の跡は消える
+            game.StartRun();
+            yield return null;
+            Assert.AreEqual(0, game.Impact.Count);
+        }
+
+        [UnityTest]
+        public IEnumerator 順位表に入ると名前を聞かれ入れた名前が順位表に残る()
+        {
+            game.AskName = true;
+            Place(game.TargetPoint + Vector3.up * 0.9f);
+            yield return WaitFor(() => game.Level == 1, 1f, "席に着いても届いたことにならない");
+            // 届けた直後はこぼれない時間があるので、こぼせるようになるまで待つ
+            yield return WaitFor(() => game.Spill(100f, "test"), 5f, "届けたあと、こぼせるようにならない");
+            yield return WaitFor(() => game.ResultShown, 3f, "結果が出ない");
+            yield return WaitFor(() => game.Names.Active, 3f, "順位表に入ったのに名前を聞かれない");
+            Assert.IsFalse(game.CanRetry, "名前を打っている間に、やり直しができてしまう");
+            Assert.AreEqual("YOU", game.Names.Text, "開いたときは YOU が入っている");
+            Assert.IsTrue(game.Names.Untouched);
+
+            // 開いた直後の連打は拾わないので、少し待ってから打つ
+            float until = Time.unscaledTime + 0.4f;
+            while (Time.unscaledTime < until) yield return null;
+            // キーボードで2文字、画面のキーで1文字、消して入れ直し、OKで決定
+            Hold(Key.L);
+            yield return null;
+            yield return null;
+            Hold();
+            yield return null;
+            Hold(Key.M);
+            yield return null;
+            yield return null;
+            Hold();
+            yield return null;
+            Assert.AreEqual("LM", game.Names.Text, "打ち始めたら、入っていた YOU は消えて空から始まる");
+            Assert.IsFalse(game.Names.Untouched);
+            Assert.IsTrue(game.Muted, "名前に M を打っていないのに、消音が切り替わった");
+            Assert.IsTrue(game.Names.PressAt(game.Names.CenterOf("X")));
+            Assert.IsTrue(game.Names.PressAt(game.Names.CenterOf("DEL")));
+            Assert.IsTrue(game.Names.PressAt(game.Names.CenterOf("G")));
+            Assert.AreEqual("LMG", game.Names.Text);
+            string entered = null;
+            game.NameEntered += n => entered = n;
+            Assert.IsTrue(game.Names.PressAt(game.Names.CenterOf("OK")));
+
+            Assert.IsFalse(game.Names.Active);
+            Assert.AreEqual("LMG", entered);
+            Assert.AreEqual("LMG", game.PlayerName);
+            Assert.AreEqual("LMG", game.Board.Top(Leaderboard.Today, 5)[0].name);
+            Assert.IsFalse(game.CanRetry, "決定した直後のキーで、やり直しが始まってしまう");
+            yield return WaitFor(() => game.CanRetry, 3f, "名前を入れたあと、やり直せるようにならない");
+        }
+
+        [UnityTest]
+        public IEnumerator 名前を打たずにOKを押すとYOUで登録される()
+        {
+            game.AskName = true;
+            Place(game.TargetPoint + Vector3.up * 0.9f);
+            yield return WaitFor(() => game.Level == 1, 1f, "席に着いても届いたことにならない");
+            yield return WaitFor(() => game.Spill(100f, "test"), 5f, "届けたあと、こぼせるようにならない");
+            yield return WaitFor(() => game.Names.Active, 6f, "順位表に入ったのに名前を聞かれない");
+            Assert.IsTrue(game.Names.PressAt(game.Names.CenterOf("OK")));
+            Assert.IsFalse(game.Names.Active);
+            Assert.AreEqual("YOU", game.PlayerName);
+            Assert.AreEqual("YOU", game.Board.Top(Leaderboard.Today, 5)[0].name);
+
+            // 入っていた YOU は、DEL 1回でまとめて消える。空のまま OK は、飛ばしたのと同じ。
+            yield return WaitFor(() => game.CanRetry, 3f, "やり直せるようにならない");
+            game.StartRun();
+            yield return null;
+            Place(game.TargetPoint + Vector3.up * 0.9f);
+            yield return WaitFor(() => game.Level == 1, 1f, "席に着いても届いたことにならない");
+            yield return WaitFor(() => game.Spill(100f, "test"), 5f, "届けたあと、こぼせるようにならない");
+            yield return WaitFor(() => game.Names.Active, 6f, "順位表に入ったのに名前を聞かれない");
+            Assert.IsTrue(game.Names.PressAt(game.Names.CenterOf("DEL")));
+            Assert.AreEqual("", game.Names.Text);
+            Assert.IsTrue(game.Names.PressAt(game.Names.CenterOf("OK")));
+            Assert.AreEqual("", game.PlayerName);
+        }
+
+        [UnityTest]
+        public IEnumerator スペースで跳べるが見た目だけで遅延も同じようにかかる()
+        {
+            // 始めた直後のスペース（開始に使った分）は数えない時間があるので、少し待つ
+            yield return WaitUntilTime(Time.time + 0.4f);
+            // 始まりの一言が終わってから跳ぶ（一言は、ほかの台詞にかぶせない）
+            yield return WaitFor(() => game.Announcer.LastGroup == "start" && game.Announcer.SilentFor > 0.2f, 6f, "始まりの実況が終わらない");
+            game.SetLevel(4);
+            float delay = game.Ping / 1000f;
+            Assert.Greater(delay, 0.15f);
+            float pressedAt = Time.time;
+            Hold(Key.Space);
+            yield return null;
+            yield return null;
+            Hold();
+            // 押してからping分たつまでは跳ばない
+            while (Time.time < pressedAt + delay * 0.5f)
+            {
+                Assert.IsFalse(game.Player.Jumping, "ping分たつ前に跳んだ");
+                yield return null;
+            }
+            yield return WaitFor(() => game.Player.Jumping, delay + 0.5f, "スペースを押しても跳ばない");
+            Assert.AreEqual(1, game.Jumps);
+            yield return WaitFor(() => game.Player.Lift > PlayerRunner.JumpHeight * 0.7f, 1f, "体が浮かない");
+            // 浮くのは見た目だけ。当たり判定の体は床にいる。
+            Assert.AreEqual(0.9f, game.Player.GetComponent<Rigidbody>().position.y, 0.05f);
+            Assert.AreEqual(GameState.Playing, game.State);
+            Assert.AreEqual(100f, game.Drink, "跳んだだけでこぼれた");
+            yield return WaitFor(() => !game.Player.Jumping, 1f, "着地しない");
+            Assert.AreEqual(0f, game.Player.Lift);
+            // 意味のないジャンプに、実況が一言いう
+            yield return WaitFor(() => game.Announcer.LastGroup == "jump", 2f, "ジャンプへの一言が無い");
+        }
+
+        [UnityTest]
+        public IEnumerator 名前は飛ばせて飛ばした回は名前なしで残る()
+        {
+            game.AskName = true;
+            Place(game.TargetPoint + Vector3.up * 0.9f);
+            yield return WaitFor(() => game.Level == 1, 1f, "席に着いても届いたことにならない");
+            yield return WaitFor(() => game.Spill(100f, "test"), 5f, "届けたあと、こぼせるようにならない");
+            yield return WaitFor(() => game.Names.Active, 6f, "順位表に入ったのに名前を聞かれない");
+            Assert.IsTrue(game.Names.PressAt(game.Names.CenterOf("SKIP")));
+            Assert.IsFalse(game.Names.Active);
+            Assert.AreEqual("", game.PlayerName);
+
+            // 1杯も届けていない回は、順位が1位でも名前を聞かない
+            yield return WaitFor(() => game.CanRetry, 3f, "やり直せるようにならない");
+            game.StartRun();
+            yield return null;
+            game.Spill(100f, "test");
+            yield return WaitFor(() => game.ResultShown, 3f, "結果が出ない");
+            float until = Time.unscaledTime + 1.5f;
+            while (Time.unscaledTime < until) yield return null;
+            Assert.IsFalse(game.Names.Active, "届けていないのに名前を聞かれた");
+        }
+
+        [UnityTest]
+        public IEnumerator 席に届けるとpingが上がり次の席に変わる()
+        {
+            Vector3 firstSeat = game.TargetPoint;
+            Place(firstSeat + Vector3.up * 0.9f);
+            yield return WaitFor(() => game.Level == 1, 1f, "席に着いても届いたことにならない");
+
+            Assert.AreEqual(60, game.Ping);
+            Assert.AreEqual(20, game.ClearedPing);
+            Assert.AreNotEqual(firstSeat, game.TargetPoint);
+            Assert.Greater(Arena.FlatDistance(firstSeat, game.TargetPoint), game.tuning.minSeatDistance);
+        }
+
+        [UnityTest]
+        public IEnumerator 飲み物が空になると終わる()
+        {
+            Assert.IsTrue(game.Spill(100f, "test"));
+            yield return null;
+            Assert.AreEqual(GameState.Over, game.State);
+            Assert.AreEqual(EndReason.DrinkEmpty, game.Reason);
+            Assert.AreEqual(0, game.ClearedPing);
+        }
+
+        [UnityTest]
+        public IEnumerator 人にぶつかると相手も倒れてあとで起き上がる()
+        {
+            Assert.IsTrue(game.Arena.TryAddObstacle(new Vector3(-10f, 0f, 0f), false));
+            GameObject person = game.Arena.Obstacles[0];
+            Knockable knockable = person.GetComponent<Knockable>();
+            Assert.IsNotNull(knockable, "人が倒れるようになっていない");
+            Vector3 spot = new Vector3(4f, 0.9f, 0f);
+            person.transform.position = spot;
+            person.GetComponent<Rigidbody>().position = spot;
+            yield return new WaitForFixedUpdate();
+
+            Hold(Key.D);
+            yield return WaitFor(() => knockable.IsDown, 3f, "ぶつかっても相手が倒れない");
+            Hold();
+            Assert.AreEqual(1, game.PeopleKnocked);
+            Assert.AreEqual(1, game.Crashes);
+            Assert.AreEqual(100f - game.tuning.spillOnObstacle, game.Drink, 0.01f);
+
+            yield return WaitFor(() => !knockable.IsDown, 6f, "倒れた人が起き上がらない");
+            yield return new WaitForFixedUpdate();
+            Assert.Greater(person.transform.up.y, 0.99f, "起き上がった人が傾いている");
+            Assert.AreEqual(0.9f, person.transform.position.y, 0.1f);
+        }
+
+        [UnityTest]
+        public IEnumerator 終わると少し待ってから結果と跡の再生が出る()
+        {
+            Hold(Key.D);
+            yield return WaitUntilTime(Time.time + 0.6f);
+            Hold();
+            game.Spill(100f, "test");
+            yield return null;
+            Assert.IsFalse(game.ResultShown, "終わった瞬間に結果が出た");
+            Assert.IsFalse(game.Replay.gameObject.activeSelf);
+
+            yield return WaitFor(() => game.ResultShown, 3f, "結果が出ない");
+            yield return null;
+            Assert.IsTrue(game.Replay.gameObject.activeSelf, "跡の再生が出ない");
+            // 順位と成績カードも、結果と同時に出る
+            Assert.AreEqual(1, game.Rank);
+            Assert.AreEqual(1, game.RankOutOf);
+            Assert.IsNotNull(game.Card.Texture, "成績カードが作られていない");
+            Assert.IsNotNull(game.Arena.Stage.Screen.Photo, "転んだ瞬間の写真が撮られていない");
+            yield return WaitFor(() => game.CanRetry, 3f, "やり直せるようにならない");
+
+            // やり直すと跡は消え、成績は0に戻る
+            game.StartRun();
+            yield return null;
+            Assert.IsFalse(game.Replay.gameObject.activeSelf);
+            Assert.AreEqual(GameState.Playing, game.State);
+            Assert.AreEqual(0, game.Crashes);
+        }
+
+        [UnityTest]
+        public IEnumerator ワープは予告のあいだ動かず予告が終わると行き先へ移る()
+        {
+            game.SetLevel(game.tuning.warpFromLevel);
+            GameObject person = AddPersonAt(new Vector3(4f, 0.9f, 3f));
+            Warper warper = person.GetComponent<Warper>();
+            yield return new WaitForFixedUpdate();
+
+            Assert.IsTrue(warper.TryStartWarp(), "行き先が見つからない");
+            Vector3 from = person.transform.position;
+            Vector3 destination = warper.Destination;
+            float jump = Arena.FlatDistance(from, destination);
+            Assert.GreaterOrEqual(jump, game.tuning.warpDistanceMin - 0.01f);
+            Assert.LessOrEqual(jump, game.tuning.warpDistanceMax + 0.01f);
+            Assert.Greater(Arena.FlatDistance(destination, game.Player.transform.position), 2f, "プレイヤーの真上が行き先になった");
+
+            // 予告は 0.9秒 + ping 300 = 1.2秒。その半分の時点ではまだ元の場所にいる
+            yield return WaitUntilTime(Time.time + 0.6f);
+            Assert.IsTrue(warper.IsTelegraphing, "予告が短すぎる");
+            Assert.Less(Arena.FlatDistance(person.transform.position, from), 0.05f, "予告中に動いた");
+
+            yield return WaitFor(() => !warper.IsTelegraphing, 3f, "予告が終わらない");
+            yield return new WaitForFixedUpdate();
+            Assert.Less(Arena.FlatDistance(person.transform.position, destination), 0.05f, "予告した場所に出ていない");
+            Assert.AreEqual(100f, game.Drink, "離れていたのにこぼれた");
+        }
+
+        [UnityTest]
+        public IEnumerator ワープの行き先に立っていると転ばされる()
+        {
+            game.SetLevel(game.tuning.warpFromLevel);
+            GameObject person = AddPersonAt(new Vector3(4f, 0.9f, 3f));
+            Warper warper = person.GetComponent<Warper>();
+            yield return new WaitForFixedUpdate();
+
+            Assert.IsTrue(warper.TryStartWarp());
+            Place(new Vector3(warper.Destination.x, 0.9f, warper.Destination.z));
+            yield return WaitFor(() => game.Player.State == PlayerRunner.Mode.Tumbling, 3f, "行き先にいたのに転ばない");
+            Assert.AreEqual(100f - game.tuning.spillOnObstacle, game.Drink, 0.01f);
+            Assert.AreEqual(1, game.Crashes);
+        }
+
+        [UnityTest]
+        public IEnumerator pingが低いうちは人がワープしない()
+        {
+            game.tuning.warpIntervalStart = 0.2f;
+            game.tuning.warpIntervalEnd = 0.2f;
+            GameObject person = AddPersonAt(new Vector3(4f, 0.9f, 3f));
+            Warper warper = person.GetComponent<Warper>();
+
+            game.SetLevel(game.tuning.warpFromLevel - 1);
+            yield return WaitUntilTime(Time.time + 1f);
+            Assert.IsFalse(warper.IsTelegraphing, "ワープが始まる段階より前に予告が出た");
+
+            game.SetLevel(game.tuning.warpFromLevel);
+            yield return WaitFor(() => warper.IsTelegraphing, 3f, "段階に達しても予告が出ない");
+            Assert.Greater(game.HintTime, 0f, "始まるときの説明が出ていない");
+        }
+
+        [UnityTest]
+        public IEnumerator 結果のまま放置するとタイトルへ戻る()
+        {
+            game.tuning.idleReturnSeconds = 0.5f;
+            game.Spill(100f, "test");
+            yield return WaitFor(() => game.ResultShown, 3f, "結果が出ない");
+            yield return WaitFor(() => game.State == GameState.Title, 3f, "タイトルへ戻らない");
+            Assert.IsFalse(game.Replay.gameObject.activeSelf);
+            Assert.IsTrue(game.Orbit.autoOrbit, "タイトルで会場を回っていない");
+
+            // そこから始めれば、いつもどおり遊べる
+            game.StartRun();
+            yield return null;
+            Assert.AreEqual(GameState.Playing, game.State);
+            Assert.AreEqual(0f, game.Orbit.Yaw, 0.01f);
+        }
+
+        // 障害物は乱数で置かれるので、決まった場所へ置き直す
+        GameObject AddPersonAt(Vector3 position)
+        {
+            Assert.IsTrue(game.Arena.TryAddObstacle(new Vector3(-10f, 0f, 0f), false));
+            GameObject person = game.Arena.Obstacles[game.Arena.Obstacles.Count - 1];
+            Assert.IsNotNull(person.GetComponent<Knockable>(), "置かれたのが人ではない");
+            person.transform.position = position;
+            person.GetComponent<Rigidbody>().position = position;
+            return person;
+        }
+
+        [UnityTest]
+        public IEnumerator パケットロスは予告のあとに起き入力が記録されなくなる()
+        {
+            game.tuning.lossFromLevel = 6;
+            game.tuning.lossTelegraph = 0.5f;
+            game.tuning.lossDuration = 0.5f;
+            game.SetLevel(6);
+            Assert.AreEqual(0f, game.LossWarning);
+            Assert.IsFalse(game.LossActive);
+
+            // まず予告が出る。その間は、まだ入力が記録される
+            yield return WaitFor(() => game.LossWarning > 0f, 6f, "パケットロスの予告が出ない");
+            Assert.IsFalse(game.LossActive);
+            Hold(Key.W);
+            yield return null;
+            yield return null;
+            Assert.Greater(LastRecorded().sqrMagnitude, 0.5f, "予告のあいだの入力が記録されていない");
+
+            // 起きているあいだは、キーを離しても記録されない（最後に送った「前へ」のまま動き続ける）
+            yield return WaitFor(() => game.LossActive, 2f, "予告のあとにパケットロスが起きない");
+            Hold();
+            yield return null;
+            yield return null;
+            Assert.IsTrue(game.LossActive);
+            Assert.Greater(LastRecorded().sqrMagnitude, 0.5f, "パケットロスの最中に入力が記録された");
+
+            // 終わると、いまの入力（離している）が記録される
+            yield return WaitFor(() => !game.LossActive, 2f, "パケットロスが終わらない");
+            yield return null;
+            yield return null;
+            Assert.Less(LastRecorded().sqrMagnitude, 0.01f, "パケットロスのあとに入力が記録されない");
+        }
+
+        Vector2 LastRecorded()
+        {
+            return game.Delay[game.Delay.Count - 1].Dir;
+        }
+
+        [UnityTest]
+        public IEnumerator 自動操作で席まで届けられる()
+        {
+            Bot bot = new Bot(game);
+            game.Autopilot = bot.Steer;
+            yield return WaitFor(() => game.Deliveries >= 2, 30f, "自動操作で2杯届けられない");
+            Assert.AreEqual(100, game.Ping);
+            game.Autopilot = null;
+        }
+
+        [UnityTest]
+        public IEnumerator 題名のまま放置するとお手本プレイが流れ記録には残らない()
+        {
+            int runsBefore = game.Board.CountOn(Leaderboard.Today);
+            game.ReturnToTitle();
+            game.tuning.demoAfterSeconds = 0.3f;
+            game.tuning.demoSeconds = 9f;
+            yield return WaitFor(() => game.IsDemo, 3f, "お手本プレイが始まらない");
+            Assert.AreEqual(GameState.Playing, game.State);
+            yield return WaitFor(() => game.Deliveries >= 1, 8f, "お手本プレイで1杯も届かない");
+
+            // 決めた長さで題名へ戻り、順位表には何も足さない
+            yield return WaitFor(() => game.State == GameState.Title, 12f, "お手本プレイが終わらない");
+            Assert.IsFalse(game.IsDemo);
+            Assert.IsNull(game.Autopilot);
+            Assert.AreEqual(runsBefore, game.Board.CountOn(Leaderboard.Today));
+            Assert.AreEqual(0, game.BestPing, "お手本プレイで届けた分が BEST PING に入っている");
+        }
+
+        [UnityTest]
+        public IEnumerator お手本プレイの最中に押すと本番が始まる()
+        {
+            game.ReturnToTitle();
+            game.tuning.demoAfterSeconds = 0.3f;
+            yield return WaitFor(() => game.IsDemo, 3f, "お手本プレイが始まらない");
+            yield return new WaitForSeconds(1.5f);
+
+            Hold(Key.Space);
+            yield return null;
+            yield return null;
+            Hold();
+            Assert.IsFalse(game.IsDemo, "押してもお手本プレイのまま");
+            Assert.AreEqual(GameState.Playing, game.State);
+            Assert.IsNull(game.Autopilot, "本番なのに自動操作が残っている");
+            Assert.Less(game.Elapsed, 0.5f, "本番が最初から始まっていない");
+            Assert.AreEqual(0, game.Deliveries);
+        }
+
+        [UnityTest]
+        public IEnumerator 自動の確認では音を消して始まりMキーの切り替えで戻せる()
+        {
+            // バッチ実行のテストは、必ず無音で始まる
+            if (Application.isBatchMode)
+            {
+                Assert.IsTrue(game.Muted);
+                Assert.AreEqual(0f, AudioListener.volume);
+            }
+            game.SetMuted(true, false);
+            Assert.AreEqual(0f, AudioListener.volume);
+            Hold(Key.M);
+            yield return null;
+            yield return null;
+            Hold();
+            bool turnedOn = !game.Muted && AudioListener.volume > 0.99f;
+            // 音を出したままにしない（設定にも残さない）
+            game.SetMuted(true, false);
+            PlayerPrefs.DeleteKey("PingGame.Muted");
+            Assert.IsTrue(turnedOn, "Mキーで音が戻らない");
+            Assert.AreEqual(0f, AudioListener.volume);
+        }
+
+        [UnityTest]
+        public IEnumerator 転ぶとサポート窓口ふうの一言が出る()
+        {
+            yield return null;
+            Assert.AreEqual("", game.Fun.Toast);
+            Assert.IsTrue(game.Player.Knock(Vector3.back, BumpKind.Obstacle), "転ばせられない");
+            yield return WaitFor(() => game.Fun.Toast.Length > 0, 1f, "転んでも一言が出ない");
+            Assert.AreEqual("SUPPORT", game.Fun.ToastTag);
+            CollectionAssert.Contains(Mischief.SupportLines, game.Fun.Toast);
+            Assert.Greater(game.Fun.ToastUntil, Time.unscaledTime + 1f);
+        }
+
+        [UnityTest]
+        public IEnumerator ボールは蹴れるが当たり判定がなくプレイヤーには何も起きない()
+        {
+            yield return null;
+            Mischief fun = game.Fun;
+            Assert.IsNotNull(fun.Ball);
+            Assert.AreEqual(0, fun.Ball.GetComponentsInChildren<Collider>(true).Length, "ボールに当たり判定がある");
+            Assert.AreEqual(0, fun.Cat.GetComponentsInChildren<Collider>(true).Length, "猫に当たり判定がある");
+            Vector3 at = game.Player.transform.position;
+            fun.PlaceBall(at + Vector3.forward * 0.3f);
+            yield return WaitFor(() => fun.BallKicks == 1, 1f, "ボールに触れても蹴れない");
+            Assert.AreEqual(Mischief.BallLine, fun.Toast);
+            yield return WaitFor(() => Arena.FlatDistance(fun.Ball.position, at) > 1.5f, 2f, "蹴ったボールが飛んでいかない");
+            Assert.AreEqual(PlayerRunner.Mode.Running, game.Player.State, "ボールで転んだ");
+            Assert.AreEqual(100f, game.Drink, "ボールでこぼれた");
+            Assert.AreEqual(0, game.Crashes);
+            Assert.Less(Arena.FlatDistance(game.Player.transform.position, at), 0.3f, "ボールに押されて動いた");
+        }
+
+        [UnityTest]
+        public IEnumerator 猫は転ぶと見に来て近づくと跳んで逃げる()
+        {
+            yield return null;
+            Mischief fun = game.Fun;
+            Vector3 at = game.Player.transform.position;
+            // 離れたところを歩いている猫は、驚かない
+            fun.SummonCat(new Vector3(at.x + 4f, 0f, at.z), new Vector3(at.x + 4f, 0f, at.z + 3f));
+            Assert.IsTrue(fun.CatVisible);
+            yield return null;
+            Assert.AreEqual(0, fun.CatsStartled);
+            // 転ぶと、こちらを見に来る
+            Assert.IsTrue(game.Player.Knock(Vector3.back, BumpKind.Obstacle), "転ばせられない");
+            yield return WaitFor(() => fun.CatWatching, 1f, "転んでも猫が見に来ない");
+            yield return WaitFor(() => game.Player.State == PlayerRunner.Mode.Running, 5f, "起き上がらない");
+            // すぐそばに来た猫は、驚いて逃げる。プレイヤーには何も起きない。
+            float drink = game.Drink;
+            int crashes = game.Crashes;
+            Vector3 here = game.Player.transform.position;
+            fun.SummonCat(new Vector3(here.x + 0.8f, 0f, here.z), new Vector3(here.x + 4f, 0f, here.z));
+            yield return WaitFor(() => fun.CatsStartled == 1, 1f, "そばに来た猫が驚かない");
+            yield return WaitFor(() => !fun.CatVisible, 6f, "驚いた猫が逃げていかない");
+            Assert.AreEqual(PlayerRunner.Mode.Running, game.Player.State, "猫で転んだ");
+            Assert.AreEqual(drink, game.Drink, "猫でこぼれた");
+            Assert.AreEqual(crashes, game.Crashes);
+        }
+
+        [UnityTest]
+        public IEnumerator お遊び要素は設定で消せる()
+        {
+            yield return null;
+            game.Fun.SetOn(false);
+            Assert.IsFalse(game.Fun.Ball.gameObject.activeSelf);
+            Assert.IsFalse(game.Fun.CatVisible);
+            Assert.IsTrue(game.Player.Knock(Vector3.back, BumpKind.Obstacle), "転ばせられない");
+            yield return WaitUntilTime(Time.time + 0.3f);
+            Assert.AreEqual("", game.Fun.Toast);
+        }
+
+        [UnityTest]
+        public IEnumerator Escで時間が止まり閉じると続きから再開する()
+        {
+            Hold(Key.W);
+            yield return WaitUntilTime(Time.time + 0.4f);
+            yield return Tap(Key.Escape);
+            Assert.IsTrue(game.Pause.Active, "Escでメニューが開かない");
+            Assert.AreEqual(0f, Time.timeScale);
+            Assert.AreEqual(CursorLockMode.None, Cursor.lockState);
+            Assert.Contains(PauseMenu.Row.Quit, game.Pause.Rows);
+
+            float elapsed = game.Elapsed;
+            Vector3 at = game.Player.transform.position;
+            yield return new WaitForSecondsRealtime(0.4f);
+            Assert.AreEqual(elapsed, game.Elapsed, 0.0001f, "止めている間に時計が進んだ");
+            Assert.Less(Vector3.Distance(at, game.Player.transform.position), 0.01f, "止めている間に体が動いた");
+
+            // もう一度Escで閉じると、同じ回の続きになる
+            yield return Tap(Key.Escape);
+            Assert.IsFalse(game.Pause.Active, "Escでメニューが閉じない");
+            Assert.AreEqual(GameState.Playing, game.State);
+            Assert.AreEqual(1f, Time.timeScale, 0.01f);
+            yield return WaitUntilTime(Time.time + 0.2f);
+            Assert.Greater(game.Elapsed, elapsed + 0.1f);
+        }
+
+        [UnityTest]
+        public IEnumerator メニューからやめると題名へ戻り記録に残らない()
+        {
+            int runsBefore = game.Board.CountOn(Leaderboard.Today);
+            yield return WaitUntilTime(Time.time + 0.3f);
+            yield return Tap(Key.Escape);
+            Assert.IsTrue(game.Pause.Active);
+            yield return new WaitForSecondsRealtime(0.3f);
+            // 下キーで「QUIT TO TITLE」まで動かして決定する
+            yield return Tap(Key.DownArrow);
+            yield return Tap(Key.DownArrow);
+            yield return Tap(Key.DownArrow);
+            Assert.AreEqual(PauseMenu.Row.Quit, game.Pause.Rows[game.Pause.Selected]);
+            yield return Tap(Key.Enter);
+
+            Assert.IsFalse(game.Pause.Active);
+            Assert.AreEqual(GameState.Title, game.State);
+            Assert.AreEqual(1f, Time.timeScale, 0.01f);
+            Assert.AreEqual(runsBefore, game.Board.CountOn(Leaderboard.Today), "やめた回が順位表に入っている");
+            // 決定に使ったキーで、すぐ次の回が始まらない
+            for (int i = 0; i < 10; i++) yield return null;
+            Assert.AreEqual(GameState.Title, game.State);
+
+            // 題名の画面で開いたメニューには「題名へ戻る」が無い
+            yield return new WaitForSecondsRealtime(0.3f);
+            yield return Tap(Key.Escape);
+            Assert.IsTrue(game.Pause.Active, "題名の画面でメニューが開かない");
+            Assert.IsFalse(game.Pause.Select(PauseMenu.Row.Quit));
+            yield return new WaitForSecondsRealtime(0.3f);
+            yield return Tap(Key.Escape);
+            Assert.IsFalse(game.Pause.Active);
+        }
+
+        [UnityTest]
+        public IEnumerator メニューで音量と視点の速さを変えられる()
+        {
+            bool wasMuted = game.Muted;
+            yield return Tap(Key.Escape);
+            Assert.IsTrue(game.Pause.Active);
+            yield return new WaitForSecondsRealtime(0.3f);
+
+            Assert.AreEqual(PauseMenu.Steps, game.VolumeStep);
+            Assert.IsTrue(game.Pause.Select(PauseMenu.Row.Volume));
+            // 消音している間（自動の確認）は 0 から数える。消音していなければ、いちばん上のまま変わらない
+            yield return Tap(Key.RightArrow);
+            int expected = wasMuted ? 1 : PauseMenu.Steps;
+            Assert.AreEqual(expected, game.VolumeStep);
+            // 目盛りの3つめを押すと、その段階になる
+            Rect row = game.Pause.RowRect(game.Pause.Selected);
+            Assert.IsTrue(game.Pause.ClickAt(new Vector2(row.xMax - 104f - 294f + 3f * 30f - 8f, row.center.y)));
+            Assert.AreEqual(3, game.VolumeStep);
+            // 自動の確認（バッチ実行）では、音量を変えても音は出ない
+            if (Application.isBatchMode) Assert.AreEqual(0f, AudioListener.volume);
+
+            Assert.IsTrue(game.Pause.Select(PauseMenu.Row.Look));
+            Assert.AreEqual(Game.DefaultLookStep, game.LookStep);
+            Assert.AreEqual(1f, game.Orbit.lookScale, 0.001f);
+            yield return Tap(Key.RightArrow);
+            Assert.AreEqual(Game.DefaultLookStep + 1, game.LookStep);
+            Assert.AreEqual(1.2f, game.Orbit.lookScale, 0.001f);
+
+            // 変えた値を残さない
+            game.SetVolumeStep(PauseMenu.Steps);
+            game.SetLookStep(Game.DefaultLookStep);
+            game.SetMuted(true, false);
+            PlayerPrefs.DeleteKey("PingGame.Volume");
+            PlayerPrefs.DeleteKey("PingGame.Look");
+            PlayerPrefs.DeleteKey("PingGame.Muted");
+            game.Pause.Close();
+        }
+
+        // キーを1回押して離す（時間を止めている間も使えるよう、フレームで待つ）
+        IEnumerator Tap(Key key)
+        {
+            Hold(key);
+            yield return null;
+            yield return null;
+            Hold();
+            yield return null;
+        }
+
+        void Hold(params Key[] keys)
+        {
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState(keys));
+        }
+
+        void Place(Vector3 position)
+        {
+            Rigidbody body = game.Player.GetComponent<Rigidbody>();
+            body.position = position;
+            game.Player.transform.position = position;
+        }
+
+        static IEnumerator WaitUntilTime(float time)
+        {
+            while (Time.time < time) yield return null;
+        }
+
+        static IEnumerator WaitFor(System.Func<bool> condition, float timeout, string message)
+        {
+            float limit = Time.time + timeout;
+            while (!condition())
+            {
+                if (Time.time > limit) Assert.Fail(message);
+                yield return null;
+            }
+        }
+    }
+}

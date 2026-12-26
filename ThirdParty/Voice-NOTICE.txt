@@ -1,0 +1,29 @@
+Announcer voice lines in Assets/Resources/Voice/
+================================================
+
+The 66 voice lines are not recordings of a person reading for this game.
+They were generated for this project with a text-to-speech model, from lines
+written for this game (Assets/Scripts/Announcer.cs).
+
+Model
+  Pocket TTS by Kyutai
+  https://github.com/kyutai-labs/pocket-tts
+  Weights: kyutai/pocket-tts-without-voice-cloning
+  https://huggingface.co/kyutai/pocket-tts-without-voice-cloning
+  Licence of the weights: Creative Commons Attribution 4.0 International (CC BY 4.0)
+  https://creativecommons.org/licenses/by/4.0/
+  The voice-cloning feature was not used.
+
+Voice
+  The built-in voice "marius". The model card lists it as
+  kyutai/tts-voices, voice-donations/Selfie.wav.
+  The kyutai/tts-voices page describes the voice-donations folder as
+  "Voices of volunteers submitted through our Unmute Voice Donation Project,
+  licensed as CC0." (read on 2026-12-26)
+  https://huggingface.co/kyutai/tts-voices
+
+How the files were made
+  Tools/make_voice.py generated six to eight takes of each line, transcribed
+  every take with a speech recogniser (faster-whisper, large-v3), kept the takes
+  that were heard as the written line, picked the loudest one that was not
+  drawn out, trimmed silence, levelled it and encoded it as Ogg Vorbis.

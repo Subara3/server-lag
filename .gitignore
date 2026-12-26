@@ -1,0 +1,50 @@
+# Unity: generated folders
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+
+# Builds are published separately (see README), not committed
+/[Bb]uilds/
+/[Bb]uild/
+*.apk
+*.aab
+*.unitypackage
+
+# IDE and tool files that Unity or Rider regenerate
+*.csproj
+*.sln
+*.slnx
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+/.vs/
+/.vsconfig
+/.gradle/
+sysinfo.txt
+crashlytics-build.properties
+
+# .idea is committed on purpose (the hackathon asks for it as evidence of the JetBrains tools used).
+# Rider's own .gitignore inside it keeps the personal files (workspace.xml and others) out.
+
+# Agent skill files written by Unity's tooling: Unity's documents, not part of this project
+/.agents/
+
+# Python
+__pycache__/
+*.pyc
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini

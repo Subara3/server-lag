@@ -1,0 +1,22 @@
+Character models and animations by Quaternius (https://quaternius.com)
+
+Files:   Assets/Resources/Characters/*.fbx
+Licence: Creative Commons Zero (CC0 1.0 Universal, public domain dedication)
+         https://creativecommons.org/publicdomain/zero/1.0/
+
+Where the licence was read (checked on 2026-12-26):
+- Each model's page on Poly Pizza shows "CC0 1.0" / "Public Domain (CC0)". The page of every model is listed in CREDITS.md.
+- The pack pages on the author's site show "License: CC0":
+  https://quaternius.com/packs/ultimatemodularcharacters.html (Ultimate Modular Men Pack)
+  https://quaternius.com/packs/ultimatemodularwomen.html (Ultimate Modular Women Pack)
+
+This file is a note written for this repository. It is not a licence text supplied by the author:
+the License.txt in the author's download folder could not be fetched (the host refused downloads
+with "quota exceeded" on that day), so the models were taken from Poly Pizza instead.
+
+Only models that Poly Pizza itself labels CC0 were used. Other models from the same packs, which
+that site labels CC-BY 3.0, were left out.
+
+Changes made: converted from GLB to FBX with Blender 3.5 (Tools/convert_characters.py), the four
+body meshes of each character joined into one, ten of the twenty-four animations kept in one shared
+file (Anims.fbx). Colours of clothes and skin are changed at run time by the game.

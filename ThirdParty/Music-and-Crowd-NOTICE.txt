@@ -1,0 +1,38 @@
+Music, crowd ambience and cheers in Assets/Resources/Music/
+==========================================================
+
+All five source works were published by their authors under
+Creative Commons 0 (CC0 1.0 Universal, public domain dedication):
+https://creativecommons.org/publicdomain/zero/1.0/
+
+The licence shown on each page was checked on 2026-12-26, before download.
+
+play.ogg
+  "A Flawless Getaway" (loop version) by vitalezzz
+  https://opengameart.org/content/a-flawless-getaway
+  Source file: a_flawless_getaway_loop.flac
+  Page licence: CC0
+
+title.ogg
+  "Net Infiltration" (loop version) by vitalezzz
+  https://opengameart.org/content/net-infiltration
+  Source file: net_infiltration_loop.wav
+  Page licence: CC0
+
+crowd.ogg
+  "Large Crowd Getting Seated in a Symphony Hall" by timothyd4y
+  https://freesound.org/people/timothyd4y/sounds/472608/
+  Source file: the high-quality MP3 preview served on that page
+  Page licence: Creative Commons 0
+
+cheer.ogg, cheer_2.ogg, cheer_long.ogg
+  "Crowd Cheer II" by FoolBoyMedia
+  https://freesound.org/people/FoolBoyMedia/sounds/397435/
+  Source file: the high-quality MP3 preview served on that page
+  Page licence: Creative Commons 0
+
+The files were trimmed, faded, level-adjusted and re-encoded to Ogg Vorbis
+for this project. CREDITS.md lists the exact edits.
+
+CC0 does not require attribution; the authors are named here as a courtesy
+and so that the sources can be checked.

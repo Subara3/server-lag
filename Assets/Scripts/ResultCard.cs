@@ -16,6 +16,7 @@ namespace PingGame
         RenderTexture target;
         Ui ui;
 
+        /// <param name="game">結果を読むゲーム。</param>
         /// <param name="photo">転んだ瞬間（または最後）の写真。無ければ文字だけのカードになる。</param>
         public void Render(Game game, Texture photo)
         {

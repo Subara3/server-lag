@@ -4,7 +4,7 @@ This page states what was actually done, and what was not. The day-by-day record
 
 ## The setup
 
-- **IDE:** JetBrains Rider 2026.3 with the Unity project open.
+- **IDE:** JetBrains Rider 2026.3 with the Unity project open. Its refactorings were called by the agent, and its inspections were run from the command line (see below).
 - **Agent:** an AI coding agent running in an Air agent session inside Rider. The agent wrote the code, ran Unity, read the results and fixed what it found, in the same session as the IDE.
 - **Person:** one developer, who set the direction, played the builds, and made the decisions listed at the end of this page.
 
@@ -37,10 +37,47 @@ Two problems never appeared in the editor:
 
 The result changed the game. With the first numbers (a delivery refilled 30% of the drink, a crash cost 25%), every bot finished all eleven deliveries, including one that crashed 27 times. With a refill of 10% and a cost of 30%, the bot that ignores its lag ended at ping 640 in three rounds out of four (the measurement was stopped early, so only one round of a better bot was run with these numbers; it finished). Those are the numbers now in `GameTuning.cs`. A bot is not a person, so this still needs play-testing with people.
 
+## Rider's refactorings and JetBrains inspections, driven by the agent (2026-12-26)
+
+Until the last day the agent had only edited text. The developer read the first draft of this page, which said so, and asked for Rider's own tools to be used for the finish. This is what happened.
+
+**Refactorings.** The Air session gives the agent a command that calls Rider's refactorings on the open solution. The agent used three of them:
+
+| Refactoring | Where | Result |
+|---|---|---|
+| Safe Delete | `Game.PauseBusy`, `Humanoid.AimHand`, `Humanoid.Has`, `Look.FitText`, `Look.FlatText`, `GrayBox.Lag` | Six unused members removed. Rider checked that nothing used them. |
+| Change Signature | `Mischief.PoseCat(float dt)`, `Hud.DrawBoard(..., float alpha)` | Two unused parameters removed, and the two call sites of each updated, after a preview with no warnings. |
+| Extract Method | `PauseMenu.Step` | The mouse and gamepad handling became `ReadMouse` and `ReadGamepad`. Rider chose the `bool` return for the early exits by itself. |
+
+Not everything worked. After the second extraction Rider answered "file has 1 lines" for that file and refused the third extraction and a rename, while it still worked on other files. The agent did the third extraction (`ReadKeyboard`) by hand and left the rename out.
+
+**Inspections.** The agent installed JetBrains' ReSharper Command Line Tools 2026.3.2 and ran `jb inspectcode` on the solution: the same inspection engine as Rider, with a report a program can read.
+
+| | Findings |
+|---|---|
+| First run | 830 |
+| After the fixes in code (measured before the last two fixes) | 788 |
+| After writing the project's style into `.editorconfig` | 114 |
+
+- **Gone through changes in the code (44).** Sixteen places formatted a number or a date with the system's culture. On a machine set to German, the result screen would have shown "12,5 S", and the date that names "today's ranking" depended on the system calendar. All now use the invariant culture. Twelve shader properties were set by name and now use cached ids. Three XML comments, six unused members, two unused parameters, one multiplication order and one unused `using` follow, and three more findings sat in the code that was deleted.
+- **Settled by configuration (672).** 509 of the remaining findings were names: private fields in `camelCase` without an underscore, public fields in Unity's `camelCase`, local constants in `PascalCase`. That is the style of the project, not a defect. The agent tried twice to express it as naming rules in `.editorconfig` and both attempts had no effect, so the naming inspection is turned off there with a comment that states the style. Two more style rules (`new Type()` written in full, and one namespace for the whole Unity project) are set the same way.
+- **Looked at and left (114).** For example "division by zero" on a count that always includes the current button, a resource that is optional by design, and 36 "can be private" suggestions. The reasons are listed in `docs/JUNIE_CONSULT.md`.
+
+**A view inside Rider.** The agent then showed the result as a page in the Air session view, next to the code: `air-ide ui present` takes a description of the page (A2UI messages) and Rider draws it with its own components. The description is in `docs/air-view/inspection-before-after.a2ui.json`, and this is the page as Rider drew it:
+
+![The Air session view in Rider, showing inspection findings before and after](docs/air-view/inspection-before-after.png)
+
+(In the table, "Naming style: 0" means the naming inspection is switched off in `.editorconfig`, with the style written beside it, as described above.) The first attempt to show the page failed, because the machine was busy composing the video and the view did not start in time; it worked on the second try.
+
+**What it cost.** One inspection run was started while a video was being captured. The capture depends on real time, so that run of the bot came out different (it delivered all eleven drinks) and the capture had to be repeated on an idle machine.
+
+**Checks after the changes.** All 64 repository tests pass (34 Edit Mode, 30 Play Mode), run through the Unity CLI with the sound off, and the browser and Windows builds were made again.
+
+To repeat the inspection: open the project once in Unity or Rider so that `ping-game.sln` exists, then run `dotnet tool install -g JetBrains.ReSharper.GlobalTools` and `jb inspectcode ping-game.sln --output=inspect.sarif --format=Sarif --severity=SUGGESTION --no-build`.
+
 ## What was not used
 
-- **Junie** was not used.
-- **Rider's refactorings and inspections** were not used by the agent. The work went through the agent session, Unity in batch mode and the tests.
+- **Junie** had not been used when this page was written. A brief that asks it to review the pause menu and the inspection decisions is in [docs/JUNIE_CONSULT.md](docs/JUNIE_CONSULT.md). The agent could not start a Junie session from its own session (the IDE answered that it knows no such agent), so that step is the developer's.
 - No code was generated by any other AI tool.
 
 ## Decisions made by the person
@@ -83,6 +120,7 @@ The developer suggested a video in the style of a live commentary: "what kind of
 - **Commentary.** Two commentators were written against the event log, so that "Packet loss!" is said when packet loss happens. The lines were generated with the same open text-to-speech model as the in-game announcer. Because the agent cannot hear, every take was transcribed with a speech recogniser and only takes heard as written were kept; the finished sound track was transcribed again to check that every line is understood over the crowd.
 - **Editing.** A Python script draws subtitles, a checklist that ticks off each rule as it is explained, and frames around the ping and input-delay displays, mixes the voices over the game sound, and encodes the video. The opening shot is a crash from the same run at half speed.
 - **What the agent could not judge:** how the voices and the mix actually sound. The developer has to listen before publishing.
+- **Made twice.** After the developer had approved the first version, one water sound in the game was removed because its origin was questioned (see CREDITS.md). The sound could have been in the video, so the footage was captured again and the commentary was fitted to the new run, which went differently: one line was dropped, one was replaced, and the times were set again from the event log.
 
 The scripts are in `Tools/video/`.
 

@@ -73,9 +73,6 @@ namespace PingGame
             Orbit.lookScale = LookScaleOf(LookStep);
         }
 
-        /// <summary>Escのメニューが出ている間と、閉じた直後。</summary>
-        public bool PauseBusy => Pause != null && (Pause.Active || Time.unscaledTime - Pause.ClosedAt < 0.25f);
-
         // Escのメニューを開く・動かす。開いている間は true を返し、その間ゲームは進まない。
         bool UpdatePause()
         {

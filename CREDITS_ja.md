@@ -85,9 +85,8 @@ Freesoundの2つは、ページで配っている試聴用のMP3（高音質版�
 | `Crowd/applause.ogg` | 拍手 | cheering and clapping crowd 2（0–6.5） | AlaskaRobotics | [Freesound](https://freesound.org/s/221567/) |
 | `Crowd/applause_2.ogg` `applause_3.ogg` | 拍手と歓声 | applause cheer ext medium crowd enthusiastic whistling…（0–5.5、9.5–15.0） | kyles | [Freesound](https://freesound.org/s/455659/) |
 | `Crowd/whistle.ogg` `whistle_2.ogg` | 口笛 | hits and whistling sequence.aiff（5.45–8.35、11.25–12.95） | SoundCollectah | [Freesound](https://freesound.org/s/109748/) |
-| `Sfx/wet.ogg` | 飲み物が飛び散る水の音 | SPLASH.wav | petenice | [Freesound](https://freesound.org/s/9508/) |
-| `Sfx/wet_2.ogg` | 同上 | Big Water Splash | qubodup | [Freesound](https://freesound.org/s/442773/) |
-| `Sfx/wet_3.ogg` | 同上 | Splash | swordofkings128 | [Freesound](https://freesound.org/s/398032/) |
+| `Sfx/wet.ogg` | 飲み物が飛び散る水の音 | Big Water Splash | qubodup | [Freesound](https://freesound.org/s/442773/) |
+| `Sfx/wet_2.ogg` | 同上 | Splash | swordofkings128 | [Freesound](https://freesound.org/s/398032/) |
 
 （ファイルは `Assets/Resources/` の下。）
 
@@ -104,7 +103,7 @@ Freesoundの2つは、ページで配っている試聴用のMP3（高音質版�
 
 ## 会場の広告（架空）
 
-会場の看板に出る広告（LAGGER、PACKET LOSS PIZZA、PIGEON NET、HOTEL WI-FI CO.、RUBBERBAND、AFK MATTRESS、DIAL-UP TELECOM、CTRL+Z INSURANCE）は、このゲームのために作った架空の銘柄で、実在の会社・商品とは関係がない。名前・文句・絵は `Assets/Scripts/Ads.cs` のコードで描いており、画像ファイルは使っていない。2026-12-26 にウェブ検索で同じ名前の会社や商標が出てこないことを確かめた（商標の正式な調査ではない）。
+会場の看板に出る広告（LAGGER、PACKET LOSS PIZZA、PIGEON NET、HOTEL WI-FI CO.、RUBBERBAND、AFK MATTRESS、DIAL-UP TELECOM、CTRL+Z INSURANCE）は、このゲームのために作った架空の銘柄で、実在の会社・商品とは関係がない。名前・文句・絵は `Assets/Scripts/Ads.cs` のコードで描いており、画像ファイルは使っていない。2026-12-26 にウェブ検索で、同じ業種で同じ名前の会社や商標が出てこないことを確かめた。RUBBERBAND（ゲームの中ではエナジードリンク）には、衣類の分野で失効した米国の登録が2件、商標の一覧サイトに載っていた（出願番号 86954232、75461967。USPTO では確かめていない）。商標の正式な調査ではない。
 
 ## そのほかの絵・形
 

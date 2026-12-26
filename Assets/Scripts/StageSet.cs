@@ -251,8 +251,8 @@ namespace PingGame
             // 広告の面。LEDの看板らしく、粗い走査線を重ねる
             Material face = Look.Screen(ads.Wide[offset * 3 % ads.Wide.Count]);
             face.name = "Ad Board";
-            face.SetFloat("_Lines", 20f);
-            face.SetFloat("_Brightness", 0.95f);
+            face.SetFloat(Look.LinesId, 20f);
+            face.SetFloat(Look.BrightnessId, 0.95f);
             Look.Shape("Face", board, Look.PrimitiveMesh(PrimitiveType.Quad), face, new Vector3(0f, 0f, -0.04f))
                 .transform.localScale = new Vector3(width - 0.06f, 0.74f, 1f);
             boards.Add(new Board { face = face, offset = offset });
@@ -374,8 +374,8 @@ namespace PingGame
 
             Material face = Look.Screen(ads.Tall[offset * Mathf.Max(1, ads.Tall.Count / 2) % ads.Tall.Count]);
             face.name = "Ad Banner";
-            face.SetFloat("_Lines", 90f);
-            face.SetFloat("_Brightness", 0.9f);
+            face.SetFloat(Look.LinesId, 90f);
+            face.SetFloat(Look.BrightnessId, 0.9f);
             Look.Shape("Face", banner, Look.PrimitiveMesh(PrimitiveType.Quad), face, new Vector3(0f, 0f, -0.03f))
                 .transform.localScale = new Vector3(Width - 0.5f, Height - 0.5f, 1f);
             banners.Add(new Board { face = face, offset = offset });

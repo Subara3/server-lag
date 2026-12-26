@@ -1,7 +1,7 @@
 Crowd reactions in Assets/Resources/Crowd/ and water splashes in Assets/Resources/Sfx/wet*.ogg
 =============================================================================================
 
-All eleven source sounds were published by their authors on Freesound under
+All ten source sounds were published by their authors on Freesound under
 Creative Commons 0 (CC0 1.0 Universal, public domain dedication):
 https://creativecommons.org/publicdomain/zero/1.0/
 
@@ -51,13 +51,15 @@ whistle.ogg, whistle_2.ogg
   5.45-8.35, 11.25-12.95
 
 wet.ogg
-  "SPLASH.wav" by petenice
-  https://freesound.org/s/9508/
-
-wet_2.ogg
   "Big Water Splash" by qubodup
   https://freesound.org/s/442773/
 
-wet_3.ogg
+wet_2.ogg
   "Splash" by swordofkings128
   https://freesound.org/s/398032/
+
+Removed on 2026-12-26: a third water sound ("SPLASH.wav" by petenice,
+https://freesound.org/s/9508/). Its page shows CC0, but a comment on the page says
+it is a low-quality copy of a sound from a commercial library (Sound Ideas).
+That claim was not verified; the sound was taken out to be safe, and the two
+remaining files were renamed (wet_2 -> wet, wet_3 -> wet_2).

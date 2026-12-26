@@ -129,5 +129,23 @@ namespace PingGame.Tests
             Assert.AreEqual(new[] { 1, 0, 2, 1 }, stats.byLevel);
             Assert.AreEqual(2, stats.peak);
         }
+
+        [Test]
+        public void 視点の速さは段階ごとに決まり範囲の外は端に丸める()
+        {
+            // 初期の段階は、これまでと同じ速さ（1倍）
+            Assert.AreEqual(1f, Game.LookScaleOf(Game.DefaultLookStep), 0.0001f);
+            Assert.AreEqual(0.4f, Game.LookScaleOf(1), 0.0001f);
+            Assert.AreEqual(2.2f, Game.LookScaleOf(PauseMenu.Steps), 0.0001f);
+            // 段階が上がると必ず速くなる
+            for (int step = 2; step <= PauseMenu.Steps; step++)
+            {
+                Assert.Greater(Game.LookScaleOf(step), Game.LookScaleOf(step - 1));
+            }
+            // 保存された値が壊れていても、止まったり速すぎたりしない
+            Assert.AreEqual(Game.LookScaleOf(1), Game.LookScaleOf(0), 0.0001f);
+            Assert.AreEqual(Game.LookScaleOf(1), Game.LookScaleOf(-5), 0.0001f);
+            Assert.AreEqual(Game.LookScaleOf(PauseMenu.Steps), Game.LookScaleOf(99), 0.0001f);
+        }
     }
 }

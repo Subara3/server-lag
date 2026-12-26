@@ -75,7 +75,7 @@ If these files are deleted, the game falls back to the music, murmur and cheers 
 
 ## Crowd reactions and water sounds: Freesound (CC0)
 
-Downloaded on 2026-12-26 after checking that each page shows CC0. Record of the check: `ThirdParty/Crowd-and-Water-NOTICE.txt`. The thirteen Freesound pages used in this project were read again on 2026-12-26 and still show CC0.
+Downloaded on 2026-12-26 after checking that each page shows CC0. Record of the check: `ThirdParty/Crowd-and-Water-NOTICE.txt`. The twelve Freesound pages used in this project were read again on 2026-12-26 and still show CC0.
 Each file was cut from the high-quality preview MP3 on the page at the seconds listed below, faded at both ends and levelled (`Tools/cut_crowd.py`).
 
 | File | Used for | Original work (seconds used) | Author | Source |
@@ -88,9 +88,8 @@ Each file was cut from the high-quality preview MP3 on the page at the seconds l
 | `Crowd/applause.ogg` | Applause | cheering and clapping crowd 2 (0–6.5) | AlaskaRobotics | [Freesound](https://freesound.org/s/221567/) |
 | `Crowd/applause_2.ogg` `applause_3.ogg` | Applause and cheering | applause cheer ext medium crowd enthusiastic whistling… (0–5.5, 9.5–15.0) | kyles | [Freesound](https://freesound.org/s/455659/) |
 | `Crowd/whistle.ogg` `whistle_2.ogg` | Whistles | hits and whistling sequence.aiff (5.45–8.35, 11.25–12.95) | SoundCollectah | [Freesound](https://freesound.org/s/109748/) |
-| `Sfx/wet.ogg` | Water sound when a drink splashes | SPLASH.wav | petenice | [Freesound](https://freesound.org/s/9508/) |
-| `Sfx/wet_2.ogg` | Same | Big Water Splash | qubodup | [Freesound](https://freesound.org/s/442773/) |
-| `Sfx/wet_3.ogg` | Same | Splash | swordofkings128 | [Freesound](https://freesound.org/s/398032/) |
+| `Sfx/wet.ogg` | Water sound when a drink splashes | Big Water Splash | qubodup | [Freesound](https://freesound.org/s/442773/) |
+| `Sfx/wet_2.ogg` | Same | Splash | swordofkings128 | [Freesound](https://freesound.org/s/398032/) |
 
 (The files are under `Assets/Resources/`.)
 
@@ -107,7 +106,7 @@ The 66 announcer lines (`Assets/Resources/Voice/*.ogg`) are not recordings of a 
 
 ## Ad boards in the arena (fictional)
 
-The brands on the ad boards (LAGGER, PACKET LOSS PIZZA, PIGEON NET, HOTEL WI-FI CO., RUBBERBAND, AFK MATTRESS, DIAL-UP TELECOM, CTRL+Z INSURANCE) were invented for this game and have nothing to do with any real company or product. Their names, slogans and pictures are drawn by code (`Assets/Scripts/Ads.cs`); no image file is used. On 2026-12-26 a web search for each name found no company or trademark of the same name (this is not a formal trademark search).
+The brands on the ad boards (LAGGER, PACKET LOSS PIZZA, PIGEON NET, HOTEL WI-FI CO., RUBBERBAND, AFK MATTRESS, DIAL-UP TELECOM, CTRL+Z INSURANCE) were invented for this game and have nothing to do with any real company or product. Their names, slogans and pictures are drawn by code (`Assets/Scripts/Ads.cs`); no image file is used. On 2026-12-26 a web search for each name found no company or trademark of the same name in the same line of business. For RUBBERBAND (an energy drink in the game), two lapsed United States registrations for clothing were found in a third-party trademark listing (serial numbers 86954232 and 75461967; not confirmed at the USPTO itself). This is not a formal trademark search.
 
 ## Other pictures and shapes
 

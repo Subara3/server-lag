@@ -27,6 +27,11 @@ LINES = {
     "r09": (B, "Six forty! That's dial-up territory!"),
     "r10": (P, "Twenty percent left."),
     "r11": (B, "And it's all gone! What a run!"),
+    "w09": (B, "Eight hundred! That's dial-up territory!"),
+    "x09": (B, "Ping five hundred! That's dial-up territory!"),
+    "w10": (P, "Ping nine nine nine. That is a full second of delay."),
+    "w11": (B, "All eleven delivered! What a run!"),
+    "g10": (P, "The glass is almost empty."),
     "e01": (P, "Top five of the day? Put your name on the board."),
     "e02": (P, "The replay shows where your input was, and where you actually were."),
     "e03": (B, "You leave with a result card, and a QR code that dares a friend to beat your ping!"),
@@ -38,7 +43,7 @@ LINES = {
 
 def norm(text):
     text = text.lower()
-    for digits, spoken in (("300", "three hundred"), ("640", "six forty"), ("20%", "twenty percent"), ("20", "twenty"), ("5", "five"), ("2", "two"), ("1", "one"), ("%", " percent")):
+    for digits, spoken in (("999", "nine nine nine"), ("500", "five hundred"), ("800", "eight hundred"), ("11", "eleven"), ("300", "three hundred"), ("640", "six forty"), ("20%", "twenty percent"), ("20", "twenty"), ("5", "five"), ("2", "two"), ("1", "one"), ("%", " percent")):
         text = text.replace(digits, spoken)
     text = text.replace("ohh", "oh").replace("e-sports", "esports").replace("someones", "someone is").replace("someone's", "someone is")
     return re.sub(r"[^a-z0-9 ]", "", text).split()

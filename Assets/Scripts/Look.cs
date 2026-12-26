@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Globalization;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -33,7 +34,13 @@ namespace PingGame
 
         static readonly Dictionary<string, Material> Cache = new Dictionary<string, Material>();
         static readonly Dictionary<string, Mesh> Meshes = new Dictionary<string, Mesh>();
-        static Material accentGlow, accentDim, accentBeam, accentText, plainText, flatText;
+        static Material accentGlow, accentDim, accentBeam, accentText, plainText;
+        // シェーダーの設定は、名前でなく番号で指す
+        static readonly int SmoothnessId = Shader.PropertyToID("_Smoothness");
+        static readonly int MetallicId = Shader.PropertyToID("_Metallic");
+        static readonly int SoftId = Shader.PropertyToID("_Soft");
+        public static readonly int LinesId = Shader.PropertyToID("_Lines");
+        public static readonly int BrightnessId = Shader.PropertyToID("_Brightness");
         static Font font;
 
         // ---- マテリアル ----
@@ -41,11 +48,11 @@ namespace PingGame
         /// <summary>照明を受ける面。smoothness を上げるとつやが出る。</summary>
         public static Material Lit(Color color, float smoothness = 0.35f, float metallic = 0f)
         {
-            string key = "L" + color.ToString("F3") + smoothness.ToString("F2") + metallic.ToString("F2");
+            string key = "L" + color.ToString("F3", CultureInfo.InvariantCulture) + smoothness.ToString("F2", CultureInfo.InvariantCulture) + metallic.ToString("F2", CultureInfo.InvariantCulture);
             if (Cache.TryGetValue(key, out Material material) && material != null) return material;
             material = new Material(GrayBox.Standard) { name = "Lit " + ColorUtility.ToHtmlStringRGB(color), color = color };
-            material.SetFloat("_Smoothness", smoothness);
-            material.SetFloat("_Metallic", metallic);
+            material.SetFloat(SmoothnessId, smoothness);
+            material.SetFloat(MetallicId, metallic);
             Cache[key] = material;
             return material;
         }
@@ -53,7 +60,7 @@ namespace PingGame
         /// <summary>自分で光る面。intensity が1を超えると、にじんで見える。</summary>
         public static Material Glow(Color color, float intensity = 1.5f)
         {
-            string key = "G" + color.ToString("F3") + intensity.ToString("F2");
+            string key = "G" + color.ToString("F3", CultureInfo.InvariantCulture) + intensity.ToString("F2", CultureInfo.InvariantCulture);
             if (Cache.TryGetValue(key, out Material material) && material != null) return material;
             material = new Material(FindShader("Glow")) { name = "Glow " + ColorUtility.ToHtmlStringRGB(color) };
             material.color = Bright(color, intensity);
@@ -64,11 +71,11 @@ namespace PingGame
         /// <summary>色を足すだけの半透明（光の筋、床の光だまり）。</summary>
         public static Material Additive(Color color, float intensity, float soft = 0f)
         {
-            string key = "A" + color.ToString("F3") + intensity.ToString("F2") + soft.ToString("F2");
+            string key = "A" + color.ToString("F3", CultureInfo.InvariantCulture) + intensity.ToString("F2", CultureInfo.InvariantCulture) + soft.ToString("F2", CultureInfo.InvariantCulture);
             if (Cache.TryGetValue(key, out Material material) && material != null) return material;
             material = new Material(FindShader("Additive")) { name = "Additive " + ColorUtility.ToHtmlStringRGB(color) };
             material.color = Bright(color, intensity);
-            material.SetFloat("_Soft", soft);
+            material.SetFloat(SoftId, soft);
             Cache[key] = material;
             return material;
         }
@@ -103,7 +110,7 @@ namespace PingGame
             accentGlow = new Material(FindShader("Glow")) { name = "Accent Glow" };
             accentDim = new Material(FindShader("Glow")) { name = "Accent Dim" };
             accentBeam = new Material(FindShader("Additive")) { name = "Accent Beam" };
-            accentBeam.SetFloat("_Soft", 1.5f);
+            accentBeam.SetFloat(SoftId, 1.5f);
             accentText = NewTextMaterial("Accent Text");
             SetMood(0f);
         }
@@ -138,42 +145,6 @@ namespace PingGame
             Material material = new Material(FindShader("WorldText")) { name = materialName };
             material.mainTexture = BuiltinFont.material.mainTexture;
             return material;
-        }
-
-        /// <summary>光らせない文字用（成績カードなど、色をそのまま出したいとき）。</summary>
-        public static Material FlatText
-        {
-            get
-            {
-                if (flatText == null) flatText = NewTextMaterial("Flat Text");
-                return flatText;
-            }
-        }
-
-        /// <summary>
-        /// 会場の中に文字を置く。文字は -Z 側から読める向き（+Z へ向かって見ると正しく読める）。
-        /// lineHeight は1行の高さ（メートル）。material を省くと、白く少し光る文字になる。
-        /// </summary>
-        /// <summary>
-        /// 会場内の文字が maxWidth（メートル）に収まるよう、必要なら小さくする。収まるなら lineHeight の大きさに戻す。
-        /// </summary>
-        public static void FitText(TextMesh text, float lineHeight, float maxWidth)
-        {
-            const int FontSize = 96;
-            float size = lineHeight / (FontSize * 0.1f);
-            float widest = 0f;
-            string content = text.text ?? "";
-            text.font.RequestCharactersInTexture(content, FontSize, FontStyle.Bold);
-            foreach (string line in content.Split('\n'))
-            {
-                float width = 0f;
-                foreach (char c in line)
-                {
-                    if (text.font.GetCharacterInfo(c, out CharacterInfo info, FontSize, FontStyle.Bold)) width += info.advance;
-                }
-                widest = Mathf.Max(widest, width * size * 0.1f);
-            }
-            text.characterSize = widest > maxWidth ? size * maxWidth / widest : size;
         }
 
         public static TextMesh Text(string name, Transform parent, Vector3 localPosition, string content, float lineHeight,
@@ -244,7 +215,7 @@ namespace PingGame
         /// <summary>床に置く輪。外側の半径が1で、inner が内側の半径。</summary>
         public static Mesh Ring(float inner, int segments = 64)
         {
-            string key = "R" + inner.ToString("F3") + "/" + segments;
+            string key = "R" + inner.ToString("F3", CultureInfo.InvariantCulture) + "/" + segments;
             if (Meshes.TryGetValue(key, out Mesh mesh) && mesh != null) return mesh;
 
             Vector3[] vertices = new Vector3[(segments + 1) * 2];
@@ -308,7 +279,7 @@ namespace PingGame
         /// </summary>
         public static Mesh Tube(float radiusFrom, float radiusTo, bool alongZ)
         {
-            string key = "T" + radiusFrom.ToString("F3") + "/" + radiusTo.ToString("F3") + alongZ;
+            string key = "T" + radiusFrom.ToString("F3", CultureInfo.InvariantCulture) + "/" + radiusTo.ToString("F3", CultureInfo.InvariantCulture) + alongZ;
             const int Segments = 24;
             if (Meshes.TryGetValue(key, out Mesh mesh) && mesh != null) return mesh;
 

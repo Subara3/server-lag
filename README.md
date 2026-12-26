@@ -76,6 +76,7 @@ Unity 6000.1 (URP 17.1, Input System). The IDE is JetBrains Rider.
 - **Windows build:** `PingGame > Build Windows Version` writes `Builds/Windows/PingGame.exe`.
 - **Browser build:** `PingGame > Build Browser Version (WebGL)` writes `Builds/WebGL/`. Put that folder on any static web host.
 - **Tests:** `Window > General > Test Runner`, or the Unity CLI: `unity test . --mode EditMode` and `unity test . --mode PlayMode`.
+- **Code inspection:** `.editorconfig` holds the code style, so Rider checks the style the project uses. From the command line: `jb inspectcode ping-game.sln --output=inspect.sarif --format=Sarif --severity=SUGGESTION --no-build` (JetBrains ReSharper Command Line Tools; open the project once in Unity or Rider first, so that the solution file exists).
 
 ## Repository map
 
@@ -95,7 +96,7 @@ Unity 6000.1 (URP 17.1, Input System). The IDE is JetBrains Rider.
 
 ## Credits
 
-Character models and animations by Quaternius (CC0). Sound effects by Kenney (CC0). Music by vitalezzz (CC0, from OpenGameArt). Crowd and water sounds by timothyd4y, FoolBoyMedia, deleted_user_2104797, phmiller42, noah0189, CHallSmith, AlaskaRobotics, kyles, SoundCollectah, petenice, qubodup and swordofkings128 (CC0, from Freesound). Announcer lines generated with Pocket TTS by Kyutai (model licensed CC BY 4.0; built-in voice "marius", from Kyutai's CC0 voice donations). The brands on the ad boards are made up for this game. Font: Barlow Condensed by Jeremy Tribby (SIL Open Font License 1.1). Details in [CREDITS.md](CREDITS.md).
+Character models and animations by Quaternius (CC0). Sound effects by Kenney (CC0). Music by vitalezzz (CC0, from OpenGameArt). Crowd and water sounds by timothyd4y, FoolBoyMedia, deleted_user_2104797, phmiller42, noah0189, CHallSmith, AlaskaRobotics, kyles, SoundCollectah, qubodup and swordofkings128 (CC0, from Freesound). Announcer lines generated with Pocket TTS by Kyutai (model licensed CC BY 4.0; built-in voice "marius", from Kyutai's CC0 voice donations). The brands on the ad boards are made up for this game. Font: Barlow Condensed by Jeremy Tribby (SIL Open Font License 1.1). Details in [CREDITS.md](CREDITS.md).
 
 ## Licence
 

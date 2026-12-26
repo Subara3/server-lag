@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using UnityEngine;
 
@@ -40,7 +41,7 @@ namespace PingGame
         public List<RunRecord> records = new List<RunRecord>();
         public int lastNumber;
 
-        public static string Today => DateTime.Now.ToString("yyyy-MM-dd");
+        public static string Today => DateTime.Now.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
         static string FilePath => Path.Combine(Application.persistentDataPath, "ranking.json");
 
         /// <summary>a が上なら負、b が上なら正。</summary>
@@ -106,6 +107,7 @@ namespace PingGame
             public int peak;
         }
 
+        /// <param name="date">集計する日（Today と同じ yyyy-MM-dd の形）。</param>
         /// <param name="pings">pingの段階（GameTuning.pings）。</param>
         public DayStats StatsOn(string date, int[] pings)
         {

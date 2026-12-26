@@ -21,6 +21,21 @@ Category 3: Event Mini Game
 - Windows build: https://github.com/Subara3/server-lag/releases/tag/v1.0.0
 - Video: (YouTube address)
 
+## The problem, and who it is for (short pitch)
+
+A booth at an esports event has about two minutes of a passer-by's attention. The game on the screen has to explain itself, be funny to the people watching over the player's shoulder, end quickly so the next person can play, and give the player something to carry away and show a friend. SERVER LAG is built for that booth: every esports fan already knows what lag feels like, so the one rule of the game needs no explanation.
+
+## Methodology (the approach, and how it answers the category)
+
+Category 3 asks for a mini game that can be played at a Cloud9 booth or event. The work started from the booth, not from the game.
+
+1. **One rule that the audience already knows.** Lag is the rule: the camera answers at once and the body obeys late, by the ping on screen. Everything else in the game is a consequence of that rule.
+2. **Prove the fun before the looks.** A throwaway 2D page tested the delay first. Then a gray-box 3D version tested running, lagging and falling over. Characters, lights and sound came only after the developer had played it and said it was fun.
+3. **Booth requirements became features.** A run of two minutes at most, an attract mode that plays by itself, three lines of instructions, a ranking of the day, a result card with a photo of the best fall, a QR code that challenges a friend, sponsor boards that staff can change in a text file, a statistics page for staff, a mute key and a pause menu.
+4. **Fairness was measured, not guessed.** A bot plays through the same delayed input as a person. It was run with different skill settings, and the drink numbers were changed until a careless player ends in the middle of the ping ladder and a careful one can reach the top.
+5. **Everything is checked in a build.** 64 automated tests run the real game, and every browser and Windows build was opened and checked, because some bugs only appeared in a build.
+6. **Everything can be redistributed.** Third-party files are CC0 or OFL and listed with their sources. When the origin of one sound was questioned, it was removed the same day.
+
 ## About the project
 
 ### Inspiration
@@ -59,7 +74,7 @@ It is built for a booth:
 - Unity 6 (6000.1.3f1) with the Universal Render Pipeline and the Input System. One scene; the arena, the people, the interface and the ads are all built by code at run time.
 - JetBrains Rider 2026.3 was the IDE. The code was written by an AI coding agent in an Air agent session inside Rider. One developer set the direction, played every build and made the decisions; the agent wrote the code, ran the tests and the builds, and reported what it had and had not checked.
 - The lag is a small, tested piece of code: every input is recorded with its time, and the character is given the input from one ping ago. Packet loss and the "where your input is" ghost use the same record.
-- 63 automated tests (33 Edit Mode, 30 Play Mode) run the real game: delayed movement, crashes, deliveries, teleports, packet loss, the result screen, the pause menu and the booth features. A bot that steers through the same delayed input plays the attract mode, and was used to tune how far players of different skill get.
+- 64 automated tests (34 Edit Mode, 30 Play Mode) run the real game: delayed movement, crashes, deliveries, teleports, packet loss, the result screen, the pause menu and the booth features. A bot that steers through the same delayed input plays the attract mode, and was used to tune how far players of different skill get.
 - Tests and builds were run from the command line through the Unity CLI, on a copy of the project, with sound off.
 - Everything that was not made in the project is CC0 or SIL OFL: character models by Quaternius, sound effects by Kenney, music from OpenGameArt, crowd sounds from Freesound. The announcer's voice is synthetic speech generated with an open model. Sources and licences are listed in CREDITS.md.
 
@@ -97,4 +112,11 @@ Unity, C#, Universal Render Pipeline, JetBrains Rider, JetBrains Air, Unity CLI,
 
 ## How JetBrains tools were used (short version)
 
-The project was developed in JetBrains Rider 2026.3. All code was written by an AI coding agent in an Air agent session inside Rider, next to the open Unity project: the agent wrote the game, the tests and the build scripts, ran them, read the results and fixed what it found, while the developer directed the work and played the builds. Junie was not used. Rider's refactorings and inspections were not used by the agent. The full account, including what was not done, is in AI_SHOWCASE.md and DEVLOG_en.md, and the `.idea` folder is in the repository.
+- **JetBrains Rider 2026.3** was the IDE, with the Unity project open the whole time.
+- **JetBrains Air** (an AI agent session inside Rider) wrote the game, the tests and the build scripts, ran them, read the results and fixed what it found. The developer directed the work and played every build.
+- **Rider's refactorings**, called by the agent through the IDE tools of the Air session: Safe Delete removed six unused members, Change Signature removed two unused parameters and updated their call sites, and Extract Method split the pause menu's input handling (two extractions by Rider; the third was refused by the IDE and done by hand).
+- **JetBrains code inspections** (`jb inspectcode`, ReSharper Command Line Tools 2026.3.2, the inspection engine Rider uses): 830 findings on the first run, 114 after. 44 went away through changes in the code, for example 16 places where a number or a date was formatted with the system's culture, which would have shown "12,5 S" on some machines. The rest were settled by writing the project's code style into `.editorconfig`, so that Rider checks the style the project really uses.
+- **An Air view** in Rider shows the inspection result before and after (`docs/air-view/`).
+- **Junie** had not been used at the time of writing. A review brief for it is in `docs/JUNIE_CONSULT.md`.
+
+The full account, including what failed and what was not done, is in AI_SHOWCASE.md and DEVLOG_en.md. The `.idea` folder and `.editorconfig` are in the repository.

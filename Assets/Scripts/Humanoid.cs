@@ -32,6 +32,7 @@ namespace PingGame
             { "CasualGirl", ("white", 1.67f) }
         };
 
+        static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         static readonly string[] Looping = { "Idle", "Idle_Neutral", "Walk", "Run", "Wave" };
         static readonly Dictionary<string, GameObject> Models = new Dictionary<string, GameObject>();
         static AnimationClip[] clips;
@@ -131,7 +132,7 @@ namespace PingGame
                 if (materials[i] == null) continue;
                 string key = Key(materials[i].name);
                 // 取り込んだ色は暗く出るので、明るさを戻す
-                Color color = materials[i].HasProperty("_BaseColor") ? materials[i].GetColor("_BaseColor").gamma : Color.gray;
+                Color color = materials[i].HasProperty(BaseColorId) ? materials[i].GetColor(BaseColorId).gamma : Color.gray;
                 if (top.HasValue && topName != null && key == topName) color = top.Value;
                 if (skinTone.HasValue && key == "skin") color = skinTone.Value;
                 if (skinTone.HasValue && key == "skindarker") color = skinTone.Value * 0.82f;
@@ -236,11 +237,6 @@ namespace PingGame
             return builder.ToString();
         }
 
-        public bool Has(string clip)
-        {
-            return animation[clip] != null;
-        }
-
         /// <summary>動きを切り替える。同じ動きを続けて頼まれたときは何もしない。</summary>
         public void Play(string clip, float fade, float speed = 1f)
         {
@@ -285,12 +281,6 @@ namespace PingGame
             Vector3 current = shin.TransformDirection(shinAxis[side]);
             if (current.sqrMagnitude > 1e-12f && lower.sqrMagnitude > 1e-8f) shin.rotation = Quaternion.FromToRotation(current, lower) * shin.rotation;
             foot[side].SetPositionAndRotation(shin.TransformPoint(footPlace[side]), shin.rotation * footTurn[side]);
-        }
-
-        /// <summary>手のひらを、指先が direction を向くように回す。side は 0 が左、1 が右。</summary>
-        public void AimHand(int side, Vector3 direction)
-        {
-            Aim(wrist[side], finger[side], direction);
         }
 
         /// <summary>手を、指先が fingers、手のひらが palm を向くように回す。side は 0 が左、1 が右。</summary>

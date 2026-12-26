@@ -24,6 +24,7 @@ namespace PingGame
         Vector3 focus;
         bool hasFocus;
 
+        /// <param name="owner">映す内容（ping など）を読むゲーム</param>
         /// <param name="size">スクリーンの幅と高さ（メートル）</param>
         /// <param name="cameraParent">中継カメラを置く親（スクリーンの傾きを受けないもの）</param>
         public void Setup(Game owner, Vector2 size, Transform cameraParent)

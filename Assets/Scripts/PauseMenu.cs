@@ -1,3 +1,4 @@
+using System.Globalization;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -135,13 +136,21 @@ namespace PingGame
             // 開いた直後は、開くのに使ったキーを拾わない
             if (now - openedAt < 0.2f) return;
 
+            if (ReadKeyboard()) return;
+            if (ReadGamepad()) return;
+            ReadMouse(now);
+        }
+
+        /// <summary>キーボードを読む。メニューを閉じたら true（その後の入力は読まない）。</summary>
+        bool ReadKeyboard()
+        {
             Keyboard keyboard = Keyboard.current;
             if (keyboard != null)
             {
                 if (keyboard.escapeKey.wasPressedThisFrame)
                 {
                     Close();
-                    return;
+                    return true;
                 }
                 if (keyboard.upArrowKey.wasPressedThisFrame || keyboard.wKey.wasPressedThisFrame) Touch(() => Move(-1));
                 if (keyboard.downArrowKey.wasPressedThisFrame || keyboard.sKey.wasPressedThisFrame) Touch(() => Move(1));
@@ -150,17 +159,23 @@ namespace PingGame
                 if (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame || keyboard.spaceKey.wasPressedThisFrame)
                 {
                     Touch(Confirm);
-                    if (!Active) return;
+                    if (!Active) return true;
                 }
             }
 
+            return false;
+        }
+
+        /// <summary>ゲームパッドを読む。メニューを閉じたら true。</summary>
+        bool ReadGamepad()
+        {
             Gamepad pad = Gamepad.current;
             if (pad != null)
             {
                 if (pad.buttonEast.wasPressedThisFrame || pad.selectButton.wasPressedThisFrame || pad.startButton.wasPressedThisFrame)
                 {
                     Close();
-                    return;
+                    return true;
                 }
                 if (pad.dpad.up.wasPressedThisFrame || pad.leftStick.up.wasPressedThisFrame) Touch(() => Move(-1));
                 if (pad.dpad.down.wasPressedThisFrame || pad.leftStick.down.wasPressedThisFrame) Touch(() => Move(1));
@@ -169,10 +184,16 @@ namespace PingGame
                 if (pad.buttonSouth.wasPressedThisFrame)
                 {
                     Touch(Confirm);
-                    if (!Active) return;
+                    if (!Active) return true;
                 }
             }
 
+            return false;
+        }
+
+        /// <summary>マウスを読む。指した行を選び、押したらその行を実行する。</summary>
+        void ReadMouse(float now)
+        {
             Mouse mouse = Mouse.current;
             if (mouse != null && game.Ui != null)
             {
@@ -292,7 +313,7 @@ namespace PingGame
                 }
                 string value = Rows[i] == Row.Volume
                     ? (step == 0 ? "OFF" : step * 10 + "%")
-                    : Game.LookScaleOf(step).ToString("0.0") + "X";
+                    : Game.LookScaleOf(step).ToString("0.0", CultureInfo.InvariantCulture) + "X";
                 ui.Text(value, row.xMax - 24f, row.y + 16f, 26f, text, TextAnchor.UpperRight, Label, 0f);
             }
 

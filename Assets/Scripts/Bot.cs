@@ -81,7 +81,7 @@ namespace PingGame
             // 真正面にあるときは、決まった側（右）へよける
             Vector3 away = gap > 0.05f ? -side / gap : Vector3.Cross(Vector3.up, direction);
             float urgency = (1f - gap / clearance) * (1.3f - Mathf.Clamp01(ahead / lookAhead));
-            return away * urgency * 2.2f;
+            return away * (urgency * 2.2f);
         }
     }
 }

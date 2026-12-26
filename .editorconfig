@@ -1,0 +1,27 @@
+# Code style of this project, written down so that Rider's inspections
+# (and `jb inspectcode`) check the style the code really uses.
+root = true
+
+[*.cs]
+charset = utf-8
+end_of_line = lf
+indent_style = space
+indent_size = 4
+insert_final_newline = true
+
+# ---- Naming ----
+# The style this code uses:
+#   - constants (fields and locals) and static readonly fields: PascalCase
+#   - every other field: camelCase with no underscore. Public instance fields are
+#     values Unity shows in the Inspector, so they follow Unity's own style.
+# Rider's default naming rules expect `_camelCase` private fields and camelCase
+# local constants, so the naming inspection reported about 500 names that are
+# written the way this project intends. It is turned off here until the style
+# is written as naming rules (see docs/JUNIE_CONSULT.md, question 3).
+resharper_inconsistent_naming_highlighting = none
+
+# `new Type()` is written out in full for readability.
+resharper_arrange_object_creation_when_type_evident_highlighting = none
+
+# Unity looks scripts up by file, not by namespace: everything is in `PingGame`.
+resharper_check_namespace_highlighting = none

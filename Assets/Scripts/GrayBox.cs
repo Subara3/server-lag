@@ -13,7 +13,6 @@ namespace PingGame
         public static readonly Color Target = new Color(1f, 0.83f, 0.29f);
         public static readonly Color Drink = new Color(0.23f, 0.63f, 1f);
         public static readonly Color Crash = new Color(1f, 0.3f, 0.25f);
-        public static readonly Color Lag = new Color(0.72f, 0.42f, 1f);
 
         static readonly Dictionary<Color, Material> Materials = new Dictionary<Color, Material>();
         static Material standard;

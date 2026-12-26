@@ -11,21 +11,21 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 V = os.environ.get("SERVER_LAG_VIDEO_WORK", "VideoWork").replace("\\", "/")
 FONTS = os.path.join(HERE, "..", "..", "Assets", "Resources", "Fonts") + "/"
 FPS, RATE = 30, 48000
-COLD_FROM, COLD_TO = 1180, 1250          # 冒頭に半分の速さで見せる転倒（元のコマ番号）
+COLD_FROM, COLD_TO = 1308, 1378          # 冒頭に半分の速さで見せる転倒（元のコマ番号）
 COLD = (COLD_TO - COLD_FROM + 1) * 2      # 冒頭のコマ数
 OFF = COLD / FPS                          # 本編が始まる時刻
 MAIN = len([n for n in os.listdir(V + "/frames") if n.endswith(".jpg")])
 TOTAL = COLD + MAIN
-END_AT = 2138 / FPS                       # 本編の中で、最後の題名画面に戻る時刻
+END_AT = 2017 / FPS                       # 本編の中で、最後の題名画面に戻る時刻
 
 INK, PANEL, PAPER = (11, 13, 20), (17, 20, 31), (245, 245, 238)
 HOT, CYAN, DIM, RED = (255, 214, 31), (70, 208, 255), (92, 100, 128), (255, 70, 90)
 SPEAKER = {"marius": ("BYTE", HOT), "javert": ("PATCH", CYAN)}
 
 # 台詞を出したい時刻（本編の中の秒。c00 だけは動画の頭から）
-WANT = [("c00", 0.35 - OFF), ("t01", 0.5), ("t02", 0), ("r01", 12.1), ("r02", 16.0), ("r03", 20.3), ("r04", 24.85), ("r05", 29.0),
-        ("r06", 34.2), ("r07", 37.7), ("r08", 42.6), ("r09", 45.2), ("r10", 48.6), ("r11", 51.5),
-        ("e01", 54.2), ("e02", 58.1), ("e03", 62.6), ("e04", 66.4), ("f01", 71.7), ("f02", 0), ("f03", 0)]
+WANT = [("c00", 0.35 - OFF), ("t01", 0.5), ("t02", 0), ("r01", 12.1), ("r02", 16.0), ("r03", 20.3), ("r04", 24.9), ("r05", 29.0),
+        ("r08", 35.6), ("r06", 37.5), ("r07", 41.0), ("g10", 45.4), ("r11", 47.3),
+        ("e01", 50.2), ("e02", 54.0), ("e03", 58.5), ("e04", 62.3), ("f01", 67.6), ("f02", 0), ("f03", 0)]
 # 解説役の声はゆっくりなので、高さを変えずに少し速める
 TEMPO = {"marius": 1.0, "javert": 1.22}
 CHECKS = [("t02", "CARRY DRINKS TO THE PLAYERS"), ("r02", "EVERY DELIVERY = WORSE PING"), ("r03", "CAMERA NOW, BODY LATE"),
@@ -121,7 +121,7 @@ def render(n, plan):
     if cold:
         d.rectangle((40, 730, 372, 798), fill=RED)
         d.text((58, 732), "SLOW MOTION  x0.5", font=font(44), fill=PAPER)
-    elif 12.0 <= main_t <= 52.5:
+    elif 12.0 <= main_t <= 48.3:
         d.text((1896, 1040), "GAMEPLAY: THE GAME'S OWN BOT, PLAYING THROUGH THE SAME DELAYED INPUT AS A PLAYER", font=font(20, False), fill=DIM, anchor="ra")
     if now is not None and now["key"] in CALLOUTS and t <= now["end"]:
         (x0, y0, x1, y1), label = CALLOUTS[now["key"]]
@@ -137,7 +137,7 @@ def render(n, plan):
         d.rectangle((700, 150, 1560, 760), fill=(11, 13, 20, alpha))
         d.rectangle((700, 150, 1560, 158), fill=HOT + (alpha,))
         rows = [(44, True, HOT, "MADE WITH"), (38, False, PAPER, "Unity 6  /  C#"), (38, False, PAPER, "JetBrains Rider + a JetBrains Air agent session"),
-                (30, False, DIM, "63 automated tests. Third-party assets are CC0 or OFL. Code is MIT."), (10, False, DIM, ""),
+                (30, False, DIM, "64 automated tests. Third-party assets are CC0 or OFL. Code is MIT."), (10, False, DIM, ""),
                 (44, True, HOT, "PLAY"), (38, False, PAPER, "subara3.com/freegame/server-lag"), (10, False, DIM, ""),
                 (44, True, HOT, "SOURCE"), (38, False, PAPER, "github.com/Subara3/server-lag"), (10, False, DIM, ""),
                 (26, False, DIM, "The voices in this video and in the game are synthetic (Kyutai Pocket TTS).")]

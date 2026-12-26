@@ -30,6 +30,10 @@ namespace PingGame
 
         static Material liquidMaterial;
 
+        static readonly int ColorAId = Shader.PropertyToID("_ColorA");
+
+        static readonly int ColorBId = Shader.PropertyToID("_ColorB");
+
         /// <summary>手が支える場所（お盆の裏の中心）。</summary>
         public Transform Grip { get; private set; }
 
@@ -61,8 +65,8 @@ namespace PingGame
                 if (liquidMaterial == null)
                 {
                     liquidMaterial = new Material(Look.FindShader("Drink")) { name = "Drink" };
-                    liquidMaterial.SetColor("_ColorA", Bottom * 1.25f);
-                    liquidMaterial.SetColor("_ColorB", Top * 1.3f);
+                    liquidMaterial.SetColor(ColorAId, Bottom * 1.25f);
+                    liquidMaterial.SetColor(ColorBId, Top * 1.3f);
                 }
                 return liquidMaterial;
             }

@@ -393,7 +393,7 @@ namespace PingGame
             catShown = 0f;
             catTurns = 0;
             cat.gameObject.SetActive(true);
-            PoseCat(0f);
+            PoseCat();
         }
 
         void UpdateCat(float dt, PlayerRunner player)
@@ -466,7 +466,7 @@ namespace PingGame
                     }
                     break;
             }
-            PoseCat(dt);
+            PoseCat();
         }
 
         void BeginVisit()
@@ -546,7 +546,7 @@ namespace PingGame
         }
 
         // 足の振り、しっぽ、座った姿勢
-        void PoseCat(float dt)
+        void PoseCat()
         {
             bool moving = catState == CatState.Walking || catState == CatState.Fleeing || (catState == CatState.Watching && catSit < 0.05f);
             float swing = moving ? (catState == CatState.Fleeing ? 48f : 26f) : 0f;

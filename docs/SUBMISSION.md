@@ -158,7 +158,9 @@ Category 3 asks for a JetBrains tool, "Rider recommended". This project took tha
 
 Everything claimed here can be checked in the repository: the `.idea` folder, `.junie/guidelines.md`, `.editorconfig`, the inspection script, the Junie brief, review and changes, and AI_SHOWCASE.md, which also records what was not used and what failed. The longer account is in AI_SHOWCASE.md and DEVLOG_en.md.
 
-## Devpost form, as entered in the draft (2026-12-27)
+## Devpost form, as submitted (2026-12-27)
+
+Project page: https://devpost.com/software/server-lag
 
 The public page ("Project details") is made of the sections above, in this order: the short pitch (under the heading "Why this game belongs at a booth"), "About the project", "How JetBrains tools were used".
 

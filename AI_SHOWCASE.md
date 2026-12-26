@@ -41,7 +41,7 @@ The result changed the game. With the first numbers (a delivery refilled 30% of 
 
 Until the last day the agent had only edited text. The developer read the first draft of this page, which said so, and asked for Rider's own tools to be used for the finish, and then to be used as far as they go. This is what happened, in two rounds on the same day.
 
-### Refactorings: 31 applied by Rider
+### Refactorings: 36 applied by Rider
 
 The Air session gives the agent a command that calls Rider's refactorings on the open solution. Rider finds every usage, so nothing is left to a text search.
 
@@ -49,23 +49,23 @@ The Air session gives the agent a command that calls Rider's refactorings on the
 |---|---|---|
 | Extract Method | 16 | `Hud.DrawResult` (4), `Hud.DrawTitle` (3), `Game.Update` (5), `Mischief.UpdateBall` (2), `PauseMenu.Step` (2) |
 | Safe Delete | 10 | `Game.PauseBusy`, `Humanoid.AimHand`, `Humanoid.Has`, `Look.FitText`, `Look.FlatText`, `GrayBox.Lag`, two unused overloads of `GrayBox.Box` and `GrayBox.Cylinder`, then `GrayBox.Material` and its cache, which the deletions had left unused |
-| Rename | 3 | `PauseMenu.Row.Look` to `LookSpeed`, `Game.AskName` to `askName`, `Hud.ShowStats` to `showStats` (usages in the tests included) |
+| Rename | 8 | `PauseMenu.Row.Look` to `LookSpeed`, `Game.AskName` to `askName`, `Hud.ShowStats` to `showStats` (usages in the tests included). Later, on the advice of Junie's review, four of the extracted methods: `Game.RecordInput` to `StepInput`, `Mischief.MoveBall` to `StepBallPhysics`, `Hud.DrawRankAndName` to `DrawConnectionAndRank`, `Hud.DrawTitleBoards` to `DrawTitleBoardsAndChallenge`. And `Arena.Seat.cups` to `Cups`, the one name that the naming rules reported when they were switched on (see Junie, below) |
 | Change Signature | 2 | unused parameters of `Mischief.PoseCat` and `Hud.DrawBoard`, with their call sites |
 
-What the long methods look like now:
+What the long methods look like now (the extracted methods are shown under their present names):
 
 | Method | Lines before | Lines after | Extracted |
 |---|---|---|---|
-| `Hud.DrawResult` | 119 | 41 | `DrawRankAndName`, `DrawChallengeBadge`, `DrawResultCardAndCode`, `DrawResultBottomBand` |
-| `Game.Update` | 110 | 59 | `UpdateMoodAndMusic`, `UpdateOutsideRun`, `UpdateDemo`, `RecordInput`, `TickLastSeconds` |
-| `Mischief.UpdateBall` | 88 | 24 | `KickBallIfTouched`, `MoveBall` |
-| `Hud.DrawTitle` | 84 | 44 | `DrawTitleLogo`, `DrawTitleHowTo`, `DrawTitleBoards` |
+| `Hud.DrawResult` | 119 | 41 | `DrawConnectionAndRank`, `DrawChallengeBadge`, `DrawResultCardAndCode`, `DrawResultBottomBand` |
+| `Game.Update` | 110 | 59 | `UpdateMoodAndMusic`, `UpdateOutsideRun`, `UpdateDemo`, `StepInput`, `TickLastSeconds` |
+| `Mischief.UpdateBall` | 88 | 24 | `KickBallIfTouched`, `StepBallPhysics` |
+| `Hud.DrawTitle` | 84 | 44 | `DrawTitleLogo`, `DrawTitleHowTo`, `DrawTitleBoardsAndChallenge` |
 | `PauseMenu.Step` | 64 | 17 | `ReadMouse`, `ReadGamepad`, and `ReadKeyboard` by hand |
 
 Things Rider did that a text edit would not have:
 
 - For the blocks of `Game.Update` that end the frame early, it made the new methods return `bool` and wrote `if (UpdateOutsideRun()) return;` at the call.
-- For `MoveBall` it saw that the block changes one local variable and returned it: `position = MoveBall(dt, position);`.
+- For the ball's movement (extracted as `MoveBall`, now `StepBallPhysics`) it saw that the block changes one local variable and returned it: `position = StepBallPhysics(dt, position);`.
 - `askName` and `showStats` are fields that Unity saves in the scene. Rider added `[FormerlySerializedAs("AskName")]` by itself, so the saved value is not lost by the rename.
 - When the last use of a `Dictionary` went away with a Safe Delete, it removed the unused `using` too.
 - Safe Delete picked the unused overload of two methods with the same name, and a preview showed which one before anything was deleted.
@@ -90,7 +90,7 @@ The agent installed JetBrains' ReSharper Command Line Tools 2026.3.2 and ran `jb
 - **Names that hid Unity's own.** Thirteen locals and parameters called `name`, `tag`, `light` or `renderer` hid members of `UnityEngine.Component`. Nothing was broken, but `name` inside a `MonoBehaviour` reads as the object's name. They were renamed (`connection`, `tagWidth`, `lamp`, `meshRenderer` and so on).
 - **Smaller API.** 26 constants, methods and properties that nothing outside their class uses are no longer public.
 - **Modern C# where it reads better.** Character ranges as patterns (`c is >= 'A' and <= 'Z' or >= '0' and <= '9'`), `?.` and `??`, `^1`, object initializers, `Array.Empty`.
-- **Settled by configuration (672).** 509 findings were names: private fields in `camelCase` without an underscore, public fields in Unity's `camelCase`, local constants in `PascalCase`. That is the style of the project, not a defect. The agent tried twice to express it as naming rules in `.editorconfig` and both attempts had no effect, so the naming inspection is turned off there with a comment that states the style. Two more style rules (`new Type()` written in full, and one namespace for the whole Unity project) are set the same way.
+- **Settled by configuration (672).** 509 findings were names: private fields in `camelCase` without an underscore, public fields in Unity's `camelCase`, local constants in `PascalCase`. That is the style of the project, not a defect. The agent tried twice to express it as naming rules in `.editorconfig` and both attempts had no effect, so the naming inspection was turned off there with a comment that states the style. That was the state at submission. On 2026-12-27 Junie wrote the style as naming rules that Rider reads (`ping-game.sln.DotSettings`), and the naming inspection is on again for the game code (see Junie, below). Two more style rules (`new Type()` written in full, and one namespace for the whole Unity project) are set the same way.
 - **An annotation instead of a suppression.** The bot's settings are assigned by the video capture test, which is outside the solution, so Rider reported them as never assigned. The class is marked `[PublicAPI]` (JetBrains.Annotations, which ships with Unity) with a comment that says who the caller is.
 
 The 20 that are left, and why:
@@ -107,7 +107,7 @@ The 20 that are left, and why:
 | Unused enum member | 1 | `FadeRight` is pattern 3 of the interface shader, which has the branch for it. It is kept as a named capability of the shader. (An earlier reason given here, that the numbering had to stay, was wrong: the values are written out, as the Junie review pointed out.) |
 | Unused return value | 1 | `GrayBox.Capsule` returns the object like its siblings. |
 
-`Tools/inspect.py` runs the inspection and compares the result with `Tools/inspection-baseline.json`, which records every finding by kind, file and text. It exits with an error when a kind has more findings than recorded, or when a finding appears that is not in the record.
+`Tools/inspect.py` runs the inspection and compares the result with `Tools/inspection-baseline.json`, which records every finding by kind, file and text. It exits with an error when a kind has more findings than recorded, or when a finding appears that is not in the record. It uses a fresh cache for every run: after a change of settings, an old cache returned findings that the new settings no longer produce (Junie ran into this, see below).
 
 ### Formatter: the code and Rider now agree
 
@@ -127,9 +127,9 @@ The first attempt to show a page failed, because the machine was busy composing 
 
 - One inspection run was started while a video was being captured. The capture depends on real time, so that run of the bot came out different (it delivered all eleven drinks) and the capture had to be repeated on an idle machine.
 - One of the agent's own scripted renames (not Rider's) also changed `name` inside an object initializer. The compiler caught it.
-- After the last change: all 78 repository tests pass (34 Edit Mode, 44 Play Mode; ten of the Play Mode tests were written by Junie, see below, and four cover the touch controls added on 2026-12-27), run through the Unity CLI with the sound off; the formatter changes nothing; the browser and Windows builds were made again.
+- After the last change: all 81 repository tests pass (34 Edit Mode, 47 Play Mode; thirteen of the Play Mode tests were written by Junie, see below, and four cover the touch controls added on 2026-12-27), run through the Unity CLI with the sound off; the inspection reports the same 20 findings, now with the naming inspection on; the formatter changes nothing. At submission the number of tests was 78, and that is the number on the Devpost page. The browser and Windows builds were last made for release v1.0.5, before Junie's second task; the changes of that task are in the source and not yet in a build.
 
-To repeat: open the project once in Unity or Rider so that `ping-game.sln` exists, run `dotnet tool install -g JetBrains.ReSharper.GlobalTools`, then `python Tools/inspect.py`.
+To repeat: clone into a folder named `ping-game` (Unity names the solution after the folder, and Rider reads the naming rules from `ping-game.sln.DotSettings`), open the project once in Unity or Rider so that `ping-game.sln` exists, run `dotnet tool install -g JetBrains.ReSharper.GlobalTools`, then `python Tools/inspect.py`.
 
 ## Junie
 
@@ -138,16 +138,22 @@ To repeat: open the project once in Unity or Rider so that `ping-game.sln` exist
 - The review was read-only: Junie read the code and compared the extracted methods with the commit before the extraction, and ran nothing. Its instruction was to write only the review file.
 - What it found:
   - Two things it calls confirmed bugs. The M key can turn the sound on in a run that was started silent (the `?mute=1` address, or an automated run). The booth settings accept a run of up to 170 seconds although the project's own rule is two minutes. The agent checked both against the code and they are as Junie says. The developer decided to fix both, and they were fixed the same day: an automated run now stays silent whatever is pressed, a choice made in a silent-start run is not saved, and the settings allow 120 seconds at most. A test covers each.
-  - No change of behaviour from Rider's 16 Extract Method refactorings. It would rename a few of the new methods whose names say less than they do (`RecordInput`, `MoveBall`, `DrawRankAndName`).
+  - No change of behaviour from Rider's 16 Extract Method refactorings. It would rename a few of the new methods whose names say less than they do (`RecordInput`, `MoveBall`, `DrawRankAndName`). They were renamed on 2026-12-27 with Rider's Rename, and `DrawTitleBoards` with them.
   - On the 20 findings that were left: it agrees with 11, and accepts 9 with reservations. One reservation was a mistake in this page: the reason given for keeping `FadeRight` was wrong, and has been corrected in the table above.
   - A weakness in `Tools/inspect.py`: it compared only the count per kind of finding, so a new finding could hide behind a fixed one. This was changed the same day: the baseline now records every finding by kind, file and text. That also confirmed the eight members that Junie could only name as "likely".
-  - Seven questions about the pause menu (what counts as activity, what a pause should freeze, and others), and a candidate `.DotSettings` file for the naming rules, marked by Junie as not verified. The developer answered two of the questions and Junie implemented them (next point). The other five and the `.DotSettings` file are open.
+  - Seven questions about the pause menu (what counts as activity, what a pause should freeze, and others), and a candidate `.DotSettings` file for the naming rules, marked by Junie as not verified. The developer answered two of the questions and Junie implemented them (next point). The other five and the `.DotSettings` file were closed in a second task on 2026-12-27 (the point after that).
 - **Junie then implemented two items of its own review**, the same day. The task is [docs/JUNIE_TASK.md](docs/JUNIE_TASK.md), Junie's report is [docs/JUNIE_CHANGES.md](docs/JUNIE_CHANGES.md), and the change is one commit, "Junie: ten boundary tests and two pause-menu fixes from its own review".
   - Ten Play Mode tests for the boundaries its review had named: a delivery on the frame the time runs out (it counts, and the last delivery still ends the run as a clear), one new run per start, retry and demo, the beach ball's cooldown and wall bounce with no effect on the player, and the two fixes below.
   - Two fixes in the pause menu. A person who moved or clicked the mouse without changing the selected row was treated as idle and sent to the title after 40 seconds; now any deliberate mouse use counts, and a tiny movement still does not. Closing the menu by a direct call left look input switched off; closing and quitting now restore it in one place.
   - How the work was split. Junie wrote the code and did not start Unity: this project lets an agent reach Unity only through the Unity CLI, on a copy, with the sound off, and that loop already ran in the Air agent session. That session compiled Junie's change and ran everything. All 36 Edit Mode and 45 Play Mode tests passed on the first run, Junie's ten included. The JetBrains inspection did not pass: `Tools/inspect.py` reported five new findings (reflection lookups in the new tests, used without a null check). They were sent back to the same Junie session, which fixed them in about a minute. After that the inspection was back at 20 findings, Rider's formatter changed nothing, and the tests passed again.
   - The script that stopped Junie's first version is the one that Junie's review had asked to be made stricter a few hours earlier. Every change goes through it, whoever wrote the change.
-- What this was, and was not: Junie reviewed code that another agent wrote, and then wrote ten tests and two small fixes itself. Junie did not write the game.
+- **Junie then closed the rest of its review**, on 2026-12-27, after the submission. The developer asked for the open items to be finished. The answers to the five open questions were proposed by the agent in the Air session and are written in [docs/JUNIE_TASK2.md](docs/JUNIE_TASK2.md); Junie's report, unedited, is [docs/JUNIE_CHANGES2.md](docs/JUNIE_CHANGES2.md). The same Junie CLI was used, in one session with one follow-up, and its work is two commits whose messages start with "Junie:".
+  - Three changes in the game. A run that has ended is now recorded also when the player opens the menu and returns to the title before the result screen (the recording moved into one method that both paths call, so it cannot happen twice; a run that is quit before it ended is still not recorded). While the menu is open during a run, the announcer and the commentary start no new line, and a line that was waiting is spoken after the menu closes unless it has become too late. If the game object is disabled while the menu is open, the time scale and the look input are put back. A Play Mode test covers each.
+  - Three decisions that needed no code, written as comments where the code makes the choice: a new press after the menu has closed may start the next run, F2 works behind the menu, and losing the pointer lock in a browser opens the menu.
+  - The naming rules. Junie's first attempt did not reach the goal within the five inspection runs it was given, and its report says so: the old inspection cache returned findings from the old settings, and with a fresh cache its rules reported fourteen existing names, nine public fields and five test methods with Japanese names. It set the inspection back to off, as instructed, and listed the names. The reading of that list was that the names were right and the written rule was too coarse: a public field that Unity does not save is API and is written in `PascalCase`. In a second round Junie wrote that into the rules, exempted the tests in `.editorconfig`, and turned `Game.Autopilot` into a property. All five wrongly named probes it added for one run were reported, and removed again. The last run reported one existing name, `Arena.Seat.cups`, which did break the rule; it was renamed with Rider's Rename. The naming inspection is now on: 509 findings at the first inspection, none now in the game code (the tests are exempt, because their names are Japanese sentences), and that one field is the only name that was changed for it.
+  - How it was checked. Junie did not start Unity. The agent session compiled both rounds and ran all tests through the Unity CLI, silent, on a copy: 36 Edit Mode and 52 Play Mode tests passed on the first run each time (34 and 47 of them are in the repository). `Tools/inspect.py` reports 20 findings and none is new. Rider's formatter changed nothing.
+  - What Junie's report says was not checked, because it did not run the game: the browser pointer lock, the actual speech, and the look and saving of the card on an early quit. The tests cover the logic; these have not been checked in a build.
+- What this was, and was not: Junie reviewed code that another agent wrote, and then wrote thirteen tests, five fixes in the pause menu and the end of a run, and the naming rules. Junie did not write the game.
 - No code was generated by any other AI tool.
 
 ## Decisions made by the person

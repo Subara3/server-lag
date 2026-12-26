@@ -20,7 +20,7 @@ Most visitors type nothing: runs are numbered (`RUN #17`), and only a top-five r
 | M | Sound on / off. The choice is remembered the next time the game starts. |
 | F2 | Booth stats: runs today, average run length, runs per hour, and how far people got. Works on the title and result screens. |
 | C | Browser version only, on the result screen: downloads the result card as a PNG. |
-| Esc | Opens the menu. In a run it stops the clock: RESUME, VOLUME, LOOK SPEED, QUIT TO TITLE. A run that is quit is not recorded. If nobody touches the menu for 40 seconds, a paused run goes back to the title. Volume and look speed are remembered the next time the game starts. |
+| Esc | Opens the menu. In a run it stops the clock: RESUME, VOLUME, LOOK SPEED, QUIT TO TITLE. A run that is quit before it ended is not recorded; a run that had already ended counts, also when the player leaves before the result screen (in the source since 2026-12-27, not yet in the builds of v1.0.5). If nobody touches the menu for 40 seconds, a paused run goes back to the title. Volume and look speed are remembered the next time the game starts. |
 
 ## Settings file: `booth.json`
 

@@ -11,12 +11,12 @@ insert_final_newline = true
 
 # ---- Naming ----
 # The style this code uses:
-#   - constants (fields and locals) and static readonly fields: PascalCase
-#   - every other field: camelCase with no underscore. Public instance fields are
-#     values Unity shows in the Inspector, so they follow Unity's own style.
+#   - constants, static readonly fields, public readonly instance fields, and
+#     public static fields: PascalCase; public API reads like properties.
+#   - every other field: camelCase with no underscore. Mutable public instance
+#     fields follow the style of values Unity shows in the Inspector.
 # The solution's shared DotSettings defines these naming rules for Rider.
-# Disabled until intentional Japanese test method names are accepted too.
-resharper_inconsistent_naming_highlighting = none
+resharper_inconsistent_naming_highlighting = suggestion
 
 # `new Type()` is written out in full for readability.
 resharper_arrange_object_creation_when_type_evident_highlighting = none
@@ -57,3 +57,7 @@ csharp_blank_lines_around_single_line_invocable = 0
 csharp_align_multiline_binary_expressions_chain = false
 # Comments at the ends of neighbouring lines are kept in one column.
 csharp_int_align_comments = true
+
+[Assets/Tests/**/*.cs]
+# Test method names are intentionally Japanese sentences.
+resharper_inconsistent_naming_highlighting = none

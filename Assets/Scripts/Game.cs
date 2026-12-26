@@ -52,7 +52,7 @@ namespace PingGame
         /// 入れると、キーやスティックの代わりにこの関数の返す向き（世界の向き）で動く。
         /// 自動で遊ばせて難しさを確かめるテストと、紹介用の映像づくりに使う。
         /// </summary>
-        public System.Func<Vector2> Autopilot;
+        public System.Func<Vector2> Autopilot { get; set; }
 
         public bool WarpActive => State == GameState.Playing && Level >= tuning.warpFromLevel;
         /// <summary>1人が次にワープするまでの平均秒数。段階が進むほど短くなる。</summary>

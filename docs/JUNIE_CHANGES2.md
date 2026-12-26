@@ -63,3 +63,23 @@ The union below comprises 46 additional names reported under stale cached defaul
 ## Not checked
 
 Unity, the game, sound, builds, formatter and tests were not run as instructed. The new tests have not been compiled or run, including as pre-fix reproductions. Browser pointer lock, actual speech and card appearance/saving, and online submission on early quit need runtime verification by the other agent. `git diff --check` passed; no commit or publication was made.
+
+## Part B, second round
+
+The developer reported that the committed Part A compiles and passes 36 Edit Mode and 52 Play Mode tests, including the three new tests. The earlier sections describe the state and checks at the end of the first round, not the current naming settings.
+
+- Updated `ping-game.sln.DotSettings` to require PascalCase for public readonly instance fields and public static mutable fields, retaining the existing rules for other fields and constants. Updated the naming comment in `.editorconfig` and the code-style line in `.junie/guidelines.md` to match.
+- Changed `Game.Autopilot` from a field to an auto-property of the same name and type, retaining its comment. No existing member was renamed.
+- Enabled `resharper_inconsistent_naming_highlighting = suggestion`, with a test-only `.editorconfig` section disabling it because test method names are intentional Japanese sentences.
+- Used JetBrains Inspect Code 2026.3.2 and `python Tools/inspect.py --sarif` for two inspections, each with a fresh cache subfolder. SARIF was written under the supplied `OUT`; the baseline was not changed. Both inspections exited 0 and warned about duplicate asmdef project files and twice that the main Unity project could not be found.
+
+| Run | Output | Cache home | Result |
+| --- | --- | --- | --- |
+| Probe | `OUT/round2-probes.sarif` | `JBCACHE/round2-probes` | Comparison exited 1: 27 findings. All five temporary naming probes were reported, plus `Arena.Seat.cups` and an unused-constant finding for the probe. |
+| Final | `OUT/round2-final.sarif` | `JBCACHE/round2-final` | Comparison exited 1: 21 findings, the unchanged baseline of 20 plus `Arena.Seat.cups`. |
+
+The temporary probes were in `Assets/Scripts/Ads.cs` for the first run only: private instance fields `_speed` and `Speed` were suggested as `speed`, constant `maxCount` as `MaxCount`, public readonly instance field `readonlyProbe` as `ReadonlyProbe`, and public static mutable field `staticProbe` as `StaticProbe`. They were removed before the final run. The previously reported public API names and Japanese test methods were not reported in either run.
+
+The remaining finding is `Assets/Scripts/Arena.cs:20`, `Arena.Seat.cups`, a public readonly instance field. Its camelCase name conflicts with the newly specified PascalCase rule; the rule correctly reports it. Renaming it, suppressing the inspection outside tests, or changing the baseline would conflict with the instructions, so none was done. A developer decision on this additional field is needed to reach the no-new-findings goal. One of the three allowed inspections was not used.
+
+Unity, the game, sound, builds, formatter and tests were not run in this round; the test results above were supplied by the developer. The auto-property has not been independently compiled or runtime-tested in this round. No commit or publication was made.

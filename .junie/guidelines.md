@@ -32,7 +32,7 @@ SERVER LAG is a Unity mini game for an esports booth: you carry drinks to the pl
 The style is written in `.editorconfig`, and Rider's formatter and inspections follow it.
 
 - `private` is not written. A member with no modifier is private.
-- Private and public instance fields are `camelCase` with no underscore. Constants, static readonly fields and local constants are `PascalCase`.
+- Constants, static readonly fields, public readonly instance fields and public static fields are `PascalCase`; public API reads like properties. Other fields are `camelCase` with no underscore, including mutable public instance fields shown in the Inspector.
 - `new Type()` is written in full, not `new()`.
 - A call that draws one thing stays on one line, even when the line is long.
 - Comments in code are Japanese and say why, not what. Text the player sees, documents for judges and commit messages are English.

@@ -11,5 +11,27 @@
     "UnusedMember.Global": 1,
     "UnusedMethodReturnValue.Global": 1,
     "UnusedParameter.Global": 1
+  },
+  "findings": {
+    "CompareOfFloatsByEqualityOperator | Assets/Scripts/Ui.cs | Equality comparison of floating point numbers. Possible loss of precision while rounding values": 1,
+    "ConvertToUsingDeclaration | Assets/Scripts/Ads.cs | Convert into 'using' declaration": 1,
+    "ConvertToUsingDeclaration | Assets/Scripts/BoothConfig.cs | Convert into 'using' declaration": 1,
+    "ConvertToUsingDeclaration | Assets/Scripts/OnlineBoard.cs | Convert into 'using' declaration": 1,
+    "IntDivisionByZero | Assets/Scripts/NameEntry.cs | Division by zero in at least one execution path": 1,
+    "MemberCanBePrivate.Global | Assets/Scripts/BigScreen.cs | Property 'Eye' can be made private": 1,
+    "MemberCanBePrivate.Global | Assets/Scripts/Game.cs | Method 'ApplyBooth' can be made private": 1,
+    "MemberCanBePrivate.Global | Assets/Scripts/Game.cs | Method 'StartDemo' can be made private": 1,
+    "MemberCanBePrivate.Global | Assets/Scripts/GameShow.cs | Method 'QueueJump' can be made private": 1,
+    "MemberCanBePrivate.Global | Assets/Scripts/Hud.cs | Field 'Cyan' can be made private": 1,
+    "MemberCanBePrivate.Global | Assets/Scripts/Hud.cs | Field 'Purple' can be made private": 1,
+    "MemberCanBePrivate.Global | Assets/Scripts/Look.cs | Field 'DeepBlue' can be made private": 1,
+    "MemberCanBePrivate.Global | Assets/Scripts/Look.cs | Method 'ApplyCamera' can be made private": 1,
+    "RedundantArgumentDefaultValue | Assets/Scripts/Game.cs | The parameter 'type' has the same default value": 1,
+    "RedundantArgumentDefaultValue | Assets/Tests/EditMode/LeaderboardTests.cs | The parameter 'date' has the same default value": 1,
+    "RedundantJumpStatement | Assets/Scripts/ResultCard.cs | Redundant control flow jump statement": 1,
+    "Unity.UnknownResource | Assets/Scripts/Sfx.cs | The resource 'Sfx/crowd' is not defined in the project. Expression will return 'null'.": 1,
+    "UnusedMember.Global | Assets/Scripts/Ui.cs | Enum member 'FadeRight' is never used": 1,
+    "UnusedMethodReturnValue.Global | Assets/Scripts/GrayBox.cs | Method 'Capsule' return value is never used": 1,
+    "UnusedParameter.Global | Assets/Scripts/ResultCard.cs | Parameter 'fileName' is never used": 1
   }
 }

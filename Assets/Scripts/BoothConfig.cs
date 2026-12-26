@@ -21,11 +21,11 @@ namespace PingGame
         /// <summary>大会やブースの名前。題名画面の流れる帯と成績カードに出る。</summary>
         public string eventName = "";
         /// <summary>会場の看板に出す名前。1つ以上あれば、はじめから入っている架空の広告の代わりに、名前入りの看板が順に出る。</summary>
-        public string[] sponsors = System.Array.Empty<string>();
+        public string[] sponsors = Array.Empty<string>();
         /// <summary>外周の壁の看板に出す画像（横8:縦1、1024×128 など）。StreamingAssets の中の場所を書く（例 "ads/wide1.png"）。</summary>
-        public string[] adImages = System.Array.Empty<string>();
+        public string[] adImages = Array.Empty<string>();
         /// <summary>スクリーン両脇の看板に出す画像（横14:縦15、560×600 など）。</summary>
-        public string[] bannerImages = System.Array.Empty<string>();
+        public string[] bannerImages = Array.Empty<string>();
         /// <summary>成績カードのQRコードで開くアドレス（ブラウザ版を置いた場所）。</summary>
         public string shareUrl = "";
         /// <summary>

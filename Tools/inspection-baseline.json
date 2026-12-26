@@ -1,0 +1,15 @@
+{
+  "total": 20,
+  "rules": {
+    "CompareOfFloatsByEqualityOperator": 1,
+    "ConvertToUsingDeclaration": 3,
+    "IntDivisionByZero": 1,
+    "MemberCanBePrivate.Global": 8,
+    "RedundantArgumentDefaultValue": 2,
+    "RedundantJumpStatement": 1,
+    "Unity.UnknownResource": 1,
+    "UnusedMember.Global": 1,
+    "UnusedMethodReturnValue.Global": 1,
+    "UnusedParameter.Global": 1
+  }
+}

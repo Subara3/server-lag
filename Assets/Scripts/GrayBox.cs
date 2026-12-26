@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace PingGame
@@ -14,7 +13,6 @@ namespace PingGame
         public static readonly Color Drink = new Color(0.23f, 0.63f, 1f);
         public static readonly Color Crash = new Color(1f, 0.3f, 0.25f);
 
-        static readonly Dictionary<Color, Material> Materials = new Dictionary<Color, Material>();
         static Material standard;
 
         /// <summary>プロジェクト標準のマテリアル（URPのLit）。複製して使う。</summary>
@@ -34,15 +32,6 @@ namespace PingGame
                 }
                 return standard;
             }
-        }
-
-        /// <summary>その色のマテリアル。同じ色は1つを使い回す。</summary>
-        static Material Material(Color color)
-        {
-            if (Materials.TryGetValue(color, out Material material) && material != null) return material;
-            material = new Material(Standard) { name = "Plain " + ColorUtility.ToHtmlStringRGB(color), color = color };
-            Materials[color] = material;
-            return material;
         }
 
         public static GameObject Box(string name, Transform parent, Vector3 localPosition, Vector3 size, Material material, bool collider = true)

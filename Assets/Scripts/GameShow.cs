@@ -105,12 +105,10 @@ namespace PingGame
                 // お手本プレイの最中なら、止めて題名に戻してから開く
                 if (IsDemo) ReturnToTitle();
                 Pause.Open();
-                Orbit.inputOff = true;
                 return true;
             }
 
             Pause.Step();
-            Orbit.inputOff = Pause.Active;
             if (Pause.Active) Time.timeScale = 0f;
             return true;
         }

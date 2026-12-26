@@ -54,6 +54,7 @@ namespace PingGame
             resumeScale = Time.timeScale;
             Time.timeScale = 0f;
             Cursor.lockState = CursorLockMode.None;
+            game.Orbit.inputOff = true;
             game.Sfx.PlayKey();
         }
 
@@ -61,8 +62,7 @@ namespace PingGame
         public void Close()
         {
             if (!Active) return;
-            Active = false;
-            ClosedAt = Time.unscaledTime;
+            FinishClosing();
             Time.timeScale = resumeScale;
             if (game.State == GameState.Playing && !game.IsDemo) Cursor.lockState = CursorLockMode.Locked;
             game.Sfx.PlayBack();
@@ -72,11 +72,17 @@ namespace PingGame
         public void Quit()
         {
             if (!Active) return;
-            Active = false;
-            ClosedAt = Time.unscaledTime;
+            FinishClosing();
             game.ReturnToTitle();
             Cursor.lockState = CursorLockMode.None;
             game.Sfx.PlayBack();
+        }
+
+        void FinishClosing()
+        {
+            Active = false;
+            ClosedAt = Time.unscaledTime;
+            game.Orbit.inputOff = false;
         }
 
         /// <summary>選んでいる行を上下に動かす。</summary>
@@ -199,12 +205,14 @@ namespace PingGame
             {
                 Vector2 point = NameEntry.PointerOnUi(mouse.position.ReadValue(), game.Ui.Scale);
                 int over = RowAt(point);
-                if (mouse.delta.ReadValue().sqrMagnitude > 0.5f && over >= 0 && over != Selected)
+                if (mouse.delta.ReadValue().sqrMagnitude > 0.5f)
                 {
-                    Selected = over;
                     lastInputAt = now;
+                    if (over >= 0 && over != Selected) Selected = over;
                 }
-                if (mouse.leftButton.wasPressedThisFrame && over >= 0) Touch(() => ClickAt(point));
+                if (mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame || mouse.middleButton.wasPressedThisFrame
+                    || mouse.forwardButton.wasPressedThisFrame || mouse.backButton.wasPressedThisFrame) lastInputAt = now;
+                if (mouse.leftButton.wasPressedThisFrame && over >= 0) ClickAt(point);
             }
         }
 

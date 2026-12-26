@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Reflection;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -325,6 +326,43 @@ namespace PingGame.Tests
         }
 
         [UnityTest]
+        public IEnumerator 制限時間に達したフレームの配達も数えてから時間切れになる()
+        {
+            yield return null;
+            Assert.Greater(Time.deltaTime, 0f);
+            Place(game.TargetPoint + Vector3.up * 0.9f);
+            game.tuning.timeLimit = game.Elapsed + Time.deltaTime * 0.5f;
+            Assert.Less(game.Elapsed, game.tuning.timeLimit);
+
+            // 同じ更新で時間をまたぐようにし、先に配達されるかを見る
+            InvokeUpdate(game);
+            Assert.GreaterOrEqual(game.Elapsed, game.tuning.timeLimit);
+            Assert.AreEqual(1, game.Deliveries);
+            Assert.AreEqual(20, game.ClearedPing);
+            Assert.AreEqual(1, game.Level);
+            Assert.AreEqual(GameState.Over, game.State);
+            Assert.AreEqual(EndReason.TimeUp, game.Reason);
+        }
+
+        [UnityTest]
+        public IEnumerator 制限時間に達したフレームの最後の配達は全配達完了になる()
+        {
+            yield return null;
+            Assert.Greater(Time.deltaTime, 0f);
+            game.SetLevel(game.tuning.pings.Length - 1);
+            Place(game.TargetPoint + Vector3.up * 0.9f);
+            game.tuning.timeLimit = game.Elapsed + Time.deltaTime * 0.5f;
+            Assert.Less(game.Elapsed, game.tuning.timeLimit);
+
+            InvokeUpdate(game);
+            Assert.GreaterOrEqual(game.Elapsed, game.tuning.timeLimit);
+            Assert.AreEqual(1, game.Deliveries);
+            Assert.AreEqual(999, game.ClearedPing);
+            Assert.AreEqual(GameState.Over, game.State);
+            Assert.AreEqual(EndReason.AllDelivered, game.Reason);
+        }
+
+        [UnityTest]
         public IEnumerator 飲み物が空になると終わる()
         {
             Assert.IsTrue(game.Spill(100f, "test"));
@@ -543,6 +581,75 @@ namespace PingGame.Tests
         }
 
         [UnityTest]
+        public IEnumerator 題名の開始キーを押し続けても新しい回は一度だけ始まる()
+        {
+            game.ReturnToTitle();
+            int runs = HiddenField<int>(game.Online, "runId");
+            Hold(Key.Space);
+            yield return null;
+            AssertNewRun(false);
+            Assert.AreEqual(runs + 1, HiddenField<int>(game.Online, "runId"));
+            game.SetLevel(1);
+            for (int i = 0; i < 3; i++) yield return null;
+            Assert.AreEqual(1, game.Level, "押し続けたキーで回がやり直された");
+            Assert.AreEqual(runs + 1, HiddenField<int>(game.Online, "runId"));
+            Assert.Greater(game.Elapsed, 0f);
+            Hold();
+        }
+
+        [UnityTest]
+        public IEnumerator 結果のやり直しキーを押し続けても新しい回は一度だけ始まる()
+        {
+            game.askName = false;
+            Assert.IsTrue(game.Spill(100f, "test"));
+            SetHiddenProperty(game, "StateTime", game.tuning.resultDelay + 2f);
+            Assert.IsTrue(game.CanRetry);
+            int runs = HiddenField<int>(game.Online, "runId");
+            Hold(Key.Enter);
+            yield return null;
+            AssertNewRun(false);
+            Assert.AreEqual(runs + 1, HiddenField<int>(game.Online, "runId"));
+            game.SetLevel(1);
+            for (int i = 0; i < 3; i++) yield return null;
+            Assert.AreEqual(1, game.Level, "押し続けたキーで回がやり直された");
+            Assert.AreEqual(runs + 1, HiddenField<int>(game.Online, "runId"));
+            Assert.Greater(game.Elapsed, 0f);
+            Hold();
+        }
+
+        [UnityTest]
+        public IEnumerator 題名の放置時間が過ぎるとお手本が一度だけ始まる()
+        {
+            game.ReturnToTitle();
+            game.tuning.demoAfterSeconds = 1f;
+            SetHiddenProperty(game, "StateTime", 2f);
+            int runs = HiddenField<int>(game.Online, "runId");
+            yield return null;
+            AssertNewRun(true);
+            Assert.AreEqual(runs + 1, HiddenField<int>(game.Online, "runId"));
+            game.SetLevel(1);
+            for (int i = 0; i < 3; i++) yield return null;
+            Assert.AreEqual(1, game.Level, "お手本の回が繰り返し始まった");
+            Assert.AreEqual(runs + 1, HiddenField<int>(game.Online, "runId"));
+            Assert.Greater(game.Elapsed, 0f);
+        }
+
+        void AssertNewRun(bool demo)
+        {
+            Assert.AreEqual(GameState.Playing, game.State);
+            Assert.AreEqual(EndReason.None, game.Reason);
+            Assert.AreEqual(demo, game.IsDemo);
+            if (demo) Assert.IsNotNull(game.Autopilot);
+            else Assert.IsNull(game.Autopilot);
+            Assert.AreEqual(0f, game.Elapsed, "開始したフレームに時計が進んだ");
+            Assert.AreEqual(0, game.Deliveries);
+            Assert.AreEqual(0, game.Level);
+            Assert.AreEqual(100f, game.Drink);
+            Assert.AreEqual(0, game.Jumps);
+            Assert.AreEqual(1, game.Delay.Count);
+        }
+
+        [UnityTest]
         public IEnumerator お手本プレイの最中に押すと本番が始まる()
         {
             game.ReturnToTitle();
@@ -627,6 +734,81 @@ namespace PingGame.Tests
             Assert.AreEqual(100f, game.Drink, "ボールでこぼれた");
             Assert.AreEqual(0, game.Crashes);
             Assert.Less(Arena.FlatDistance(game.Player.transform.position, at), 0.3f, "ボールに押されて動いた");
+        }
+
+        [UnityTest]
+        public IEnumerator ボールは連続して触れても待ち時間が過ぎるまで二度蹴れない()
+        {
+            yield return null;
+            Mischief fun = game.Fun;
+            Rigidbody body = game.Player.GetComponent<Rigidbody>();
+            Vector3 at = game.Player.transform.position;
+            Vector3 velocity = body.linearVelocity;
+            float drink = game.Drink, elapsed = game.Elapsed;
+            fun.PlaceBall(at + Vector3.right * 0.3f);
+
+            StepBall(fun, 0.01f);
+            Assert.AreEqual(1, fun.BallKicks);
+            // PlaceBall は待ち時間も消すため、位置だけ戻して再接触を作る
+            fun.Ball.position = at + new Vector3(0.3f, 0.36f - at.y, 0f);
+            StepBall(fun, 0.01f);
+            Assert.AreEqual(1, fun.BallKicks);
+            fun.Ball.position = at + new Vector3(2f, 0.36f - at.y, 0f);
+            StepBall(fun, 0.33f);
+            Assert.AreEqual(1, fun.BallKicks);
+            fun.Ball.position = at + new Vector3(0.3f, 0.36f - at.y, 0f);
+            StepBall(fun, 0.02f);
+            Assert.AreEqual(2, fun.BallKicks);
+            AssertBallDidNotAffectPlayer(at, velocity, drink, elapsed);
+        }
+
+        [UnityTest]
+        public IEnumerator ボールが壁で跳ね返ってもプレイヤーには影響しない()
+        {
+            yield return null;
+            Mischief fun = game.Fun;
+            Rigidbody body = game.Player.GetComponent<Rigidbody>();
+            Vector3 at = game.Player.transform.position;
+            Vector3 velocity = body.linearVelocity;
+            float drink = game.Drink, elapsed = game.Elapsed;
+            GameObject wall = new GameObject("Test Ball Wall");
+            wall.transform.SetParent(game.transform);
+            wall.transform.position = at + new Vector3(3f, 0f, 0f);
+            wall.AddComponent<BoxCollider>().size = new Vector3(0.2f, 4f, 4f);
+            Physics.SyncTransforms();
+            fun.PlaceBall(at + Vector3.right * 0.3f);
+
+            StepBall(fun, 0.01f);
+            Assert.AreEqual(1, fun.BallKicks);
+            float furthest = fun.Ball.position.x;
+            for (int i = 0; i < 100 && HiddenField<Vector3>(fun, "ballVelocity").x > 0f; i++)
+            {
+                StepBall(fun, 0.02f);
+                furthest = Mathf.Max(furthest, fun.Ball.position.x);
+            }
+            Assert.Greater(furthest, at.x + 2f, "壁まで届かなかった");
+            Assert.Less(HiddenField<Vector3>(fun, "ballVelocity").x, 0f, "壁で跳ね返らなかった");
+            float bouncedAt = fun.Ball.position.x;
+            StepBall(fun, 0.02f);
+            Assert.Less(fun.Ball.position.x, bouncedAt);
+            AssertBallDidNotAffectPlayer(at, velocity, drink, elapsed);
+        }
+
+        void StepBall(Mischief fun, float dt)
+        {
+            MethodInfo method = typeof(Mischief).GetMethod("UpdateBall", BindingFlags.Instance | BindingFlags.NonPublic)
+                ?? throw new AssertionException("Missing method: Mischief.UpdateBall");
+            method.Invoke(fun, new object[] { dt, game.Player });
+        }
+
+        void AssertBallDidNotAffectPlayer(Vector3 position, Vector3 velocity, float drink, float elapsed)
+        {
+            Assert.AreEqual(position, game.Player.transform.position);
+            Assert.AreEqual(velocity, game.Player.GetComponent<Rigidbody>().linearVelocity);
+            Assert.AreEqual(drink, game.Drink);
+            Assert.AreEqual(elapsed, game.Elapsed);
+            Assert.AreEqual(PlayerRunner.Mode.Running, game.Player.State);
+            Assert.AreEqual(0, game.Crashes);
         }
 
         [UnityTest]
@@ -763,6 +945,127 @@ namespace PingGame.Tests
             PlayerPrefs.DeleteKey("PingGame.Look");
             PlayerPrefs.DeleteKey("PingGame.Muted");
             game.Pause.Close();
+        }
+
+        [UnityTest]
+        public IEnumerator メニューのマウス操作は行を変えなくても放置時間を戻す()
+        {
+            Mouse mouse = InputSystem.AddDevice<Mouse>();
+            try
+            {
+                game.Pause.Open();
+                SetHiddenField(game.Pause, "openedAt", Time.unscaledTime - 1f);
+                Rect selected = game.Pause.RowRect(game.Pause.Selected);
+                Vector2 onRow = new Vector2(selected.center.x * game.Ui.Scale, Screen.height - selected.center.y * game.Ui.Scale);
+                Vector2 outside = new Vector2(0f, Screen.height);
+
+                // 振動程度では放置時間が戻らない
+                float old = Time.unscaledTime - 30f;
+                SetHiddenField(game.Pause, "lastInputAt", old);
+                InputSystem.QueueStateEvent(mouse, new MouseState { position = onRow, delta = new Vector2(0.1f, 0f) });
+                yield return null;
+                Assert.AreEqual(old, HiddenField<float>(game.Pause, "lastInputAt"));
+
+                // 選択中の行の上と行の外でも、十分な移動は操作とする
+                InputSystem.QueueStateEvent(mouse, new MouseState { position = onRow, delta = new Vector2(2f, 0f) });
+                yield return null;
+                Assert.IsTrue(game.Pause.Active);
+                Assert.AreEqual(0, game.Pause.Selected);
+                Assert.Greater(HiddenField<float>(game.Pause, "lastInputAt"), old + 20f);
+                old = Time.unscaledTime - 30f;
+                SetHiddenField(game.Pause, "lastInputAt", old);
+                InputSystem.QueueStateEvent(mouse, new MouseState { position = outside, delta = new Vector2(2f, 0f) });
+                yield return null;
+                Assert.Greater(HiddenField<float>(game.Pause, "lastInputAt"), old + 20f);
+
+                // 行の外ではどのボタンもメニューを実行せず、放置だけを防ぐ
+                foreach (MouseButton button in new[] { MouseButton.Left, MouseButton.Right, MouseButton.Middle, MouseButton.Forward, MouseButton.Back })
+                {
+                    InputSystem.QueueStateEvent(mouse, new MouseState { position = outside });
+                    yield return null;
+                    old = Time.unscaledTime - 30f;
+                    SetHiddenField(game.Pause, "lastInputAt", old);
+                    InputSystem.QueueStateEvent(mouse, new MouseState { position = outside }.WithButton(button));
+                    yield return null;
+                    Assert.IsTrue(game.Pause.Active, button.ToString());
+                    Assert.Greater(HiddenField<float>(game.Pause, "lastInputAt"), old + 20f, button.ToString());
+                }
+
+                SetHiddenField(game.Pause, "lastInputAt", Time.unscaledTime - PauseMenu.IdleSeconds - 1f);
+                yield return null;
+                Assert.IsFalse(game.Pause.Active, "操作がなければ放置で閉じる");
+                Assert.AreEqual(GameState.Title, game.State);
+            }
+            finally
+            {
+                InputSystem.RemoveDevice(mouse);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator メニューを直接閉じるかやめると視点入力が戻る()
+        {
+            yield return null;
+            game.Pause.Open();
+            Assert.IsTrue(game.Orbit.inputOff);
+            game.Pause.Close();
+            Assert.IsFalse(game.Pause.Active);
+            Assert.IsFalse(game.Orbit.inputOff, "直接閉じたあとも視点入力が止まっている");
+            Assert.AreEqual(GameState.Playing, game.State);
+            Assert.AreEqual(1f, Time.timeScale, 0.01f);
+
+            game.Pause.Open();
+            Assert.IsTrue(game.Orbit.inputOff);
+            game.Pause.Quit();
+            Assert.IsFalse(game.Pause.Active);
+            Assert.IsFalse(game.Orbit.inputOff, "直接やめたあとも視点入力が止まっている");
+            Assert.AreEqual(GameState.Title, game.State);
+            Assert.AreEqual(1f, Time.timeScale, 0.01f);
+        }
+
+        [UnityTest]
+        public IEnumerator メニューを決定で閉じたフレームはゲームに入力を渡さない()
+        {
+            game.Pause.Open();
+            SetHiddenField(game.Pause, "openedAt", Time.unscaledTime - 1f);
+            float elapsed = game.Elapsed;
+            Hold(Key.Space);
+            yield return null;
+            Assert.IsFalse(game.Pause.Active);
+            Assert.IsFalse(game.Orbit.inputOff);
+            Assert.AreEqual(elapsed, game.Elapsed, "閉じたフレームに時計が進んだ");
+            Assert.AreEqual(0, game.Jumps);
+            Hold();
+            for (int i = 0; i < 3 && game.Elapsed <= elapsed; i++) yield return null;
+            Assert.Greater(game.Elapsed, elapsed);
+        }
+
+        static void InvokeUpdate(Game owner)
+        {
+            MethodInfo method = typeof(Game).GetMethod("Update", BindingFlags.Instance | BindingFlags.NonPublic)
+                ?? throw new AssertionException("Missing method: Game.Update");
+            method.Invoke(owner, null);
+        }
+
+        static T HiddenField<T>(object owner, string name)
+        {
+            FieldInfo field = owner.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)
+                ?? throw new AssertionException($"Missing field: {owner.GetType().Name}.{name}");
+            return (T)field.GetValue(owner);
+        }
+
+        static void SetHiddenField(object owner, string name, object value)
+        {
+            FieldInfo field = owner.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)
+                ?? throw new AssertionException($"Missing field: {owner.GetType().Name}.{name}");
+            field.SetValue(owner, value);
+        }
+
+        static void SetHiddenProperty(object owner, string name, object value)
+        {
+            PropertyInfo property = owner.GetType().GetProperty(name, BindingFlags.Instance | BindingFlags.NonPublic)
+                ?? throw new AssertionException($"Missing property: {owner.GetType().Name}.{name}");
+            property.SetValue(owner, value);
         }
 
         // キーを1回押して離す（時間を止めている間も使えるよう、フレームで待つ）

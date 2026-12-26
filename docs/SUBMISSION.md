@@ -55,7 +55,7 @@ A booth at an esports event has about two minutes of a passer-by's attention, an
 
 **It sends players away advertising.** Each run ends with a result card: a photo of the player's best fall, the ping they survived to, and a nickname for their connection ("Coffee Shop Wi-Fi", "Carrier Pigeon"). A QR code on the card challenges a friend ("beat PING 640") and opens the browser version, which has touch controls, so the friend can play on the phone that scanned the code. The booth's reach continues after the player leaves the hall.
 
-**It runs itself.** A run lasts two minutes at most, so the queue keeps moving. When nobody is playing, an attract mode plays by itself. Instructions are three lines. There is a ranking of the day, a mute key, a pause menu, and a statistics page (F2) so staff can see how many people played and how far they got. Settings such as run length and volume live in a file staff can edit.
+**It runs itself.** A run lasts two minutes at most, so the queue keeps moving. When nobody is playing, an attract mode plays by itself. Instructions are three lines. The loop is complete and resets by itself: title, run, result screen with the score, and back to the title after 45 seconds without input, ready for the next player. The ranking of the day is stored on the booth machine and needs no network. There is a mute key, a pause menu, and a statistics page (F2) so staff can see how many people played and how far they got. Settings such as run length and volume live in a file staff can edit.
 
 ## Methodology (the approach, and how it answers the category)
 

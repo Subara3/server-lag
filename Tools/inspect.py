@@ -20,9 +20,12 @@ BASELINE = os.path.join(ROOT, "Tools", "inspection-baseline.json")
 
 
 def run_inspection():
-    sarif = os.path.join(tempfile.mkdtemp(prefix="inspect-"), "inspect.sarif")
+    work = tempfile.mkdtemp(prefix="inspect-")
+    sarif = os.path.join(work, "inspect.sarif")
+    # 設定（.editorconfig や DotSettings）を変えたあと、前のキャッシュが古い指摘を返したことがある。
+    # 毎回新しいキャッシュで検査する。遅くなるが、結果が設定と必ず合う。
     command = [os.environ.get("JB", "jb"), "inspectcode", "ping-game.sln", "--output=" + sarif, "--format=Sarif",
-               "--severity=SUGGESTION", "--no-build"]
+               "--severity=SUGGESTION", "--no-build", "--caches-home=" + os.path.join(work, "caches")]
     subprocess.run(command, cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
     return sarif
 

@@ -33,7 +33,7 @@ Category 3 asks for a mini game that can be played at a Cloud9 booth or event. T
 2. **Prove the fun before the looks.** A throwaway 2D page tested the delay first. Then a gray-box 3D version tested running, lagging and falling over. Characters, lights and sound came only after the developer had played it and said it was fun.
 3. **Booth requirements became features.** A run of two minutes at most, an attract mode that plays by itself, three lines of instructions, a ranking of the day, a result card with a photo of the best fall, a QR code that challenges a friend, sponsor boards that staff can change in a text file, a statistics page for staff, a mute key and a pause menu.
 4. **Fairness was measured, not guessed.** A bot plays through the same delayed input as a person. It was run with different skill settings, and the drink numbers were changed until a careless player ends in the middle of the ping ladder and a careful one can reach the top.
-5. **Everything is checked in a build.** 74 automated tests run the real game, and every browser and Windows build was opened and checked, because some bugs only appeared in a build.
+5. **Everything is checked in a build.** 78 automated tests run the real game, and every browser and Windows build was opened and checked, because some bugs only appeared in a build.
 6. **Everything can be redistributed.** Third-party files are CC0 or OFL and listed with their sources. When the origin of one sound was questioned, it was removed the same day.
 
 ## About the project
@@ -65,7 +65,7 @@ It is built for a booth:
 - An announcer and a crowd react to what you do, with captions on screen.
 - Today's ranking, with an optional six-letter name for the top five.
 - A result card to take away: a photo of your best fall, your ping, and a nickname for your connection ("Coffee Shop Wi-Fi", "Carrier Pigeon").
-- A QR code that opens the browser version as a challenge: "A friend challenges you: beat PING 640". The link carries only the ping and the time.
+- A QR code that opens the browser version as a challenge: "A friend challenges you: beat PING 640". The link carries only the ping and the time. The browser version has touch controls, so the friend can play on the phone that scanned the code.
 - Ten sponsor boards with ads for made-up brands. Booth staff can replace them with real sponsor names or images by editing a text file, without rebuilding the game.
 - For staff: Esc pauses or quits a run, F2 shows the day's statistics, and a settings file controls run length, volume and the attract mode.
 
@@ -74,7 +74,7 @@ It is built for a booth:
 - Unity 6 (6000.1.3f1) with the Universal Render Pipeline and the Input System. One scene; the arena, the people, the interface and the ads are all built by code at run time.
 - JetBrains Rider 2026.3 was the IDE. The code was written by an AI coding agent in an Air agent session inside Rider. One developer set the direction, played every build and made the decisions; the agent wrote the code, ran the tests and the builds, and reported what it had and had not checked.
 - The lag is a small, tested piece of code: every input is recorded with its time, and the character is given the input from one ping ago. Packet loss and the "where your input is" ghost use the same record.
-- 74 automated tests (34 Edit Mode, 40 Play Mode) run the real game: delayed movement, crashes, deliveries, teleports, packet loss, the result screen, the pause menu and the booth features. A bot that steers through the same delayed input plays the attract mode, and was used to tune how far players of different skill get.
+- 78 automated tests (34 Edit Mode, 44 Play Mode) run the real game: delayed movement, crashes, deliveries, teleports, packet loss, the result screen, the pause menu and the booth features. A bot that steers through the same delayed input plays the attract mode, and was used to tune how far players of different skill get.
 - Tests and builds were run from the command line through the Unity CLI, on a copy of the project, with sound off.
 - Everything that was not made in the project is CC0 or SIL OFL: character models by Quaternius, sound effects by Kenney, music from OpenGameArt, crowd sounds from Freesound. The announcer's voice is synthetic speech generated with an open model. Sources and licences are listed in CREDITS.md.
 

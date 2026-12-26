@@ -1,19 +1,22 @@
 # Video script (under 3 minutes)
 
-## The video that was made (1:23)
+## The video that was made (1:44)
 
 A finished video exists, made by the AI agent in the style of an esports broadcast: two commentators ask "what kind of game is this?" and explain it over one run. How it was produced is in [Tools/video/README.md](../Tools/video/README.md). The run is played by the game's own bot, and the video says so on screen. The voices are synthetic.
 
 | Time | On screen | Line |
 |---|---|---|
 | 0:00 | A crash from the run at half speed. | BYTE: "Ohh! And our runner let go of that key half a second ago!" |
-| 0:05 | Title screen. | BYTE: "Welcome to Server Lag! Patch, what kind of game is this?" PATCH: "Simple. You're the drink runner at an esports final. One job: get the drinks to the players." |
+| 0:05 | Title screen, then four short pieces of the run ("IN THIS VIDEO"). | BYTE: "Welcome to Server Lag! Patch, what kind of game is this?" PATCH: "Simple. You're the drink runner at an esports final. One job: get the drinks to the players." |
 | 0:17 | The run starts at ping 20. | BYTE: "And we're off! First delivery at ping twenty. Easy." |
 | 0:21 | Ping 100 to 200. The ping display and then the INPUT DELAY bar are framed. | PATCH: "Here's the catch. Every delivery makes your own ping worse." "The camera answers at once. Only your body obeys late." BYTE: "Look at that input delay bar! Those key presses are still on the way!" |
 | 0:34 | Ping 300 to 500: teleport warnings, packet loss. | PATCH: "Past ping three hundred, the others lag too. Purple circle? Someone is teleporting in." BYTE: "Still standing! Barely!" "Packet loss! For a moment, the keys aren't even sent!" |
 | 0:46 | Crashes and spills at ping 500, until the glass is empty. | PATCH: "Every crash spills the drink. Empty glass, game over." "The glass is almost empty." BYTE: "And it's all gone! What a run!" |
 | 0:55 | Name entry, result screen with the replay, the card and the QR code, then the booth statistics. | PATCH: "Top five of the day? Put your name on the board." "The replay shows where your input was, and where you actually were." BYTE: "You leave with a result card, and a QR code that dares a friend to beat your ping!" PATCH: "And booth staff get the day's numbers on one key." |
-| 1:12 | Title screen with a panel: made with, play address, source address. | BYTE: "Server Lag. Built in Unity, with JetBrains Rider and an AI agent." PATCH: "Two minutes at the booth. No instructions needed." BYTE: "Thanks for watching!" |
+| 1:12 | A card, "HOW IT WAS BUILT": inside JetBrains Rider; the Air agent session; 31 refactorings; inspection findings 830, 114, 20; then Junie's review, the two fixes, its ten tests and the hand-back. | BYTE: "So how was it built? All of it inside JetBrains Rider." PATCH: "An AI agent in an Air session wrote the code. Rider's refactorings and inspections cleaned it up. Eight hundred thirty findings, down to twenty." BYTE: "Then Junie reviewed it, found two real bugs, and wrote ten new tests itself!" |
+| 1:33 | Title screen with a panel: made with, play address, source address. | BYTE: "This is Server Lag! Open source, and playable in your browser right now." PATCH: "Two minutes at the booth. No instructions needed." BYTE: "Thanks for watching!" |
+
+From 0:25 to 0:34 a small window shows a second capture at ping 500 with two rows of key caps, "YOU PRESS" and "BODY MOVES"; the second row lights half a second after the first. The picture moves in at each fall that spills the drink.
 
 A panel on the right ticks off each rule as it is explained. The leaderboard entries "AAA" and "BOB" and the booth statistics in the video are sample data.
 

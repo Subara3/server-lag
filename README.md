@@ -1,13 +1,17 @@
 # SERVER LAG
 
+![The title screen of Server Lag](docs/media/title.jpg)
+
 A two-minute booth game for esports events. You are the drink runner in an arena. Every drink you deliver makes **your own ping worse**, from 20 ms up to 999 ms. The camera still answers at once; your body obeys late.
 
 Built for the Cloud9 x JetBrains "Sky's The Limit" Hackathon, Category 3 (Event Mini Game).
 
-- **Play in the browser:** https://subara3.com/freegame/server-lag/ (keyboard and mouse, or a gamepad)
+- **Play in the browser:** https://subara3.com/freegame/server-lag/ (keyboard and mouse, a gamepad, or touch on a phone held sideways)
 - **Windows build:** see [Releases](https://github.com/Subara3/server-lag/releases)
 
 > "Server" means both the person who serves drinks and the machine you are lagging against.
+
+![A fall at ping 500: the drink spills](docs/media/spill.gif)
 
 ## How it plays
 
@@ -18,16 +22,18 @@ Built for the Cloud9 x JetBrains "Sky's The Limit" Hackathon, Category 3 (Event 
 - Your result reads "I survived up to PING 640".
 - Just for fun, and worth nothing: a beach ball you can kick, a cat that crosses the floor (it runs if you get close, and comes over to watch when you fall), and a support desk that reassures you while you are on the floor ("YOUR CONTROLLER IS PROBABLY FINE."). None of them has a collider, so they never change a run.
 
-| Controls | Keyboard and mouse | Gamepad |
-|---|---|---|
-| Move | WASD or arrow keys | Left stick |
-| Look | Mouse | Right stick |
-| Start, retry | Space, Enter or click | A or Start |
-| Jump (it does nothing useful, and it lags like everything else) | Space | A |
-| Show where your input is | G | |
-| Sound on / off | M | |
-| Menu: pause, quit the run, volume, look speed | Esc | Back / View |
-| Name for the ranking (top 5 only, optional) | Type or click the on-screen keys; Enter confirms, Esc skips | D-pad and A |
+| Controls | Keyboard and mouse | Gamepad | Touch |
+|---|---|---|---|
+| Move | WASD or arrow keys | Left stick | Drag on the left half |
+| Look | Mouse | Right stick | Drag on the right half |
+| Start, retry | Space, Enter or click | A or Start | Tap |
+| Jump (it does nothing useful, and it lags like everything else) | Space | A | |
+| Show where your input is | G | | |
+| Sound on / off | M | | In the menu |
+| Menu: pause, quit the run, volume, look speed | Esc | Back / View | The MENU button |
+| Name for the ranking (top 5 only, optional) | Type or click the on-screen keys; Enter confirms, Esc skips | D-pad and A | Tap the on-screen keys |
+
+Touch is there because the QR code on the result card is scanned with a phone. It was checked in a desktop browser with generated touch events, not yet on a real phone.
 
 ## The ping is the difficulty
 
@@ -89,7 +95,7 @@ Unity 6000.1 (URP 17.1, Input System). The IDE is JetBrains Rider.
 | `Assets/Editor/` | Scene builder and build menu. |
 | `Tools/` | Scripts that made the assets: character conversion, sound effects, the announcer's voice, build packaging, and the video (`Tools/video/`). |
 | `Assets/WebGLTemplates/Booth/` | The full-window page for the browser version. |
-| `docs/` | Booth guide, video script, submission text, and a guide in Japanese on where each build goes. |
+| `docs/` | Booth guide, video script, submission text, screenshots (`docs/media/`), and a guide in Japanese on where each build goes. |
 | `DEVLOG.md`, `DEVLOG_en.md` | What was done with which tool, in order. The log was kept in Japanese; `DEVLOG_en.md` is its English translation. |
 | `AI_SHOWCASE.md` | How JetBrains tools and an AI agent were used. |
 | `.editorconfig`, `.junie/guidelines.md` | The code style that Rider follows, and the project's rules for Junie. |

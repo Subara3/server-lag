@@ -127,7 +127,7 @@ The first attempt to show a page failed, because the machine was busy composing 
 
 - One inspection run was started while a video was being captured. The capture depends on real time, so that run of the bot came out different (it delivered all eleven drinks) and the capture had to be repeated on an idle machine.
 - One of the agent's own scripted renames (not Rider's) also changed `name` inside an object initializer. The compiler caught it.
-- After the last change: all 74 repository tests pass (34 Edit Mode, 40 Play Mode; ten of the Play Mode tests were written by Junie, see below), run through the Unity CLI with the sound off; the formatter changes nothing; the browser and Windows builds were made again.
+- After the last change: all 78 repository tests pass (34 Edit Mode, 44 Play Mode; ten of the Play Mode tests were written by Junie, see below, and four cover the touch controls added on 2026-12-27), run through the Unity CLI with the sound off; the formatter changes nothing; the browser and Windows builds were made again.
 
 To repeat: open the project once in Unity or Rider so that `ping-game.sln` exists, run `dotnet tool install -g JetBrains.ReSharper.GlobalTools`, then `python Tools/inspect.py`.
 
@@ -191,6 +191,8 @@ The developer suggested a video in the style of a live commentary: "what kind of
 - **Editing.** A Python script draws subtitles, a checklist that ticks off each rule as it is explained, and frames around the ping and input-delay displays, mixes the voices over the game sound, and encodes the video. The opening shot is a crash from the same run at half speed.
 - **What the agent could not judge:** how the voices and the mix actually sound. The developer has to listen before publishing.
 - **Made twice.** After the developer had approved the first version, one water sound in the game was removed because its origin was questioned (see CREDITS.md). The sound could have been in the video, so the footage was captured again and the commentary was fitted to the new run, which went differently: one line was dropped, one was replaced, and the times were set again from the event log.
+
+- **A second cut, from looking at the first (2026-12-27).** Asked what could still be improved, the agent laid the finished video out as contact sheets and wrote down what a judge would not see: the delay itself, how the JetBrains tools were used, and the falls, which were small on screen. It captured a second, scripted test (three key presses at ping 500) and shows it in a small window with the keys and the body half a second apart; it moves the picture in at each spill; and it added a 21-second card on how the game was built, with numbers taken from this file. The same recorded run was used.
 
 The scripts are in `Tools/video/`.
 

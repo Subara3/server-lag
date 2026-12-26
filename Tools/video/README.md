@@ -8,3 +8,15 @@ The submission video was put together by the AI agent, without a screen recorder
 4. `listen.py` transcribes the finished sound track, to check that every line can still be understood over the game sound. The first mix with applause hid three lines from the recogniser (the game's name among them); the applause was moved into the gaps between lines and lowered under the voices until every line was heard again.
 
 The work folder (frames, sound, takes) is given in the environment variable `SERVER_LAG_VIDEO_WORK`. The video file itself is not in the repository.
+
+## The second cut (2026-12-27)
+
+The first cut was looked at frame by frame, as contact sheets, and four weak points were written down: eleven of the first sixteen seconds were a still title screen; the delay itself could not be seen; nothing showed how JetBrains tools were used; and the runner was small on screen at the moment of each fall. The second cut uses the same recorded run and changes only the composition:
+
+- While the commentators explain the game over the title, four short pieces of the run are shown instead ("IN THIS VIDEO").
+- `TempLagDemo.cs` is a second Play Mode test: ping 500, an empty floor, and three scripted key presses (D, A, W). Its frames go to `lagdemo/` in the work folder and are shown in a small window with two rows of key caps, "YOU PRESS" and "BODY MOVES". The second row lights half a second after the first. The log of that test shows the same thing in numbers: a key goes down at 0.63 s and the body starts to move at 1.17 s.
+- The picture moves in by 30 % for the half second around each fall that spills the drink.
+- A 21-second card, "HOW IT WAS BUILT", is put in before the last title. Every number on it is from this repository: `AI_SHOWCASE.md`, `docs/JUNIE_REVIEW.md`, `docs/JUNIE_CHANGES.md`. The game's own title track plays under it. No screen of the IDE is shown, because none was recorded.
+- Four lines were added to `make_commentary.py` (`j01` to `j03`, `f04`). `listen.py` did not recognise the game's name in the first version of the closing line once it was mixed, so the line was reworded and the game sound is lowered while it is spoken.
+
+The result is 104 seconds long, at -14.6 LUFS.

@@ -7,7 +7,7 @@ This page is for the person who sets the game up at an event. Nothing here needs
 1. Walks up. The title screen is showing; if nobody has touched the machine for a while, a demo run plays by itself.
 2. Presses Space, clicks, or presses A / Start on a gamepad. The run starts at once, even in the middle of the demo.
 3. Carries drinks to the lit seat. Every delivery makes the ping worse. A run takes two minutes at most.
-4. Gets a result screen with today's rank and a result card. The card has a QR code that opens the browser version with "beat this run" as the target.
+4. Gets a result screen with today's rank and a result card. The card has a QR code that opens the browser version with "beat this run" as the target. On a phone the browser version is played by touch: drag on the left half to move, drag on the right half to look, tap to start, and a MENU button for the settings. Held upright, the page asks for the phone to be turned sideways.
 5. If the run is in today's top five, a name screen opens: up to six letters or digits, typed on the keyboard or clicked on the on-screen keys. The name starts as `YOU`: OK (or Enter) keeps it, and the first key typed replaces it. SKIP (or Esc) leaves the run without a name. It closes by itself after 20 seconds without input.
 6. Walks away. After 45 seconds without input the game goes back to the title screen for the next person.
 

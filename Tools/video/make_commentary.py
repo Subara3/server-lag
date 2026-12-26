@@ -39,6 +39,10 @@ LINES = {
     "f01": (B, "Server Lag. Built in Unity, with JetBrains Rider and an AI agent."),
     "f02": (P, "Two minutes at the booth. No instructions needed."),
     "f03": (B, "Thanks for watching!"),
+    "j01": (B, "So how was it built? All of it inside JetBrains Rider."),
+    "j02": (P, "An AI agent in an Air session wrote the code. Rider's refactorings and inspections cleaned it up. Eight hundred thirty findings, down to twenty."),
+    "j03": (B, "Then Junie reviewed it, found two real bugs, and wrote ten new tests itself!"),
+    "f04": (B, "This is Server Lag! Open source, and playable in your browser right now."),
 }
 
 def norm(text):

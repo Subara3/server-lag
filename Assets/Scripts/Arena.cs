@@ -17,7 +17,7 @@ namespace PingGame
             public Transform ring;
             public Character athlete;
             public Transform desk;
-            public readonly List<GameObject> cups = new List<GameObject>();
+            public readonly List<GameObject> Cups = new List<GameObject>();
         }
 
         const int CupsPerDesk = 5;
@@ -156,9 +156,9 @@ namespace PingGame
             Seat seat = Seats[seatIndex];
             seat.athlete.Cheer(1.8f);
 
-            if (seat.cups.Count < CupsPerDesk)
+            if (seat.Cups.Count < CupsPerDesk)
             {
-                seat.cups.Add(DrinkTray.BuildServed(seat.desk, new Vector3(-0.7f + 0.2f * seat.cups.Count, 0.8f, 0.27f), 0.5f));
+                seat.Cups.Add(DrinkTray.BuildServed(seat.desk, new Vector3(-0.7f + 0.2f * seat.Cups.Count, 0.8f, 0.27f), 0.5f));
             }
 
             Stage.Cheer(seat.point);
@@ -169,8 +169,8 @@ namespace PingGame
         {
             foreach (Seat seat in Seats)
             {
-                foreach (GameObject cup in seat.cups) Destroy(cup);
-                seat.cups.Clear();
+                foreach (GameObject cup in seat.Cups) Destroy(cup);
+                seat.Cups.Clear();
             }
             Stage.SetResultView(false);
         }

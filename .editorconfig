@@ -14,10 +14,8 @@ insert_final_newline = true
 #   - constants (fields and locals) and static readonly fields: PascalCase
 #   - every other field: camelCase with no underscore. Public instance fields are
 #     values Unity shows in the Inspector, so they follow Unity's own style.
-# Rider's default naming rules expect `_camelCase` private fields and camelCase
-# local constants, so the naming inspection reported about 500 names that are
-# written the way this project intends. It is turned off here until the style
-# is written as naming rules (see docs/JUNIE_CONSULT.md, question 3).
+# The solution's shared DotSettings defines these naming rules for Rider.
+# Disabled until intentional Japanese test method names are accepted too.
 resharper_inconsistent_naming_highlighting = none
 
 # `new Type()` is written out in full for readability.

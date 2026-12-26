@@ -94,7 +94,7 @@ namespace PingGame
             Gamepad pad = Gamepad.current;
             float now = Time.unscaledTime;
 
-            // ブラウザでは、Escはまずカーソルを放すのに使われ、キーとしては届かないことがある。
+            // ブラウザのEscはキーとして届かずカーソルだけを放す。フォーカスが外れたときも止める。
             // 遊んでいる最中に、1秒以上捕まえていたカーソルが放されたら、Escが押されたものとして扱う。
             bool locked = Cursor.lockState == CursorLockMode.Locked;
             bool lostLock = !locked && lockedSince >= 0f && now - lockedSince > 1f
@@ -116,6 +116,7 @@ namespace PingGame
                 return true;
             }
 
+            // F2は係員用なので、メニューの後ろでもHudが受け付ける。
             Pause.Step();
             if (Pause.Active) Time.timeScale = 0f;
             return true;
@@ -345,7 +346,7 @@ namespace PingGame
         // 何も起きていない時間が続いたら、実況が雑談をはさむ。出来事の台詞のほうが優先で、雑談は途中で切られる。
         void UpdateChat()
         {
-            if (State != GameState.Playing || IsDemo) return;
+            if (State != GameState.Playing || IsDemo || Pause.Active) return;
             float now = Time.unscaledTime;
             if (now < nextChatAt || Announcer.SilentFor < 4f || TimeLeft < 14f) return;
             if (Player.State != PlayerRunner.Mode.Running || LossActive) return;
@@ -362,7 +363,7 @@ namespace PingGame
             // 実況が話している間は、音楽を少し下げる
             Music.duck = Mathf.MoveTowards(Music.duck, Announcer.Speaking ? 0.6f : 1f, Time.unscaledDeltaTime * 2.5f);
 
-            if (State == GameState.Playing && !IsDemo && !hurried && TimeLeft <= 10f)
+            if (State == GameState.Playing && !IsDemo && !Pause.Active && !hurried && TimeLeft <= 10f)
             {
                 hurried = true;
                 Announcer.Say("hurry", 2, 0f, 1.5f);

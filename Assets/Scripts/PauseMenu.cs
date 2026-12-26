@@ -33,6 +33,7 @@ namespace PingGame
         float resumeScale = 1f;
         float layoutWidth = 1280f;
         bool midRun;
+        bool resumeInputOff;
 
         public void Setup(Game owner)
         {
@@ -54,6 +55,7 @@ namespace PingGame
             resumeScale = Time.timeScale;
             Time.timeScale = 0f;
             Cursor.lockState = CursorLockMode.None;
+            resumeInputOff = game.Orbit.inputOff;
             game.Orbit.inputOff = true;
             game.Sfx.PlayKey();
         }
@@ -63,12 +65,11 @@ namespace PingGame
         {
             if (!Active) return;
             FinishClosing();
-            Time.timeScale = resumeScale;
             if (game.State == GameState.Playing && !game.IsDemo) Cursor.lockState = CursorLockMode.Locked;
             game.Sfx.PlayBack();
         }
 
-        /// <summary>その回をやめて、題名へ戻る。記録には残らない。</summary>
+        /// <summary>その回をやめて、題名へ戻る。終わった回だけ記録に残す。</summary>
         public void Quit()
         {
             if (!Active) return;
@@ -78,11 +79,13 @@ namespace PingGame
             game.Sfx.PlayBack();
         }
 
-        void FinishClosing()
+        internal void FinishClosing()
         {
+            if (!Active) return;
             Active = false;
             ClosedAt = Time.unscaledTime;
-            game.Orbit.inputOff = false;
+            Time.timeScale = resumeScale;
+            game.Orbit.inputOff = resumeInputOff;
         }
 
         /// <summary>選んでいる行を上下に動かす。</summary>

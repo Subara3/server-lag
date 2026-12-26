@@ -911,6 +911,82 @@ namespace PingGame.Tests
         }
 
         [UnityTest]
+        public IEnumerator 終わった回を結果前にやめても一度だけ記録される()
+        {
+            int before = game.Board.CountOn(Leaderboard.Today);
+            Assert.IsTrue(game.Spill(100f, "test"));
+            Assert.AreEqual(GameState.Over, game.State);
+            Assert.IsNull(game.LastRun);
+            game.Pause.Open();
+            game.Pause.Quit();
+            Assert.AreEqual(GameState.Title, game.State);
+            Assert.AreEqual(before + 1, game.Board.CountOn(Leaderboard.Today));
+            RunRecord recorded = game.LastRun ?? throw new AssertionException("終わった回が記録されていない");
+            Assert.AreEqual("", recorded.name);
+            Assert.IsFalse(game.Names.Active);
+            Assert.IsNull(game.CardPath);
+            Assert.IsNotNull(game.Card.Texture);
+            game.ReturnToTitle();
+            yield return null;
+            Assert.AreEqual(before + 1, game.Board.CountOn(Leaderboard.Today));
+
+            // 結果画面を経た回も、題名に戻るときに重ねて記録しない。
+            game.StartRun();
+            game.tuning.resultDelay = 0f;
+            Assert.IsTrue(game.Spill(100f, "test"));
+            yield return null;
+            Assert.IsNotNull(game.LastRun);
+            game.Pause.Open();
+            game.Pause.Quit();
+            Assert.AreEqual(before + 2, game.Board.CountOn(Leaderboard.Today));
+        }
+
+        [UnityTest]
+        public IEnumerator メニュー中は実況を始めず再開後に期限内の台詞だけ話す()
+        {
+            game.Announcer.Hush();
+            SetHiddenField(game.Announcer, "busyUntil", Time.unscaledTime + 0.1f);
+            SetHiddenField(game, "nextChatAt", Time.unscaledTime - 1f);
+            string before = game.Announcer.LastGroup;
+            game.Announcer.Say("ping_100", 3, 0f, 10f);
+            game.Announcer.Say("warp", 1, 0f, 0.1f);
+            game.Pause.Open();
+            yield return new WaitForSecondsRealtime(0.2f);
+            Assert.IsFalse(game.Announcer.Speaking);
+            // 話し終わって雑談の条件がそろっても、メニュー中は新しく予約しない。
+            SetHiddenField(game.Announcer, "busyUntil", -10f);
+            yield return new WaitForSecondsRealtime(0.2f);
+            Assert.AreEqual(before, game.Announcer.LastGroup);
+            Assert.AreEqual(2, HiddenField<ICollection>(game.Announcer, "queue").Count);
+            SetHiddenField(game, "nextChatAt", Time.unscaledTime + 100f);
+            game.Pause.Close();
+            yield return null;
+            Assert.AreEqual("ping_100", game.Announcer.LastGroup);
+            Assert.AreEqual(0, HiddenField<ICollection>(game.Announcer, "queue").Count);
+        }
+
+        [UnityTest]
+        public IEnumerator メニュー中に無効化すると元の時間と視点入力に戻る()
+        {
+            Time.timeScale = 0.5f;
+            game.Orbit.inputOff = true;
+            game.Pause.Open();
+            Assert.AreEqual(0f, Time.timeScale);
+            game.enabled = false;
+            Assert.IsFalse(game.Pause.Active);
+            Assert.AreEqual(0.5f, Time.timeScale);
+            Assert.IsTrue(game.Orbit.inputOff);
+            game.Orbit.inputOff = false;
+            game.enabled = true;
+            game.Pause.Open();
+            game.enabled = false;
+            Assert.AreEqual(0.5f, Time.timeScale);
+            Assert.IsFalse(game.Orbit.inputOff);
+            game.enabled = true;
+            yield return null;
+        }
+
+        [UnityTest]
         public IEnumerator メニューで音量と視点の速さを変えられる()
         {
             bool wasMuted = game.Muted;

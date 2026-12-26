@@ -253,6 +253,7 @@ namespace PingGame
 
         void OnDisable()
         {
+            if (Pause != null) Pause.FinishClosing();
             moveAction?.Disable();
             startAction?.Disable();
             ghostAction?.Disable();
@@ -400,6 +401,7 @@ namespace PingGame
             // 残り10秒から、1秒ごとに音で知らせる
             TickLastSeconds();
 
+            // 制限時間に達したフレームの配達も先に数える。
             if (Player.State == PlayerRunner.Mode.Running &&
                 Arena.FlatDistance(Player.transform.position, TargetPoint) < tuning.deliveryRadius)
             {
@@ -438,6 +440,7 @@ namespace PingGame
                 }
                 // 結果が出た直後の連打で、読む前にやり直しにならないよう少し待つ
                 bool ready = State == GameState.Title || CanRetry;
+                // メニューを閉じた次のフレーム以降の新しい入力は、次の人のために受け付ける。
                 if (ready && StartPressed) StartRun();
                 // 題名のまま誰も触らなければ、自動のお手本プレイを流す
                 else if (State == GameState.Title && tuning.demoAfterSeconds > 0f && StateTime > tuning.demoAfterSeconds) StartDemo();
@@ -614,6 +617,11 @@ namespace PingGame
 
         public void ReturnToTitle()
         {
+            if (State == GameState.Over && LastRun == null)
+            {
+                RecordFinishedRun();
+                MakeResultCard();
+            }
             if (IsDemo)
             {
                 IsDemo = false;
@@ -645,7 +653,33 @@ namespace PingGame
             Orbit.ShowOverview(tuning.arenaSize);
             Arena.Stage.SetResultView(true);
 
-            // 順位をつけ、成績カードを作る
+            RecordFinishedRun();
+            MakeResultCard();
+            Replay.Show(actualTrail, inputTrail, crashPoints, crashSamples);
+            if (Reason == EndReason.AllDelivered)
+            {
+                Sfx.PlayWin();
+                Music.PlayBigCheer();
+            }
+            else Sfx.PlayLose();
+            ShowResult();
+        }
+
+        void MakeResultCard()
+        {
+            // リンク先は、設定があればそれ、無ければ（ブラウザ版なら）いま開いているページ自身
+            string shareBase = string.IsNullOrEmpty(tuning.shareUrl) ? ShareLink.BaseOf(Application.absoluteURL) : tuning.shareUrl;
+            if (!string.IsNullOrEmpty(shareBase) && ClearedPing > 0)
+            {
+                bool[,] code = QrCode.Encode(ShareLink.Build(shareBase, ClearedPing, LastDeliveryTime));
+                if (code != null) ShareCode = QrCode.ToTexture(code);
+            }
+            RenderCard();
+        }
+
+        void RecordFinishedRun()
+        {
+            if (LastRun != null) return;
             LastRun = new RunRecord
             {
                 ping = ClearedPing,
@@ -659,22 +693,6 @@ namespace PingGame
             RankOutOf = Board.CountOn(LastRun.date);
             Board.Save();
             Online.FinishRun(Elapsed, Crashes);
-            // リンク先は、設定があればそれ、無ければ（ブラウザ版なら）いま開いているページ自身
-            string shareBase = string.IsNullOrEmpty(tuning.shareUrl) ? ShareLink.BaseOf(Application.absoluteURL) : tuning.shareUrl;
-            if (!string.IsNullOrEmpty(shareBase) && ClearedPing > 0)
-            {
-                bool[,] code = QrCode.Encode(ShareLink.Build(shareBase, ClearedPing, LastDeliveryTime));
-                if (code != null) ShareCode = QrCode.ToTexture(code);
-            }
-            RenderCard();
-            Replay.Show(actualTrail, inputTrail, crashPoints, crashSamples);
-            if (Reason == EndReason.AllDelivered)
-            {
-                Sfx.PlayWin();
-                Music.PlayBigCheer();
-            }
-            else Sfx.PlayLose();
-            ShowResult();
         }
 
         // ぶつかった瞬間だけ時間を遅くし、そのあと滑らかに戻す

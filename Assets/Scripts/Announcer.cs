@@ -59,6 +59,7 @@ namespace PingGame
         // 組ごとの、まだ話していない台詞の番号。空になったら全部戻す（一巡するまで同じ台詞を出さない）。
         readonly Dictionary<string, List<int>> unused = new Dictionary<string, List<int>>();
         readonly List<Waiting> queue = new List<Waiting>();
+        Game game;
         AudioSource voice;
         int playingPriority;
         float busyUntil;
@@ -78,6 +79,7 @@ namespace PingGame
 
         void Awake()
         {
+            game = GetComponent<Game>();
             voice = gameObject.AddComponent<AudioSource>();
             voice.playOnAwake = false;
             voice.spatialBlend = 0f;
@@ -121,6 +123,8 @@ namespace PingGame
 
         void Update()
         {
+            if (game != null && game.Pause != null && game.Pause.Active
+                && (game.State == GameState.Playing || game.State == GameState.Over && !game.ResultShown)) return;
             float now = Time.unscaledTime;
             for (int i = 0; i < queue.Count; i++)
             {

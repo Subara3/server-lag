@@ -303,7 +303,7 @@ namespace PingGame
             ui.Text(game.Touch.Used ? "TAP TO START" : "PRESS SPACE / CLICK TO START", 54f, 641f, 34f, Ink);
 
             // 右上にその日の上位、その下に挑戦の内容
-            DrawTitleBoards(w);
+            DrawTitleBoardsAndChallenge(w);
 
             string place = game.Booth != null && game.Booth.eventName.Length > 0 ? game.Booth.eventName : "THE ARENA";
             DrawTicker(w, "LIVE FROM " + place + "   ///   THE PING IS RISING   ///   SOMEBODY BRING THE PLAYERS A DRINK   ///   ");
@@ -346,7 +346,7 @@ namespace PingGame
             }
         }
 
-        void DrawTitleBoards(float w)
+        void DrawTitleBoardsAndChallenge(float w)
         {
             float boardBottom = DrawBoard(w - 330f, 28f, "TODAY'S BEST");
             // その下に、ブラウザ版の全体の上位
@@ -874,7 +874,7 @@ namespace PingGame
             ui.Pop();
 
             // 呼び名と順位
-            DrawRankAndName(headline);
+            DrawConnectionAndRank(headline);
             DrawChallengeBadge(w);
             ui.Pop();
 
@@ -904,7 +904,7 @@ namespace PingGame
             }
         }
 
-        void DrawRankAndName(string headline)
+        void DrawConnectionAndRank(string headline)
         {
             float nameX = 60f + ui.Measure(headline, 112f) + 50f;
             string connection = "CONNECTION: " + RankName(game.ClearedPing).ToUpperInvariant();

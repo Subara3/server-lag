@@ -392,7 +392,7 @@ namespace PingGame
 
             // 入力は、押した時点のカメラの向きで世界の向きに直してから記録する。
             // 視点はすぐ動き、体だけがping分遅れて動く。
-            RecordInput();
+            StepInput();
 
             UpdateGhost();
             RecordTrail();
@@ -466,7 +466,7 @@ namespace PingGame
             return false;
         }
 
-        void RecordInput()
+        void StepInput()
         {
             Vector2 command;
             if (Autopilot != null) command = Autopilot();

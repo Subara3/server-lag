@@ -227,7 +227,7 @@ namespace PingGame
             KickBallIfTouched(player, position);
 
             // 重力、床での弾み、転がりの減速
-            position = MoveBall(dt, position);
+            position = StepBallPhysics(dt, position);
             ball.position = position;
 
             // 進んだ分だけ回す
@@ -276,7 +276,7 @@ namespace PingGame
             }
         }
 
-        Vector3 MoveBall(float dt, Vector3 position)
+        Vector3 StepBallPhysics(float dt, Vector3 position)
         {
             ballVelocity.y -= 15f * dt;
             Vector3 step = ballVelocity * dt;

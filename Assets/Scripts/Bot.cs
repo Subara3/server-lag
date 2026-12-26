@@ -42,7 +42,6 @@ namespace PingGame
 
         Vector2 Decide()
         {
-
             Vector3 body = game.Player.transform.position;
             Vector2 pending = game.Delay.Pending(Time.time, game.PingSeconds) * game.tuning.moveSpeed;
             Vector3 from = body + new Vector3(pending.x, 0f, pending.y) * foresight;

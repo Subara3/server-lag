@@ -285,7 +285,7 @@ namespace PingGame
             Vector3 flat = new Vector3(step.x, 0f, step.z);
             float distance = flat.magnitude;
             if (distance > 0.0005f && Physics.SphereCast(position, BallRadius * 0.9f, flat / distance, out RaycastHit hit, distance + 0.02f, ~0, QueryTriggerInteraction.Ignore)
-                                   && hit.collider.GetComponentInParent<PlayerRunner>() == null && Mathf.Abs(hit.normal.y) < 0.6f)
+                && hit.collider.GetComponentInParent<PlayerRunner>() == null && Mathf.Abs(hit.normal.y) < 0.6f)
             {
                 Vector3 normal = new Vector3(hit.normal.x, 0f, hit.normal.z).normalized;
                 Vector3 side = new Vector3(ballVelocity.x, 0f, ballVelocity.z);

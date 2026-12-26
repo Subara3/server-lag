@@ -29,7 +29,7 @@ namespace PingGame
             const Ui.FontKind Label = Ui.FontKind.Label;
 
             ui.Begin();
-            float w = ui.Width;     // 高さを720としたときの横幅（約1371）
+            float w = ui.Width; // 高さを720としたときの横幅（約1371）
             ui.Box(new Rect(0f, 0f, w, Ui.Height), ink);
 
             // 写真は上に、横幅いっぱいに置く（中継カメラと同じ縦横比）。下のほうは文字が読めるよう暗くする。

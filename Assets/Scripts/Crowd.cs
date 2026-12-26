@@ -50,12 +50,16 @@ namespace PingGame
 
         /// <summary>ぶつかったときの「おおっ…」。</summary>
         public void Ouch() { Play("ouch", 0.9f); }
+
         /// <summary>飲み物が空になったときの、息をのむ声。</summary>
         public void Shock() { Play(Random.value < 0.5f ? "shock" : "aww", 1f); }
+
         /// <summary>感心した「おおー」。</summary>
         public void Ooh() { Play("ooh", 0.85f); }
+
         /// <summary>拍手。size は 0〜1（大きいほど大きく鳴らす）。</summary>
         public void Applause(float size) { Play("applause", Mathf.Lerp(0.55f, 1f, Mathf.Clamp01(size))); }
+
         public void Whistle() { Play("whistle", 0.7f); }
 
         void Play(string kind, float gain)

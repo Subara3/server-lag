@@ -11,7 +11,7 @@ namespace PingGame
     /// 描くのは Ui で、ここは「いま何をどこに出すか」だけを決める。文字は英語（応募先が英語のため）。
     /// </summary>
     [RequireComponent(typeof(Game))]
-    [DefaultExecutionOrder(100)]    // カメラが動いたあとで、届け先の印の位置を決める
+    [DefaultExecutionOrder(100)] // カメラが動いたあとで、届け先の印の位置を決める
     public class Hud : MonoBehaviour
     {
         // 色は、黒・白・黄の3つを基本にして、危ないときだけ赤、飲み物は水色、ラグは紫
@@ -722,9 +722,18 @@ namespace PingGame
             Color color;
             switch (game.Reason)
             {
-                case EndReason.DrinkEmpty: text = "ALL SPILLED!"; color = Red; break;
-                case EndReason.TimeUp: text = "TIME UP!"; color = Hot; break;
-                case EndReason.AllDelivered: text = "ALL DELIVERED!"; color = Hot; break;
+                case EndReason.DrinkEmpty:
+                    text = "ALL SPILLED!";
+                    color = Red;
+                    break;
+                case EndReason.TimeUp:
+                    text = "TIME UP!";
+                    color = Hot;
+                    break;
+                case EndReason.AllDelivered:
+                    text = "ALL DELIVERED!";
+                    color = Hot;
+                    break;
                 default: return;
             }
             float w = ui.Width;

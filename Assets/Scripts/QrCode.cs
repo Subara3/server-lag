@@ -92,8 +92,8 @@ namespace PingGame
         {
             int capacity = DataCodewords[version];
             List<bool> bits = new List<bool>(capacity * 8);
-            Append(bits, 0b0100, 4);            // 8ビットバイトモード
-            Append(bits, data.Length, 8);       // 型番1〜9では、文字数は8ビット
+            Append(bits, 0b0100, 4);      // 8ビットバイトモード
+            Append(bits, data.Length, 8); // 型番1〜9では、文字数は8ビット
             foreach (byte b in data) Append(bits, b, 8);
             for (int i = 0; i < 4 && bits.Count < capacity * 8; i++) bits.Add(false);
             while (bits.Count % 8 != 0) bits.Add(false);
@@ -294,7 +294,7 @@ namespace PingGame
         // 形式情報（誤り訂正レベルとマスクの番号）を、決まった2か所に書く
         static void DrawFormat(bool[,] modules, int size, int mask)
         {
-            int data = mask;    // 誤り訂正レベルMは上位2ビットが00
+            int data = mask; // 誤り訂正レベルMは上位2ビットが00
             int remainder = data;
             for (int i = 0; i < 10; i++) remainder = (remainder << 1) ^ ((remainder >> 9) * 0x537);
             int bits = ((data << 10) | remainder) ^ 0x5412;
@@ -326,9 +326,17 @@ namespace PingGame
                     if (modules[a, b]) dark++;
                     if (b == 0) continue;
                     if (modules[a, b] == modules[a, b - 1]) runRow++;
-                    else { penalty += RunPenalty(runRow); runRow = 1; }
+                    else
+                    {
+                        penalty += RunPenalty(runRow);
+                        runRow = 1;
+                    }
                     if (modules[b, a] == modules[b - 1, a]) runCol++;
-                    else { penalty += RunPenalty(runCol); runCol = 1; }
+                    else
+                    {
+                        penalty += RunPenalty(runCol);
+                        runCol = 1;
+                    }
                 }
                 penalty += RunPenalty(runRow) + RunPenalty(runCol);
             }

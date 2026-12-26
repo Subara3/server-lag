@@ -28,24 +28,51 @@ namespace PingGame
         /// <summary>はじめから入っている広告。実在の会社・商品の名前は入れない（どれもラグにちなんだ冗談）。</summary>
         public static readonly Ad[] House =
         {
-            new Ad { brand = "LAGGER", tagline = "THE DRINK THAT ARRIVES LATE", small = "SERVED 999 MS COLD", motif = Motif.Mug,
-                back = new Color(0.95f, 0.62f, 0.08f), ink = new Color(0.13f, 0.07f, 0.02f), accent = new Color(1f, 0.96f, 0.86f) },
-            new Ad { brand = "PACKET LOSS PIZZA", tagline = "1 IN 5 SLICES NEVER ARRIVES", small = "DELIVERY NOT GUARANTEED", motif = Motif.Pizza,
-                back = new Color(0.74f, 0.1f, 0.1f), ink = new Color(1f, 0.95f, 0.84f), accent = new Color(1f, 0.8f, 0.2f) },
-            new Ad { brand = "PIGEON NET", tagline = "FIBER IS FAST. BIRDS ARE LOYAL.", small = "CARRIER-GRADE CARRIER PIGEONS", motif = Motif.Pigeon,
-                back = new Color(0.04f, 0.42f, 0.45f), ink = new Color(0.95f, 1f, 1f), accent = new Color(1f, 0.82f, 0.2f) },
-            new Ad { brand = "HOTEL WI-FI CO.", tagline = "FREE* INTERNET", small = "*LOBBY ONLY. ONE BAR.", motif = Motif.Wifi,
-                back = new Color(0.05f, 0.08f, 0.24f), ink = new Color(0.96f, 0.8f, 0.38f), accent = new Color(0.95f, 0.97f, 1f) },
-            new Ad { brand = "RUBBERBAND", tagline = "ENERGY THAT SNAPS YOU BACK", small = "NOW IN TELEPORT FLAVOR", motif = Motif.Bolt,
-                back = new Color(0.58f, 0.8f, 0.06f), ink = new Color(0.05f, 0.08f, 0.02f), accent = new Color(0.9f, 0.1f, 0.55f) },
-            new Ad { brand = "AFK MATTRESS", tagline = "BE RIGHT BACK. IN 8 HOURS.", small = "SLEEP MODE FOR HUMANS", motif = Motif.Bed,
-                back = new Color(0.3f, 0.17f, 0.66f), ink = new Color(1f, 1f, 1f), accent = new Color(0.55f, 0.9f, 1f) },
-            new Ad { brand = "DIAL-UP TELECOM", tagline = "56K OF PURE SPEED", small = "PLEASE DO NOT PICK UP THE PHONE", motif = Motif.Badge,
-                back = new Color(0.82f, 0.8f, 0.7f), ink = new Color(0.08f, 0.16f, 0.5f), accent = new Color(0.82f, 0.12f, 0.1f) },
-            new Ad { brand = "CTRL+Z INSURANCE", tagline = "UNDO YOUR LAST CRASH", small = "COVERS SPILLS, TRIPS AND TELEPORTS", motif = Motif.Keys,
-                back = new Color(0.07f, 0.07f, 0.09f), ink = new Color(0.96f, 0.96f, 0.93f), accent = new Color(1f, 0.5f, 0.1f) },
-            new Ad { brand = "YOUR LOGO HERE", tagline = "THIS SPOT IS OPEN", small = "SPONSORS WANTED", motif = Motif.Plus,
-                back = new Color(0.03f, 0.04f, 0.09f), ink = new Color(0.96f, 0.96f, 0.93f), accent = new Color(1f, 0.45f, 0.75f) }
+            new Ad
+            {
+                brand = "LAGGER", tagline = "THE DRINK THAT ARRIVES LATE", small = "SERVED 999 MS COLD", motif = Motif.Mug,
+                back = new Color(0.95f, 0.62f, 0.08f), ink = new Color(0.13f, 0.07f, 0.02f), accent = new Color(1f, 0.96f, 0.86f)
+            },
+            new Ad
+            {
+                brand = "PACKET LOSS PIZZA", tagline = "1 IN 5 SLICES NEVER ARRIVES", small = "DELIVERY NOT GUARANTEED", motif = Motif.Pizza,
+                back = new Color(0.74f, 0.1f, 0.1f), ink = new Color(1f, 0.95f, 0.84f), accent = new Color(1f, 0.8f, 0.2f)
+            },
+            new Ad
+            {
+                brand = "PIGEON NET", tagline = "FIBER IS FAST. BIRDS ARE LOYAL.", small = "CARRIER-GRADE CARRIER PIGEONS", motif = Motif.Pigeon,
+                back = new Color(0.04f, 0.42f, 0.45f), ink = new Color(0.95f, 1f, 1f), accent = new Color(1f, 0.82f, 0.2f)
+            },
+            new Ad
+            {
+                brand = "HOTEL WI-FI CO.", tagline = "FREE* INTERNET", small = "*LOBBY ONLY. ONE BAR.", motif = Motif.Wifi,
+                back = new Color(0.05f, 0.08f, 0.24f), ink = new Color(0.96f, 0.8f, 0.38f), accent = new Color(0.95f, 0.97f, 1f)
+            },
+            new Ad
+            {
+                brand = "RUBBERBAND", tagline = "ENERGY THAT SNAPS YOU BACK", small = "NOW IN TELEPORT FLAVOR", motif = Motif.Bolt,
+                back = new Color(0.58f, 0.8f, 0.06f), ink = new Color(0.05f, 0.08f, 0.02f), accent = new Color(0.9f, 0.1f, 0.55f)
+            },
+            new Ad
+            {
+                brand = "AFK MATTRESS", tagline = "BE RIGHT BACK. IN 8 HOURS.", small = "SLEEP MODE FOR HUMANS", motif = Motif.Bed,
+                back = new Color(0.3f, 0.17f, 0.66f), ink = new Color(1f, 1f, 1f), accent = new Color(0.55f, 0.9f, 1f)
+            },
+            new Ad
+            {
+                brand = "DIAL-UP TELECOM", tagline = "56K OF PURE SPEED", small = "PLEASE DO NOT PICK UP THE PHONE", motif = Motif.Badge,
+                back = new Color(0.82f, 0.8f, 0.7f), ink = new Color(0.08f, 0.16f, 0.5f), accent = new Color(0.82f, 0.12f, 0.1f)
+            },
+            new Ad
+            {
+                brand = "CTRL+Z INSURANCE", tagline = "UNDO YOUR LAST CRASH", small = "COVERS SPILLS, TRIPS AND TELEPORTS", motif = Motif.Keys,
+                back = new Color(0.07f, 0.07f, 0.09f), ink = new Color(0.96f, 0.96f, 0.93f), accent = new Color(1f, 0.5f, 0.1f)
+            },
+            new Ad
+            {
+                brand = "YOUR LOGO HERE", tagline = "THIS SPOT IS OPEN", small = "SPONSORS WANTED", motif = Motif.Plus,
+                back = new Color(0.03f, 0.04f, 0.09f), ink = new Color(0.96f, 0.96f, 0.93f), accent = new Color(1f, 0.45f, 0.75f)
+            }
         };
 
         // 名前だけ渡されたスポンサー用の色（背景、文字、差し色）

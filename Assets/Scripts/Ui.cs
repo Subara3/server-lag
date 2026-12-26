@@ -20,6 +20,7 @@ namespace PingGame
         public const float Slant = 0.2f;
 
         public enum Pattern { Solid = 0, Halftone = 1, Stripes = 2, FadeRight = 3, FadeDown = 4, Scanlines = 5, Disc = 6, Ring = 7 }
+
         public enum FontKind { Display, Label }
 
         /// <summary>画面の横幅（高さを720としたとき）。</summary>
@@ -45,6 +46,7 @@ namespace PingGame
             public MeshRenderer renderer;
             public Mesh mesh;
         }
+
         readonly List<Batch> batches = new List<Batch>();
         int batchCount;
         readonly List<Vector3> vertices = new List<Vector3>();
@@ -59,6 +61,7 @@ namespace PingGame
             public MeshRenderer renderer;
             public float skew = float.NaN;
         }
+
         readonly List<Label> labels = new List<Label>();
         int labelCount;
 
@@ -67,6 +70,7 @@ namespace PingGame
             public MeshRenderer renderer;
             public Material material;
         }
+
         readonly List<Picture> pictures = new List<Picture>();
         int pictureCount;
         Mesh unitQuad;
@@ -115,7 +119,7 @@ namespace PingGame
             unitQuad = new Mesh { name = "UI Picture" };
             unitQuad.SetVertices(new[] { new Vector3(0f, 0f), new Vector3(1f, 0f), new Vector3(1f, -1f), new Vector3(0f, -1f) });
             unitQuad.SetUVs(0, new[] { new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 0f), new Vector2(0f, 0f) });
-            unitQuad.SetUVs(1, new[] { Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero });   // 模様なし
+            unitQuad.SetUVs(1, new[] { Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero }); // 模様なし
             unitQuad.SetColors(new[] { Color.white, Color.white, Color.white, Color.white });
             unitQuad.SetTriangles(new[] { 0, 1, 2, 0, 2, 3 }, 0);
 
@@ -210,7 +214,7 @@ namespace PingGame
             stack.Add(current);
             // 画面は下が正なので、時計回りを正にするため角度の符号はそのまま使う
             Matrix4x4 local = Matrix4x4.Translate(pivot) * Matrix4x4.Rotate(Quaternion.Euler(0f, 0f, degrees)) *
-                              Matrix4x4.Scale(new Vector3(scale.x, scale.y, 1f)) * Matrix4x4.Translate(-pivot);
+                Matrix4x4.Scale(new Vector3(scale.x, scale.y, 1f)) * Matrix4x4.Translate(-pivot);
             current = current * local;
         }
 

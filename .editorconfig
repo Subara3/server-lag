@@ -30,3 +30,32 @@ resharper_check_namespace_highlighting = none
 # With this, the code Rider generates (for example Extract Method) follows the same style.
 csharp_default_private_modifier = implicit
 resharper_csharp_default_private_modifier = implicit
+
+# ---- Formatting (Rider: Reformat Code, or `jb cleanupcode`) ----
+# Long lines are not wrapped by the formatter: calls that draw one thing stay on one line.
+max_line_length = 400
+# Where the author put an attribute, a one-line block, a one-line enum or an initializer, it stays.
+csharp_keep_existing_attribute_arrangement = true
+csharp_keep_existing_declaration_block_arrangement = true
+csharp_keep_existing_embedded_block_arrangement = true
+csharp_keep_existing_enum_arrangement = true
+csharp_keep_existing_initializer_arrangement = true
+csharp_keep_existing_invocation_parens_arrangement = true
+csharp_keep_existing_switch_expression_arrangement = true
+csharp_place_simple_case_statement_on_same_line = if_owner_is_single_line
+# No forced blank line after a closing brace: the author groups statements.
+csharp_blank_lines_after_block_statements = 0
+csharp_blank_lines_after_control_transfer_statements = 0
+csharp_blank_lines_after_multiline_statements = 0
+# Fields and one-line members are grouped by the author, with no forced blank lines.
+csharp_blank_lines_around_field = 0
+csharp_blank_lines_around_single_line_field = 0
+csharp_blank_lines_around_property = 0
+csharp_blank_lines_around_single_line_property = 0
+csharp_blank_lines_around_auto_property = 0
+csharp_blank_lines_around_single_line_auto_property = 0
+csharp_blank_lines_around_single_line_invocable = 0
+# A condition that continues on the next line is indented once, not aligned to the first operand.
+csharp_align_multiline_binary_expressions_chain = false
+# Comments at the ends of neighbouring lines are kept in one column.
+csharp_int_align_comments = true

@@ -617,8 +617,12 @@ namespace PingGame
                     for (int x = 0; x < Lon; x++)
                     {
                         int a = y * (Lon + 1) + x, b = a + Lon + 1;
-                        triangles[t++] = a; triangles[t++] = a + 1; triangles[t++] = b;
-                        triangles[t++] = a + 1; triangles[t++] = b + 1; triangles[t++] = b;
+                        triangles[t++] = a;
+                        triangles[t++] = a + 1;
+                        triangles[t++] = b;
+                        triangles[t++] = a + 1;
+                        triangles[t++] = b + 1;
+                        triangles[t++] = b;
                     }
                 }
                 farPerson = new Mesh { name = "Far Person", vertices = vertices, normals = normals, triangles = triangles };

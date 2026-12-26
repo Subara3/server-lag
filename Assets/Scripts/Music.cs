@@ -31,6 +31,7 @@ namespace PingGame
         public bool Ready { get; private set; }
 
         enum Layer { Drums, Bass, Arp, Lead, Count }
+
         readonly AudioSource[] layers = new AudioSource[(int)Layer.Count];
         readonly float[] gains = new float[(int)Layer.Count];
         AudioSource crowd, cheer;
@@ -49,15 +50,15 @@ namespace PingGame
         int samples;
 
         // 和音は2小節ごとに Am → F → C → G
-        static readonly int[] Roots = { 45, 41, 48, 43 };                  // A2, F2, C3, G2
+        static readonly int[] Roots = { 45, 41, 48, 43 }; // A2, F2, C3, G2
         static readonly int[][] Chords =
         {
-            new[] { 57, 60, 64, 69 },   // A3 C4 E4 A4
-            new[] { 53, 57, 60, 65 },   // F3 A3 C4 F4
-            new[] { 55, 60, 64, 67 },   // G3 C4 E4 G4
-            new[] { 55, 59, 62, 67 }    // G3 B3 D4 G4
+            new[] { 57, 60, 64, 69 }, // A3 C4 E4 A4
+            new[] { 53, 57, 60, 65 }, // F3 A3 C4 F4
+            new[] { 55, 60, 64, 67 }, // G3 C4 E4 G4
+            new[] { 55, 59, 62, 67 }  // G3 B3 D4 G4
         };
-        static readonly int[] BassSteps = { 0, 0, 12, 0, 0, 12, 0, 7 };    // 8分音符。根音からの半音
+        static readonly int[] BassSteps = { 0, 0, 12, 0, 0, 12, 0, 7 }; // 8分音符。根音からの半音
         static readonly int[] ArpSteps = { 0, 1, 2, 3, 2, 1, 2, 3, 0, 1, 2, 3, 2, 1, 3, 2 };
         // 旋律（8分音符、-1は休み）
         static readonly int[] Melody =
@@ -326,7 +327,7 @@ namespace PingGame
                 {
                     float t = i / (float)Rate;
                     float noise = (float)(random.NextDouble() * 2.0 - 1.0);
-                    float high = noise - previous;    // 低い成分を引いて、しゃりっとさせる
+                    float high = noise - previous; // 低い成分を引いて、しゃりっとさせる
                     previous = noise;
                     Add(data, start + i, high * Mathf.Exp(-t * (inBeat == 2 ? 38f : 90f)) * level);
                 }

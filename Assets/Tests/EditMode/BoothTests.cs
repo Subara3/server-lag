@@ -120,8 +120,8 @@ namespace PingGame.Tests
             board.Add(new RunRecord { ping = 0, duration = 10f, date = "2027-01-10" });
             board.Add(new RunRecord { ping = 60, duration = 50f, date = "2027-01-10" });
             board.Add(new RunRecord { ping = 60, duration = 60f, date = "2027-01-10" });
-            board.Add(new RunRecord { ping = 100, duration = 0f, date = "2027-01-10" });   // 長さの分からない古い記録
-            board.Add(new RunRecord { ping = 100, duration = 99f, date = "2027-01-09" });  // 別の日
+            board.Add(new RunRecord { ping = 100, duration = 0f, date = "2027-01-10" });  // 長さの分からない古い記録
+            board.Add(new RunRecord { ping = 100, duration = 99f, date = "2027-01-09" }); // 別の日
 
             Leaderboard.DayStats stats = board.StatsOn("2027-01-10", pings);
             Assert.AreEqual(4, stats.runs);

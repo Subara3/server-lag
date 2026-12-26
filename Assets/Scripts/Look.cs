@@ -86,10 +86,38 @@ namespace PingGame
             return new Material(FindShader("Screen")) { name = "Big Screen", mainTexture = feed };
         }
 
-        public static Material AccentGlow { get { EnsureAccent(); return accentGlow; } }
-        public static Material AccentDim { get { EnsureAccent(); return accentDim; } }
-        public static Material AccentBeam { get { EnsureAccent(); return accentBeam; } }
-        public static Material AccentText { get { EnsureAccent(); return accentText; } }
+        public static Material AccentGlow
+        {
+            get
+            {
+                EnsureAccent();
+                return accentGlow;
+            }
+        }
+        public static Material AccentDim
+        {
+            get
+            {
+                EnsureAccent();
+                return accentDim;
+            }
+        }
+        public static Material AccentBeam
+        {
+            get
+            {
+                EnsureAccent();
+                return accentBeam;
+            }
+        }
+        public static Material AccentText
+        {
+            get
+            {
+                EnsureAccent();
+                return accentText;
+            }
+        }
 
         /// <summary>会場の基調色を変える。t は 0（ping最小）〜 1（ping最大）。</summary>
         public static void SetMood(float t)
@@ -232,8 +260,12 @@ namespace PingGame
             for (int i = 0; i < segments; i++)
             {
                 int v = i * 2, t = i * 6;
-                triangles[t] = v; triangles[t + 1] = v + 2; triangles[t + 2] = v + 1;
-                triangles[t + 3] = v + 1; triangles[t + 4] = v + 2; triangles[t + 5] = v + 3;
+                triangles[t] = v;
+                triangles[t + 1] = v + 2;
+                triangles[t + 2] = v + 1;
+                triangles[t + 3] = v + 1;
+                triangles[t + 4] = v + 2;
+                triangles[t + 5] = v + 3;
             }
             mesh = new Mesh { name = "Ring", vertices = vertices, normals = normals, triangles = triangles };
             Meshes[key] = mesh;
@@ -265,7 +297,9 @@ namespace PingGame
                 }
                 for (int i = 0; i < Segments; i++)
                 {
-                    triangles[i * 3] = 0; triangles[i * 3 + 1] = i + 2; triangles[i * 3 + 2] = i + 1;
+                    triangles[i * 3] = 0;
+                    triangles[i * 3 + 1] = i + 2;
+                    triangles[i * 3 + 2] = i + 1;
                 }
                 mesh = new Mesh { name = "Soft Disc", vertices = vertices, normals = normals, colors = colors, triangles = triangles };
                 Meshes[Key] = mesh;
@@ -302,8 +336,12 @@ namespace PingGame
             for (int i = 0; i < Segments; i++)
             {
                 int v = i * 2, t = i * 6;
-                triangles[t] = v; triangles[t + 1] = v + 1; triangles[t + 2] = v + 2;
-                triangles[t + 3] = v + 2; triangles[t + 4] = v + 1; triangles[t + 5] = v + 3;
+                triangles[t] = v;
+                triangles[t + 1] = v + 1;
+                triangles[t + 2] = v + 2;
+                triangles[t + 3] = v + 2;
+                triangles[t + 4] = v + 1;
+                triangles[t + 5] = v + 3;
             }
             mesh = new Mesh { name = "Tube", vertices = vertices, normals = normals, colors = colors, triangles = triangles };
             mesh.RecalculateBounds();
@@ -341,8 +379,12 @@ namespace PingGame
                     for (int x = 0; x < Lon; x++)
                     {
                         int a = y * (Lon + 1) + x, b = a + Lon + 1;
-                        triangles[t++] = a; triangles[t++] = a + 1; triangles[t++] = b;
-                        triangles[t++] = a + 1; triangles[t++] = b + 1; triangles[t++] = b;
+                        triangles[t++] = a;
+                        triangles[t++] = a + 1;
+                        triangles[t++] = b;
+                        triangles[t++] = a + 1;
+                        triangles[t++] = b + 1;
+                        triangles[t++] = b;
                     }
                 }
                 mesh = new Mesh { name = "Low Sphere", vertices = vertices, normals = normals, triangles = triangles };

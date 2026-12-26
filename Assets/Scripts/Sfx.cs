@@ -85,9 +85,11 @@ namespace PingGame
             Play(varied, wet, 1f, 0.92f, 1.12f);
             Play(varied, splash, 0.6f, 0.9f, 1.15f);
         }
+
         public void PlayBonk() { Play(varied, bonk, 0.8f, 0.85f, 1.2f); }
         public void PlayFly() { Play(varied, fly, 0.5f, 0.9f, 1.2f); }
         public void PlayStep() { Play(varied, step, 0.45f, 0.9f, 1.1f); }
+
         public void PlayDeliver()
         {
             Play(steady, deliver, 0.8f, 1f, 1f);
@@ -103,6 +105,7 @@ namespace PingGame
 
         /// <summary>パケットロスが始まった音（短い刻み）。</summary>
         public void PlayStutter() { Play(steady, stutter, 0.6f, 1f, 1f); }
+
         public void PlayGo() { Play(steady, go, 0.7f, 1f, 1f); }
         public void PlayFanfare() { Play(steady, fanfare, 0.75f, 1f, 1f); }
         public void PlayJump() { Play(varied, jump, 0.5f, 0.94f, 1.08f); }
@@ -111,11 +114,13 @@ namespace PingGame
         public void PlayOk() { Play(steady, ok, 0.7f, 1f, 1f); }
         public void PlayTick() { Play(steady, tick, 1f, 1f, 1f); }
         public void PlayWarn() { Play(steady, warn, 0.5f, 1f, 1f); }
+
         public void PlayWarp()
         {
             Play(steady, warp, 0.5f, 1f, 1f);
             Play(varied, zap, 0.45f, 0.92f, 1.1f);
         }
+
         public void PlayLose() { Play(steady, lose, 1f, 1f, 1f); }
         public void PlayWin() { Play(steady, win, 1f, 1f, 1f); }
 

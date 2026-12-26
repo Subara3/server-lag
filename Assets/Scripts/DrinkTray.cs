@@ -171,10 +171,16 @@ namespace PingGame
             {
                 int t = i * 9;
                 // 側面（底の輪 → 上の輪）
-                triangles[t] = i; triangles[t + 1] = ring + i; triangles[t + 2] = i + 1;
-                triangles[t + 3] = i + 1; triangles[t + 4] = ring + i; triangles[t + 5] = ring + i + 1;
+                triangles[t] = i;
+                triangles[t + 1] = ring + i;
+                triangles[t + 2] = i + 1;
+                triangles[t + 3] = i + 1;
+                triangles[t + 4] = ring + i;
+                triangles[t + 5] = ring + i + 1;
                 // 水面（外の輪 → 中心）
-                triangles[t + 6] = ring * 2 + i; triangles[t + 7] = ring * 3; triangles[t + 8] = ring * 2 + i + 1;
+                triangles[t + 6] = ring * 2 + i;
+                triangles[t + 7] = ring * 3;
+                triangles[t + 8] = ring * 2 + i + 1;
             }
             Mesh mesh = new Mesh { name = "Liquid" };
             mesh.MarkDynamic();

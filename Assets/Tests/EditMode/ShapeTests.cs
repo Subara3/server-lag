@@ -9,7 +9,8 @@ namespace PingGame.Tests
         // 名前を間違えると別の大きさの形が返るため、標準の形と同じものかを確かめる。
         [Test]
         public void 内蔵の形はUnity標準の形と同じ([Values(PrimitiveType.Cube, PrimitiveType.Sphere, PrimitiveType.Capsule,
-            PrimitiveType.Cylinder, PrimitiveType.Quad, PrimitiveType.Plane)] PrimitiveType type)
+                PrimitiveType.Cylinder, PrimitiveType.Quad, PrimitiveType.Plane)]
+            PrimitiveType type)
         {
             GameObject reference = GameObject.CreatePrimitive(type);
             Mesh expected = reference.GetComponent<MeshFilter>().sharedMesh;

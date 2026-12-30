@@ -483,3 +483,9 @@ The developer said that using Rider's own features only a little on the last day
 - The browser build (30,002,064 bytes) and the Windows build were exported through the Unity CLI, both with zero errors. The browser build was opened in Chrome from a local server: title, start, moving, falling. The Windows build ran for 12 seconds without a window or sound, with no exceptions.
 - `Tools/package_builds.py` now adds the licence texts to the packages (they had been copied by hand).
 - Published: GitHub, release v1.1.1 (with the Windows build), the browser build on the site, and the Devpost story and form. The video is unchanged.
+
+### How it was made, in one minute (62 seconds)
+- A video about how Rider, Air and Junie were used is on YouTube (https://youtu.be/0iXBEGIxKWw), linked from the top of `AI_SHOWCASE.md` and from the Devpost story.
+- The ghost and the body were filmed again in the same scene before and after the fix (0.51 m and 0.13 m apart in this take). Rider's Rename is shown as text from the Air session log of 26 December.
+- Two chat assistants read the script twice, as a judge and as someone who promotes the tools. The first sentence now names the tool.
+- The agent did the filming, the voice, the editing and the upload. The method is in `Tools/video/README.md`.

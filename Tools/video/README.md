@@ -31,3 +31,14 @@ The game had changed (the input ghost, a closer camera, the audience screen, no 
 - The ghost is explained on one picture taken from the side by `TempCover.cs`, at ping 999. The same test takes the picture for the cover; `cover.py` puts the title on it. For the cover, the ghost is kept at full strength during the fall; in the game it fades out as you fall.
 
 The result is 116 seconds long, at -14.8 LUFS.
+
+## How it was made, in one minute (2026-12-30)
+
+A second, separate video for `AI_SHOWCASE.md`: https://youtu.be/0iXBEGIxKWw. The scripts are in `workflow/`.
+
+- `TempPromiseMovie.cs` runs, lets go of the key at ping 500 and films the ghost and the body from the side, once on the code before the fix and once after it. The ghost left behind is drawn stronger than in the game. In this take the body stops 0.51 m past the ghost before the fix and 0.13 m after it.
+- The Rider rename is shown as text from the Air session log of 26 December, shortened where marked. It is not a recording of the IDE.
+- `voice.py` makes the seven lines, `compose.py` draws the scenes and mixes the sound. The finished sound was transcribed to check that every line can be understood.
+- Two chat assistants read the script as a judge and as someone who promotes the tools. The first script named the tools late and left out what Air and the audience screen were for; it was rewritten.
+
+The result is 62 seconds long.

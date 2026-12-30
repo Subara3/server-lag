@@ -1,5 +1,9 @@
 # How Rider, Air and Junie built and checked SERVER LAG
 
+[![Watch how it was made, one minute](docs/media/workflow-video.jpg)](https://youtu.be/0iXBEGIxKWw)
+
+**[Watch it in one minute](https://youtu.be/0iXBEGIxKWw)**
+
 In SERVER LAG, you carry drinks through an esports arena, and each delivery raises your ping, up to 999 ms. A blue ghost shows where your input says you should be, while your body follows with a delay.
 
 On 30 December, Junie read the code and predicted which of the game's explanations would not match how it plays, before any test had run. The tests then found the ghost more than 25 cm out of place in 259 of 336 stops, although all 106 existing tests passed. After the fix, that happened in none of them.

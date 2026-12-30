@@ -95,7 +95,7 @@ The game is built in Unity 6. Its arena, interface and parody ads are drawn by c
 
 **Junie.** Junie predicted which of the game's explanations would not match how it plays, then wrote a test for each. The blue ghost was more than 25 cm off in 259 of 336 stops. After Junie's fix, in none. Junie also reviewed the code and found two bugs and a hole in the inspection script. The script was tightened the same evening, and within the hour it stopped Junie's own next change, which Junie then corrected. The project's naming rules and the queue's screen, with its 16 tests, are Junie's work too.
 
-The whole story, with commits, is in AI_SHOWCASE.md.
+The whole story, with commits, is in AI_SHOWCASE.md. How it was made, in one minute: https://youtu.be/0iXBEGIxKWw
 
 ## Methodology (the approach, and how it answers the category)
 

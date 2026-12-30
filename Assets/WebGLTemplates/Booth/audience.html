@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SERVER LAG - Audience Screen</title>
+    <style>
+      @font-face { font-family: Barlow; src: url("fonts/BarlowCondensed-ExtraBold.ttf") format("truetype"); font-weight: 900; }
+      @font-face { font-family: Barlow; src: url("fonts/BarlowCondensed-SemiBold.ttf") format("truetype"); font-weight: 700; }
+      * { box-sizing: border-box; }
+      html, body { width: 100%; height: 100%; margin: 0; background: #03040a; }
+      body { display: flex; align-items: center; justify-content: center; color: #f0f2fa; font-family: Barlow, "Arial Narrow", Arial, sans-serif; }
+      [hidden] { display: none !important; }
+      #screen { width: min(100vw, 177.7778vh); aspect-ratio: 16 / 9; overflow: hidden; position: relative; font-size: min(1vw, 1.7778vh);
+                background: linear-gradient(130deg, #080c1a 0%, #11152b 60%, #070a16 100%); }
+      #screen::before { content: ""; position: absolute; width: 25em; height: 90em; right: 30em; top: -20em; transform: rotate(20deg); background: #151c36; }
+      header, main, footer { position: relative; }
+      header { height: 5.7em; display: flex; align-items: center; justify-content: space-between; padding: 0 3em; border-bottom: .2em solid #29c7ff; }
+      .brand { color: #29c7ff; font-size: 2em; font-weight: 900; font-style: italic; letter-spacing: .04em; }
+      #runs { color: #a1a8bd; font-size: 1.25em; font-weight: 700; letter-spacing: .08em; }
+      main { height: 46.5em; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); padding: 2.4em 3em 1.5em; gap: 2em; }
+      .feature { min-width: 0; display: flex; flex-direction: column; justify-content: center; padding-right: 1em; }
+      .eyebrow { color: #29c7ff; font-size: 1.45em; font-weight: 900; letter-spacing: .14em; }
+      .title { margin: .1em 0; font-size: 5.7em; font-style: italic; font-weight: 900; line-height: .96; letter-spacing: -.03em; }
+      .description { color: #c5cbdb; font-size: 1.8em; font-weight: 700; line-height: 1.25; max-width: 22em; }
+      .slab { display: inline-block; align-self: flex-start; margin-top: 1.1em; padding: .18em .6em; background: #ffd921; color: #090a12;
+              font-size: 4.5em; font-weight: 900; font-style: italic; transform: skewX(-12deg); }
+      .ping { font-size: 19em; line-height: .8; font-weight: 900; font-style: italic; letter-spacing: -.05em; white-space: nowrap; }
+      .ping span { font-size: .14em; letter-spacing: 0; color: #29c7ff; }
+      .metrics { display: flex; gap: 3em; margin: 1em 0; }
+      .metric-label { color: #a1a8bd; font-size: 1.1em; font-weight: 900; letter-spacing: .12em; }
+      .metric-value { font-size: 3.2em; font-weight: 900; line-height: 1.1; }
+      .drink-label { display: flex; justify-content: space-between; margin-bottom: .4em; color: #a1a8bd; font-size: 1.1em; font-weight: 900; letter-spacing: .12em; }
+      .drink-track { height: 1.3em; background: #292e42; transform: skewX(-12deg); }
+      #drink-fill { height: 100%; width: 0; background: #29c7ff; }
+      #next { margin-top: 1em; padding: .35em 1em; background: #ffd921; color: #090a12; font-weight: 900; line-height: 1.05; }
+      #next-label { display: inline-block; font-size: 2em; font-style: italic; }
+      #next-value { display: flex; margin-top: .15em; font-size: 2.6em; white-space: nowrap; }
+      #next-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+      #next-ping { margin-left: .3em; }
+      #rank-name { color: #29c7ff; font-size: 2.5em; font-weight: 900; font-style: italic; overflow-wrap: anywhere; }
+      #result-place { color: #ffd921; margin-top: .5em; font-size: 2.6em; font-weight: 900; }
+      #paused { align-self: flex-start; margin-bottom: 1em; padding: .2em .6em; background: #a344ff; color: white; font-size: 1.8em; font-weight: 900; }
+      .board { min-width: 0; min-height: 0; display: flex; flex-direction: column; padding: 1.5em 1.7em; background: #101629; border-top: .3em solid #ffd921; }
+      .board-title { margin: 0 0 .45em; font-size: 2.4em; font-weight: 900; font-style: italic; }
+      .board-head, .row { display: grid; grid-template-columns: 12% minmax(0, 1fr) 21% 21%; align-items: center; gap: .3em; }
+      .board-head { padding: .3em .4em; color: #a1a8bd; font-size: 1.05em; font-weight: 900; letter-spacing: .08em; }
+      #rows { flex: 1; min-height: 0; display: grid; grid-template-rows: repeat(8, 1fr); }
+      .row { min-height: 0; padding: .1em .3em; border-bottom: .06em solid #30384f; font-size: 2.25em; font-weight: 900; }
+      .row.highlighted { background: #ffd921; color: #090a12; }
+      .row-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .number { text-align: right; }
+      #empty { padding: 1em .2em; color: #a1a8bd; font-size: 1.5em; font-weight: 700; }
+      footer { height: 4em; padding: .5em 3em; color: #a1a8bd; font-size: 1em; font-weight: 700; letter-spacing: .12em; }
+      #fullscreen { position: absolute; right: 2em; bottom: 1em; border: 0; padding: .4em .8em; background: #ffd921; color: #090a12;
+                    font: 900 italic 1.1em Barlow, "Arial Narrow", Arial, sans-serif; cursor: pointer; transform: skewX(-12deg); }
+    </style>
+  </head>
+  <body>
+    <div id="screen">
+      <header><div class="brand">SERVER LAG</div><div id="runs">0 RUNS TODAY</div></header>
+      <main>
+        <section class="feature" aria-live="polite">
+          <div id="paused" hidden>PAUSED</div>
+          <div id="waiting"><div class="eyebrow">AUDIENCE SCREEN</div><div class="title">WAITING FOR<br>THE GAME</div></div>
+          <div id="idle" hidden>
+            <div class="eyebrow">WELCOME TO THE ARENA</div>
+            <div class="title">SERVER<br>LAG</div>
+            <div class="description">Deliver drinks. Every delivery makes your ping worse.</div>
+            <div class="slab">YOUR TURN</div>
+          </div>
+          <div id="playing" hidden>
+            <div class="eyebrow">LIVE PING</div>
+            <div class="ping"><span>PING</span> <b id="live-ping">0</b></div>
+            <div class="metrics">
+              <div><div class="metric-label">SECONDS LEFT</div><div id="seconds" class="metric-value">0</div></div>
+              <div><div class="metric-label">DELIVERIES</div><div id="deliveries" class="metric-value">0</div></div>
+            </div>
+            <div class="drink-label"><span>DRINK LEFT</span><span id="drink-percent">0%</span></div>
+            <div class="drink-track"><div id="drink-fill"></div></div>
+            <div id="next" hidden><div id="next-label"></div><div id="next-value"><span id="next-name"></span><span id="next-ping"></span></div></div>
+          </div>
+          <div id="result" hidden>
+            <div class="eyebrow">RUN COMPLETE</div>
+            <div class="ping"><span>PING</span> <b id="result-ping">0</b></div>
+            <div id="rank-name"></div>
+            <div id="result-place"></div>
+          </div>
+        </section>
+        <section class="board" aria-label="Today's best">
+          <h1 class="board-title">TODAY'S BEST</h1>
+          <div class="board-head"><span>POS</span><span>NAME</span><span class="number">PING</span><span class="number">SEC</span></div>
+          <div id="rows"></div>
+          <div id="empty">NO RUNS YET TODAY</div>
+        </section>
+      </main>
+      <footer>THE MORE YOU DELIVER, THE WORSE YOUR PING</footer>
+      <button id="fullscreen" type="button">FULLSCREEN</button>
+    </div>
+    <script>
+      (function () {
+        var ids = ["waiting", "idle", "playing", "result", "paused", "runs", "live-ping", "seconds", "deliveries", "drink-percent", "drink-fill", "next", "next-label", "next-name", "next-ping", "result-ping", "rank-name", "result-place", "rows", "empty", "fullscreen"];
+        var el = {};
+        ids.forEach(function (id) { el[id] = document.getElementById(id); });
+        var staleTimer;
+
+        function showMode(mode, paused) {
+          ["waiting", "idle", "playing", "result"].forEach(function (name) { el[name].hidden = name !== mode; });
+          el.paused.hidden = !paused || mode === "waiting";
+        }
+
+        function addCell(row, value, className) {
+          var cell = document.createElement("span");
+          cell.className = className || "";
+          cell.textContent = String(value == null ? "" : value);
+          row.appendChild(cell);
+        }
+
+        function render(state) {
+          if (!state || ["idle", "playing", "result"].indexOf(state.mode) === -1) return;
+          var rows = Array.isArray(state.rows) ? state.rows.slice(0, 8) : [];
+          el.runs.textContent = state.runsToday + (state.runsToday === 1 ? " RUN TODAY" : " RUNS TODAY");
+          el["live-ping"].textContent = state.ping;
+          var t = Math.max(0, Math.min(1, ((Number(state.ping) || 0) - 400) / 599));
+          el["live-ping"].style.color = "rgb(" + [Math.round(247.35 + 7.65 * t), Math.round(247.35 - 196.35 * t), Math.round(237.15 - 168.3 * t)].join(",") + ")";
+          el["result-ping"].textContent = state.ping;
+          el.seconds.textContent = state.seconds;
+          el.deliveries.textContent = state.deliveries;
+          var drink = Math.max(0, Math.min(100, Number(state.drink) || 0));
+          el["drink-percent"].textContent = Math.round(drink) + "%";
+          el["drink-fill"].style.width = drink + "%";
+          var next = typeof state.nextToBeat === "string" ? state.nextToBeat : "";
+          var prefix = "NEXT TO BEAT: ";
+          el.next.hidden = !next;
+          el["next-label"].textContent = next.indexOf(prefix) === 0 ? "NEXT TO BEAT" : next;
+          var target = next.indexOf(prefix) === 0 ? next.slice(prefix.length) : "";
+          var pingSuffix = target.match(/ - PING \d+$/);
+          el["next-name"].textContent = pingSuffix ? target.slice(0, -pingSuffix[0].length) : target;
+          el["next-ping"].textContent = pingSuffix ? pingSuffix[0].replace(/^\s+/, "") : "";
+          el["rank-name"].textContent = state.rankName || "";
+          el["result-place"].textContent = "#" + state.resultRank + " OF " + state.runsToday + " TODAY";
+          while (el.rows.firstChild) el.rows.removeChild(el.rows.firstChild);
+          rows.forEach(function (entry) {
+            var row = document.createElement("div");
+            row.className = entry.highlighted ? "row highlighted" : "row";
+            addCell(row, entry.place);
+            addCell(row, entry.name, "row-name");
+            addCell(row, entry.ping, "number");
+            addCell(row, Number(entry.seconds).toFixed(1), "number");
+            el.rows.appendChild(row);
+          });
+          el.empty.hidden = rows.length > 0;
+          showMode(state.mode, state.paused);
+          clearTimeout(staleTimer);
+          staleTimer = setTimeout(function () { showMode("waiting", false); }, 5000);
+        }
+
+        try {
+          if (typeof BroadcastChannel !== "undefined") {
+            var channel = new BroadcastChannel("ping-game-audience");
+            channel.onmessage = function (event) {
+              try { render(JSON.parse(event.data)); } catch (error) { }
+            };
+          }
+        } catch (error) { }
+
+        el.fullscreen.onclick = function () {
+          if (!document.documentElement.requestFullscreen) return;
+          try {
+            var request = document.documentElement.requestFullscreen();
+            if (request && request.catch) request.catch(function () { });
+          } catch (error) { }
+        };
+        document.addEventListener("fullscreenchange", function () { el.fullscreen.hidden = !!document.fullscreenElement; });
+      }());
+    </script>
+  </body>
+</html>

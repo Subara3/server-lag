@@ -359,7 +359,7 @@ namespace PingGame
             Delay.Reset();
             Player.ResetForRun();
             Arena.ClearObstacles();
-            AddObstacles();
+            AddObstaclesForRun(false);
             PickSeat();
             Cursor.lockState = CursorLockMode.Locked;
             ShowStart();
@@ -419,7 +419,6 @@ namespace PingGame
             // 視点はすぐ動き、体だけがping分遅れて動く。
             StepInput();
 
-            UpdateGhost();
             RecordTrail();
 
             // 残り10秒から、1秒ごとに音で知らせる
@@ -432,6 +431,7 @@ namespace PingGame
                 Deliver();
             }
 
+            if (State == GameState.Playing) UpdateGhost();
             if (State == GameState.Playing && Elapsed >= tuning.timeLimit) End(EndReason.TimeUp);
         }
 
@@ -873,12 +873,41 @@ namespace PingGame
 
         void AddObstacles()
         {
+            AddObstaclesForRun(true);
+        }
+
+        void AddObstaclesForRun(bool delivery)
+        {
             int want = Mathf.Min(tuning.obstaclesAtStart + Level * tuning.obstaclesPerLevel, tuning.obstaclesMax);
             while (Arena.ObstacleCount < want)
             {
                 bool moving = Level >= tuning.moversFromLevel && Arena.ObstacleCount % 3 == 0;
-                if (!Arena.TryAddObstacle(Player.transform.position, moving)) break;
+                if (delivery)
+                {
+                    Rigidbody body = Player.GetComponent<Rigidbody>();
+                    float clearance = SpawnClearance(body, moving);
+                    if (float.IsInfinity(clearance) || !Arena.TryAddObstacle(body.position, moving, clearance)) break;
+                }
+                else if (!Arena.TryAddObstacle(Player.transform.position, moving)) break;
             }
+        }
+
+        // 曲がる入力や反応前の入力も含め、止まるまでに届き得る範囲の外に置く。
+        float SpawnClearance(Rigidbody body, bool moving)
+        {
+            if (tuning.moveResponse <= 0f) return float.PositiveInfinity;
+            Vector3 velocity = body.linearVelocity;
+            float speed = Mathf.Max(tuning.moveSpeed, new Vector2(velocity.x, velocity.z).magnitude);
+            float reaction = 0.35f + Time.deltaTime + Time.fixedDeltaTime * 2f;
+            if (LossActive || (LossWarning > 0f && LossWarning <= reaction) ||
+                (LossWarning <= 0f && tuning.lossTelegraph <= reaction && Level >= tuning.lossFromLevel))
+            {
+                reaction += Mathf.Max(0f, tuning.lossDuration);
+            }
+            float stopping = speed / tuning.moveResponse;
+            // 箱の角、体の半径、歩く人の往復幅も含める。
+            float colliderMargin = 0.4f + 1.1f * Mathf.Sqrt(2f) * 0.5f + 0.1f;
+            return speed * (PingSeconds + reaction) + stopping + colliderMargin + (moving ? 2.4f : 0f);
         }
 
         // いまの位置から離れた席を次の届け先にする。離れた席が無ければ一番遠い席。

@@ -186,10 +186,15 @@ namespace PingGame
         /// </summary>
         public bool TryAddObstacle(Vector3 playerPosition, bool moving)
         {
+            return TryAddObstacle(playerPosition, moving, 3.5f);
+        }
+
+        public bool TryAddObstacle(Vector3 playerPosition, bool moving, float playerClearance)
+        {
             for (int attempt = 0; attempt < 500; attempt++)
             {
                 Vector3 position = new Vector3(Random.Range(-halfX + 3f, halfX - 3f), 0f, Random.Range(-halfZ + 3f, halfZ - 3f));
-                if (FlatDistance(position, playerPosition) < 3.5f) continue;
+                if (FlatDistance(position, playerPosition) < Mathf.Max(3.5f, playerClearance)) continue;
                 if (IsNearSeat(position, tuning.deliveryRadius + 1.6f)) continue;
                 if (IsNearObstacle(position, tuning.obstacleSpacing)) continue;
 

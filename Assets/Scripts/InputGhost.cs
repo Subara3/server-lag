@@ -10,7 +10,7 @@ namespace PingGame
     public class InputGhost : MonoBehaviour
     {
         // 体との距離がこの範囲で、見えない状態からはっきり見える状態へ変わる（pingが低い間は体に重なるので出さない）
-        const float FadeFrom = 0.45f, FadeTo = 1.5f;
+        const float FadeFrom = 0.55f, FadeTo = 1.5f;
         const float DashGap = 0.5f;
         const int DashCount = 16;
         // 転んでから消えるまでの秒数
@@ -33,6 +33,8 @@ namespace PingGame
         readonly Transform[] dashes = new Transform[DashCount];
         Transform figure, floor, disc;
         Humanoid human;
+        Game game;
+        Rigidbody playerBody;
         Material bodyMaterial, floorMaterial;
         float leaving;
 
@@ -46,6 +48,8 @@ namespace PingGame
 
         void Setup()
         {
+            game = GetComponentInParent<Game>();
+            playerBody = game.Player.GetComponent<Rigidbody>();
             bodyMaterial = new Material(Look.FindShader("Ghost")) { name = "Input Ghost" };
             floorMaterial = new Material(Look.FindShader("Additive")) { name = "Input Ghost Floor" };
 
@@ -88,12 +92,7 @@ namespace PingGame
         /// <summary>走っている間、毎フレーム呼ぶ。half は、会場の中で立てる範囲（中心からの幅）。</summary>
         public void Follow(Vector3 body, InputDelayLine delay, float pingSeconds, float moveSpeed, Vector2 half, bool cut)
         {
-            delay.Trace(Time.time, pingSeconds, path);
-            for (int i = 0; i < path.Count; i++)
-            {
-                Vector2 p = path[i] * moveSpeed;
-                path[i] = new Vector2(Mathf.Clamp(body.x + p.x, -half.x, half.x), Mathf.Clamp(body.z + p.y, -half.y, half.y));
-            }
+            TraceRest(body, delay, pingSeconds, moveSpeed, half);
             Vector2 end = path[^1];
             Distance = Vector2.Distance(end, new Vector2(body.x, body.z));
             leaving = LeaveSeconds;
@@ -107,6 +106,39 @@ namespace PingGame
 
             PlaceDashes();
             Paint(Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(FadeFrom, FadeTo, Distance)), cut ? Hud.Red : Hud.Cyan, cut ? 0.5f : 0f);
+        }
+
+        void TraceRest(Vector3 body, InputDelayLine delay, float pingSeconds, float moveSpeed, Vector2 half)
+        {
+            path.Clear();
+            path.Add(new Vector2(body.x, body.z));
+            Vector3 position = playerBody.position;
+            Vector3 currentVelocity = playerBody.linearVelocity;
+            Vector2 point = new Vector2(position.x, position.z);
+            Vector2 velocity = new Vector2(currentVelocity.x, currentVelocity.z);
+            path.Add(point);
+
+            float step = Time.fixedDeltaTime;
+            float k = Mathf.Clamp01(step * game.tuning.moveResponse);
+            if (step <= 0f || k <= 0f) return;
+
+            // 物理演算は補間された見た目より先にあり、入力は次の固定更新から届く。
+            double release = Time.timeAsDouble;
+            double first = Time.fixedTimeAsDouble + step;
+            int entry = 0;
+            for (int tick = 0; first + tick * (double)step - pingSeconds < release; tick++)
+            {
+                float at = (float)(first + tick * (double)step) - pingSeconds;
+                while (entry + 1 < delay.Count && delay[entry + 1].Time <= at) entry++;
+                velocity += (delay[entry].Dir * moveSpeed - velocity) * k;
+                point += velocity * step;
+                point = new Vector2(Mathf.Clamp(point.x, -half.x, half.x), Mathf.Clamp(point.y, -half.y, half.y));
+                path.Add(point);
+            }
+
+            // 離したあとの速度は毎回 (1-k) 倍になるので、残りの移動は等比級数の和になる。
+            point += velocity * (step * (1f - k) / k);
+            path.Add(new Vector2(Mathf.Clamp(point.x, -half.x, half.x), Mathf.Clamp(point.y, -half.y, half.y)));
         }
 
         /// <summary>体が転んだあと、毎フレーム呼ぶ。最後にいた場所で、乱れながら消える。</summary>
@@ -132,22 +164,24 @@ namespace PingGame
         // 体から分身までの、これから通る道に沿って点線を並べる
         void PlaceDashes()
         {
+            float total = 0f;
+            for (int i = 1; i < path.Count; i++) total += Vector2.Distance(path[i - 1], path[i]);
+            int count = total < 0.001f ? 0 : Mathf.Min(DashCount, Mathf.CeilToInt(total / DashGap));
             int used = 0;
-            float next = DashGap;
             float walked = 0f;
             for (int i = 1; i < path.Count; i++)
             {
                 Vector2 from = path[i - 1], step = path[i] - from;
                 float length = step.magnitude;
-                if (length < 0.001f) continue;
+                if (length <= 0f) continue;
                 Quaternion turn = Quaternion.LookRotation(new Vector3(step.x, 0f, step.y));
-                while (used < DashCount && next <= walked + length)
+                while (used < count && total * (used + 1) / count <= walked + length + 0.0001f)
                 {
-                    Vector2 p = from + step * ((next - walked) / length);
+                    float next = total * (used + 1) / count;
+                    Vector2 p = used == count - 1 ? path[^1] : from + step * Mathf.Clamp01((next - walked) / length);
                     dashes[used].SetPositionAndRotation(new Vector3(p.x, 0.03f, p.y), turn);
                     dashes[used].gameObject.SetActive(true);
                     used++;
-                    next += DashGap;
                 }
                 walked += length;
             }

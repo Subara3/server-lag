@@ -465,3 +465,8 @@ The developer said that using Rider's own features only a little on the last day
 - The new browser build was uploaded to https://subara3.com/freegame/server-lag/ and the title and a run were checked at that address.
 - This work was done by an agent session outside Rider.
 - Not checked: the Windows audience screen on a real second monitor, and a real phone.
+
+### The video published and the Devpost page updated
+- The new video is on YouTube (https://youtu.be/jaRQIFxz8Sk, 1:56). The owner chose the file; the agent entered the title, the description and the thumbnail. The earlier video is still there.
+- The owner said the text listed excuses and did too little to win a judge over. A chat assistant read it as a judge in two rounds, and it was rewritten as one project story, without the sections on challenges, lessons and plans.
+- The Devpost page (story, seven pictures, thumbnail, video) and the form (Junie "Yes, extensively" and the other fields) were updated and read back after saving. The project is still marked as submitted.

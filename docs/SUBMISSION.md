@@ -109,9 +109,9 @@ The whole story, with commits, is in AI_SHOWCASE.md.
 
 Unity, C#, Universal Render Pipeline, JetBrains Rider, JetBrains Air, Junie, Unity CLI, WebGL
 
-## Devpost form, next update (not sent yet)
+## Devpost form, updated on 2026-12-30
 
-Replace on the project page: the tagline and the project story (above). Replace in the form: the methodology (without the bold marks) and the two fields below. Send this only after the site, the release and the repository hold the same version.
+Sent on 2026-12-30: the tagline and the project story (above), the pictures, the video, the methodology (without the bold marks) and the fields below.
 
 How the project meets the main technology requirement:
 
@@ -136,7 +136,7 @@ Evidence: AI_SHOWCASE.md, docs/JUNIE_REVIEW.md, docs/JUNIE_TASK3.md, docs/JUNIE_
 Solo project. The concept, lag itself as the whole game, is mine, and so is every call on feel, difficulty, sound and licences. I played the builds and decided what stayed, and I asked for the changes that make it work as a booth game: shorter turns, falls you can see, a wider-looking arena. Most of the code was written by an AI coding agent in a JetBrains Air session inside Rider, working to my direction. Junie reviewed it, wrote tests and fixes, and built the audience screen.
 ```
 
-Gallery for the next update, in order, with captions (thumbnail: `docs/media/cover-3x2.jpg`):
+Gallery, in order, with captions (thumbnail: `docs/media/cover-3x2.jpg`):
 
 1. `ghost.jpg`: Ping 999. The blue ghost stands where your keys say you are; your body gets there a second later.
 2. `spill.gif`: Run into someone and you fall over and spill the drink.
@@ -148,7 +148,7 @@ Gallery for the next update, in order, with captions (thumbnail: `docs/media/cov
 
 ## Devpost form, as submitted (2026-12-27)
 
-This section records the form as it was sent. The numbers in it (78 tests, 31 refactorings) are those of that moment. The sections above are newer; the Devpost page has not been changed yet.
+This section records the form as it was sent. The numbers in it (78 tests, 31 refactorings) are those of that moment. The section above records the update of 2026-12-30.
 
 Project page: https://devpost.com/software/server-lag
 

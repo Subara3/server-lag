@@ -21,7 +21,7 @@ Built for the Cloud9 x JetBrains "Sky's The Limit" Hackathon, Category 3 (Event 
 - Carry the drink to the seat marked with the yellow beam. Deliver it and the next seat lights up.
 - Each delivery moves the ping one step: 20, 60, 100, 150, 200, 300, 400, 500, 640, 800, 999.
 - What you press is recorded with its time and reaches your character one ping later. The INPUT DELAY bar shows the key presses that are still on the way, and from about ping 200 a see-through copy of you runs ahead to where your input already is.
-- Run into a wall, a person or a crate and you fall over and spill. A person or a crate costs 35 % of the drink and a wall 12 %, and nothing refills it: the third collision with a person or a crate always ends the run. An empty glass ends the run. So does the clock (120 seconds).
+- Run into a wall, a person or a crate and you fall over and spill. A person or a crate costs 35 % of the drink and a wall 12 %, and nothing refills it: three such collisions end the run. For a moment after a delivery or after getting up, a collision costs nothing. An empty glass ends the run. So does the clock (120 seconds).
 - Your result reads "I survived up to PING 640".
 - Just for fun, and worth nothing: a beach ball you can kick, a cat that crosses the floor (it runs if you get close, and comes over to watch when you fall), and a support desk that reassures you while you are on the floor ("YOUR CONTROLLER IS PROBABLY FINE."). None of them has a collider, so they never change a run.
 

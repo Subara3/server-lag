@@ -85,15 +85,15 @@ Ten boards around the arena take real sponsor names or artwork from a settings f
 
 Every input is recorded with its time, and the body receives the input from one ping ago. The ghost and packet loss use the same record. A bot plays through that same delayed input at different skill levels, and its runs were used to choose the difficulty numbers.
 
-The game is built in Unity 6. Its arena, interface and parody ads are drawn by code, and 106 automated tests play the real game: crashes, deliveries, teleports, packet loss, the camera and the booth features.
+The game is built in Unity 6. Its arena, interface and parody ads are drawn by code, and 110 automated tests play the real game: crashes, deliveries, teleports, packet loss, the camera and the booth features.
 
 ### Built with Rider, Air and Junie
 
-**Air and Rider.** An AI coding agent in a JetBrains Air session inside Rider wrote most of the code. It also ran Rider's own refactorings from that session, 36 times. The result screen's main method went from 119 lines to 41, and the game loop from 110 to 59.
+**Air and Rider.** An AI coding agent in a JetBrains Air session inside Rider wrote most of the code. From that session it could preview a Rider refactoring, see every use it would touch, and then apply it. It applied 36. The result screen's main method went from 119 lines to 41, and the game loop from 110 to 59.
 
 **Inspections.** JetBrains inspections went from 830 findings to 18, each with a written reason, and a script stops any change that adds a new one. They caught 16 numbers and dates that would have gone wrong abroad: on a German booth PC, a time would have read "12,5 S".
 
-**Junie.** Junie reviewed the game and found two bugs, and a hole in that inspection script. The script was tightened the same evening. Within the hour it refused Junie's own next change, and Junie corrected it. Junie went on to write the project's naming rules and to build the queue's screen, with 16 tests.
+**Junie.** Junie predicted which of the game's explanations would not match how it plays, then wrote a test for each. The blue ghost was more than 25 cm off in 259 of 336 stops. After Junie's fix, in none. Junie also reviewed the code and found two bugs and a hole in the inspection script. The script was tightened the same evening, and within the hour it stopped Junie's own next change, which Junie then corrected. The project's naming rules and the queue's screen, with its 16 tests, are Junie's work too.
 
 The whole story, with commits, is in AI_SHOWCASE.md.
 
@@ -103,7 +103,7 @@ The whole story, with commits, is in AI_SHOWCASE.md.
 2. **Make the delay visible.** The camera answers at once and the body obeys late. The ghost shows where the input already is, so the player and the queue can both see why a crash happened.
 3. **Find the fun first.** A throwaway 2D page tested the feel of the delay, then a gray box in 3D. Characters, lights and sound came after the delay had been played in both.
 4. **Tune with a bot and a person.** The developer played and asked for a faster turnover. A bot that plays through the same delayed input was then used to choose the numbers: the drink no longer refills, and a crash costs more.
-5. **Give each JetBrains tool a job.** An agent in Air wrote most of the code inside Rider. Rider's refactorings reshaped it. Junie reviewed it and built features. JetBrains inspections and 106 automated tests checked the changes.
+5. **Give each JetBrains tool a job.** An agent in Air wrote most of the code inside Rider. Rider's refactorings reshaped it. Junie reviewed it and built features. JetBrains inspections and 110 automated tests checked the changes.
 
 ## Built with
 
@@ -122,13 +122,13 @@ Air and Rider: an AI coding agent in an Air session inside Rider wrote most of t
 
 Inspections: 830 findings on the first run, 18 now, each with a written reason. Tools/inspect.py fails when a new finding appears.
 
-Junie: reviewed the refactored code and found two bugs and a hole in the inspection script; turned its own review into tests and fixes in two rounds (ten tests and two fixes, then three tests and three fixes); wrote the project's naming rules; and built the audience screen (second monitor, no network) with 16 tests. The inspections sent Junie's code back twice, and Junie corrected it.
+Junie: reviewed the refactored code and found two bugs and a hole in the inspection script; turned its own review into tests and fixes in two rounds (ten tests and two fixes, then three tests and three fixes); predicted which of the game's explanations would not match how it plays, wrote a test for each and fixed the two that failed (the blue ghost was more than 25 cm off in 259 of 336 stops, now in none); wrote the project's naming rules; and built the audience screen (second monitor, no network) with 16 tests. The inspections sent Junie's code back twice, and Junie corrected it.
 
-Evidence: AI_SHOWCASE.md, docs/JUNIE_REVIEW.md, docs/JUNIE_TASK3.md, docs/JUNIE_CHANGES3.md, .junie/guidelines.md, .editorconfig, Tools/inspect.py, the .idea folder and DEVLOG_en.md.
+Evidence: AI_SHOWCASE.md, docs/JUNIE_REVIEW.md, docs/JUNIE_TASK3.md, docs/JUNIE_CHANGES3.md, docs/JUNIE_CHANGES4.md, .junie/guidelines.md, .editorconfig, Tools/inspect.py, the .idea folder and DEVLOG_en.md.
 ```
 
 - Junie used: "Yes, extensively" (it was "Yes, briefly"). Decided by the submitter on 2026-12-30.
-- Testing instructions: 78 tests becomes 106, and the booth features gain the audience screen (the button on the title page in a desktop browser; F3 on Windows with a second monitor).
+- Testing instructions: 78 tests becomes 110, and the booth features gain the audience screen (the button on the title page in a desktop browser; F3 on Windows with a second monitor).
 
 "Describe your contribution" (approved by the submitter on 2026-12-30):
 

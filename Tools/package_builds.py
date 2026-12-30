@@ -4,7 +4,7 @@ Run from the project folder after exporting the browser build and the Windows bu
 
     python Tools/package_builds.py
 
-It reads Builds/WebGL and Builds/Windows and writes, without changing either:
+It adds the licences folder to Builds/WebGL and Builds/Windows, and writes from them:
 
     Builds/site/server-lag/               the folder to upload to the web site
     Builds/itch/server-lag-itch.zip       the browser build for itch.io (index.html at the top)
@@ -59,11 +59,23 @@ def write_zip(target, source, booth_path, changes, prefix=""):
     return target
 
 
+def add_licences(build):
+    """Put the licence, the credits and the third-party notices next to the game."""
+    target = os.path.join(build, "licenses")
+    shutil.copytree(os.path.join(ROOT, "ThirdParty"), os.path.join(target, "ThirdParty"), dirs_exist_ok=True)
+    for name in ("LICENSE", "CREDITS.md"):
+        shutil.copy2(os.path.join(ROOT, name), target)
+
+
 def main():
     web = os.path.join(BUILDS, "WebGL")
     windows = os.path.join(BUILDS, "Windows")
     if not os.path.isfile(os.path.join(web, "index.html")):
         sys.exit("Builds/WebGL/index.html is missing. Export the browser build first.")
+
+    add_licences(web)
+    if os.path.isdir(windows):
+        add_licences(windows)
 
     site = os.path.join(BUILDS, "site", "server-lag")
     if os.path.isdir(site):

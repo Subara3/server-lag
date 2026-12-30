@@ -470,3 +470,15 @@ The developer said that using Rider's own features only a little on the last day
 - The new video is on YouTube (https://youtu.be/jaRQIFxz8Sk, 1:56). The owner chose the file; the agent entered the title, the description and the thumbnail. The earlier video is still there.
 - The owner said the text listed excuses and did too little to win a judge over. A chat assistant read it as a judge in two rounds, and it was rewritten as one project story, without the sections on challenges, lessons and plans.
 - The Devpost page (story, seven pictures, thumbnail, video) and the form (Junie "Yes, extensively" and the other fields) were updated and read back after saving. The project is still marked as submitted.
+
+### Does the game do what it tells players? (Junie's fourth task)
+- Junie was given five things the game tells players and added a sixth (three collisions end the run). It wrote its predictions before any number existed, then a check for each (`Assets/Tests/PlayMode/PromiseProbes.cs`, not part of the normal test run). The agent session outside Rider ran Unity and measured.
+- The blue ghost: the body stopped more than 25 cm from it in 259 of 336 stops (0.56 m at worst). After the fix, in none (0.13 m at worst). The slide before stopping had not been counted.
+- People and crates added after a delivery: unavoidable in 20 of 800 scenes at ping 200 to 500. After the fix, in none. The path still to be run from keys already sent had not been avoided. The number added was as planned in all 60 runs, before and after.
+- No problem with teleports (221 scenes), packet loss (80 trials) or the route to the next seat (220 layouts). Of 240 teleport scenes, 19 were interrupted and are not counted.
+- The three collisions have an exception, the short safe period after a fall or a delivery, so the README sentence was corrected.
+- Junie's first report had a table with figures that were not in the measurements. It was compared with the raw output and sent back; each row of the new table quotes the output. The inspection had also gone from 18 to 31 findings; it went back to Junie and is at 18 again.
+- The four new tests all fail on the old code and pass on the new. In total 48 Edit Mode and 62 Play Mode tests pass, 110 together.
+- `AI_SHOWCASE.md` was rewritten. Two chat assistants read it twice, as a judge and as someone who promotes the tools.
+- The browser build (30,002,064 bytes) and the Windows build were exported through the Unity CLI, both with zero errors. The browser build was opened in Chrome from a local server: title, start, moving, falling. The Windows build ran for 12 seconds without a window or sound, with no exceptions.
+- `Tools/package_builds.py` now adds the licence texts to the packages (they had been copied by hand).

@@ -166,7 +166,7 @@ Windows版は自分のアドレスを知らないので、サイトのアドレ�
 |---|---|
 | リポジトリ | GitHub の公開リポジトリのアドレス |
 | 遊べるビルド | ロリポップのアドレス。Windows版は Releases のアドレスを説明文に書く |
-| 動画 | https://youtu.be/s5lxyN4QXno （2026-12-27 公開、1分44秒） |
+| 動画 | https://youtu.be/jaRQIFxz8Sk （2026-12-30 公開、1分56秒） |
 | 説明文（英語） | `README.md` を元にする |
 | 作り方の短い説明 | `AI_SHOWCASE.md` を元にする |
 | ボーナス賞の文章 | `AI_SHOWCASE.md` と `DEVLOG.md` を元にする |

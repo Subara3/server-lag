@@ -8,7 +8,7 @@ SERVER LAG
 
 ## Tagline (one line)
 
-A two-minute booth game: every drink you deliver makes your own ping worse.
+A two-minute booth game: every delivery raises your ping, up to 999 ms, and your body obeys late.
 
 ## Category
 
@@ -19,7 +19,7 @@ Category 3: Event Mini Game
 - Play in the browser: https://subara3.com/freegame/server-lag/
 - Source: https://github.com/Subara3/server-lag
 - Windows build: https://github.com/Subara3/server-lag/releases/latest
-- Video: https://youtu.be/s5lxyN4QXno
+- Video: https://youtu.be/jaRQIFxz8Sk
 
 ## Video on YouTube (title and description)
 
@@ -32,7 +32,7 @@ SERVER LAG: every drink you deliver makes your ping worse (Cloud9 x JetBrains Ha
 Description:
 
 ```
-SERVER LAG is a two-minute booth game for esports events. You are the drink runner in an arena. Every drink you deliver makes your own ping worse, from 20 ms up to 999 ms. The camera still answers at once; only your body obeys late.
+SERVER LAG is a two-minute booth game for esports events. You are the drink runner in an arena. Every drink you deliver makes your own ping worse, from 20 ms up to 999 ms. The camera still answers at once; only your body obeys late. A blue ghost runs ahead to where your keys say you are, and a second screen shows the whole queue your live ping.
 
 Play in the browser: https://subara3.com/freegame/server-lag/
 Source (MIT): https://github.com/Subara3/server-lag
@@ -45,119 +45,73 @@ The run in this video is played by the game's own bot, through the same delayed 
 
 Settings: public; not made for kids.
 
-## The problem, and who it is for (short pitch)
+## Project story (the body of the Devpost page)
 
-A booth at an esports event has to make people stop, give the queue something to watch, and send players home with something to remember.
+You run drinks to the players in an esports arena, and every delivery raises your own ping, from 20 ms to 999 ms. The camera answers at once, while your body obeys late by exactly the ping on screen. A blue ghost runs ahead to where your keys say you are, and your body follows it into walls, crates and people as the announcer calls the crash.
 
-SERVER LAG uses the one problem everyone in that hall has had: lag. You run drinks to the players in an arena. Each delivery raises your ping by a step, from 20 ms to 999 ms. The camera responds immediately. Your body obeys late. A see-through copy of you runs ahead to where your input already is, and your body follows it, often straight into a wall, while the game's announcer and crowd call the crash.
+SERVER LAG is a two-minute booth game built around that delay, with a second screen for the queue.
 
-**For people walking past.** When nobody is playing, the game plays itself, falls included.
+### The queue has its own screen
 
-**For the queue.** A second monitor shows the live ping, the drink that is left, today's ranking and the score to beat next. The highest ping wins, and the faster run breaks a tie. It needs no Wi-Fi.
+A second monitor shows the live ping, the drink that is left, today's ranking and the score to beat next. It runs on the booth machine and needs no Wi-Fi.
 
-**For the player.** At 500 ms, reacting is too late. You have to turn before the corner and read where people will be, half a second ahead. That skill grows from one turn to the next, and the ping ladder shows exactly how far it got you.
+The ghost makes the delay visible, so people watching can see the crash coming before the player's body gets there. When nobody is playing, the game plays itself, falls included.
 
-**For booth staff.** A run lasts two minutes at most, three hard falls empty the glass, and the title comes back by itself. Ten boards around the arena take real sponsor names or artwork from a settings file, with no rebuild. F2 shows how many people played and how far they got.
+### The skill: reading ahead
 
-**After the event.** The result card has a photo of your best fall, the ping you survived and a QR code: "beat PING 640". A friend scans it and answers the challenge on a phone.
+At 500 ms, reacting is too late. You turn before the corner and steer for where people will be half a second from now. That is the habit a bad connection asks of any online player, and the ping ladder measures it: 20, 60, 100, 150, 200, 300, 400, 500, 640, 800, 999.
+
+Each stage brings trouble that players will recognise:
+
+- **From ping 150**, people walk across your path.
+- **From ping 300**, the other people lag too, and teleport.
+- **From ping 400**, packet loss: for 0.6 seconds your keys are not sent.
+
+Teleports and packet loss are announced before they hit, so a player can learn to beat them. The highest ping wins the day, and the faster run breaks a tie.
+
+### Two minutes, then the next player
+
+The title screen explains the game in three lines, and the first delivery is at ping 20. Three hard falls empty the glass. The title comes back by itself, ready for the next person.
+
+### Players take the challenge home
+
+The result card has a photo of your best fall, the ping you survived and a name for your connection, such as "Coffee Shop Wi-Fi" or "Carrier Pigeon". Its QR code dares a friend: "beat PING 640". The friend can answer on the phone that scanned it.
+
+### Ready for a sponsor
+
+Ten boards around the arena take real sponsor names or artwork from a settings file, with no rebuild. They stand along the floor where the player runs. One key shows staff how many people played today and how far they got.
+
+### How the lag works
+
+Every input is recorded with its time, and the body receives the input from one ping ago. The ghost and packet loss use the same record. A bot plays through that same delayed input at different skill levels, and its runs were used to choose the difficulty numbers.
+
+The game is built in Unity 6. Its arena, interface and parody ads are drawn by code, and 106 automated tests play the real game: crashes, deliveries, teleports, packet loss, the camera and the booth features.
+
+### Built with Rider, Air and Junie
+
+**Air and Rider.** An AI coding agent in a JetBrains Air session inside Rider wrote most of the code. It also ran Rider's own refactorings from that session, 36 times. The result screen's main method went from 119 lines to 41, and the game loop from 110 to 59.
+
+**Inspections.** JetBrains inspections went from 830 findings to 18, each with a written reason, and a script stops any change that adds a new one. They caught 16 numbers and dates that would have gone wrong abroad: on a German booth PC, a time would have read "12,5 S".
+
+**Junie.** Junie reviewed the game and found two bugs, and a hole in that inspection script. The script was tightened the same evening. Within the hour it refused Junie's own next change, and Junie corrected it. Junie went on to write the project's naming rules and to build the queue's screen, with 16 tests.
+
+The whole story, with commits, is in AI_SHOWCASE.md.
 
 ## Methodology (the approach, and how it answers the category)
 
-1. **Start with the queue.** The features came from what a booth needs: a demo that plays by itself, short runs, a ranking on a second monitor, a card to take away, sponsor boards.
-2. **Use one rule.** The camera responds immediately and the body obeys late, by the ping on screen. Walkers, teleports and packet loss are all things online players know, and each is announced before it happens.
-3. **Test the fun before the looks.** First a throwaway 2D page to feel the delay, then a gray box in 3D. Characters, lights and sound came after the developer had played it and said it was fun.
-4. **Tune with a bot and a person.** A bot plays through the same delayed input at different skill levels. When the developer found that players failed too rarely for a moving queue, the bot's runs were used to choose new numbers: the drink no longer refills, and a crash costs more.
-5. **Check every change the same way.** An agent in JetBrains Air wrote most of the code inside Rider. Rider's refactorings changed its structure, Junie reviewed it and built features, and everything had to pass 106 automated tests and the JetBrains inspections.
-
-## About the project
-
-### Inspiration
-
-Everyone who plays online games knows the feeling: you press the key, and the character moves a moment later, straight into a wall. It is infuriating in a match and very funny to watch. SERVER LAG turns that feeling into the whole game, and puts it where esports fans already are: on the arena floor.
-
-The title works twice. You are the server who carries the drinks, and you are lagging against the server.
-
-### What it does
-
-You are the drink runner at an esports event. A yellow beam marks the seat of the player who ordered. Deliver the drink and the next seat lights up.
-
-Every delivery moves your ping one step: 20, 60, 100, 150, 200, 300, 400, 500, 640, 800, 999 ms. The camera still answers at once. Only your body obeys late, by exactly the ping on screen. Run into a wall, a person or a crate and you fall over and spill. An empty glass or the two-minute clock ends the run, and your result reads "I survived up to PING 640".
-
-The ping is the difficulty, and each step adds something that online players will recognise:
-
-- From ping 150, people start walking across your path.
-- From ping 300, the other people lag too: they teleport a few metres.
-- From ping 400, packet loss: for 0.6 seconds your keys are not sent.
-
-Every hazard is announced before it happens (a shrinking circle on the floor, a countdown bar), so a player who has seen it once can learn to deal with it.
-
-It is built for a booth:
-
-- No explanation needed: three lines on the title screen, and the first delivery is at ping 20.
-- A run is two minutes at most. If nobody touches the machine, a demo run plays by itself.
-- An announcer and a crowd react to what you do, with captions on screen.
-- Today's ranking, with an optional six-letter name for the top five, on the game screen and on a second monitor for the queue. No network needed.
-- A result card to take away: a photo of your best fall, your ping, and a nickname for your connection ("Coffee Shop Wi-Fi", "Carrier Pigeon").
-- A QR code that opens the browser version as a challenge: "A friend challenges you: beat PING 640". The link carries only the ping and the time. The browser version has touch controls, so the friend can play on the phone that scanned the code.
-- Ten sponsor boards with ads for made-up brands. Booth staff can replace them with real sponsor names or images by editing a text file, without rebuilding the game.
-- For staff: Esc pauses or quits a run, F2 shows the day's statistics, and a settings file controls run length, volume and the attract mode.
-
-### How it was built
-
-- Unity 6 with the Universal Render Pipeline and the Input System. The arena, the interface and the parody ads are built by code at run time.
-- JetBrains Rider 2026.3 was the IDE. Most of the code was written by an AI coding agent in a JetBrains Air session inside Rider, under the direction of one developer who played the builds and made the decisions. Junie built the audience screen.
-- The lag is a small, tested piece of code: every input is recorded with its time, and the character is given the input from one ping ago. Packet loss and the see-through copy use the same record.
-- 106 automated tests (48 Edit Mode, 58 Play Mode) run the real game: delayed movement, crashes, deliveries, teleports, packet loss, the camera, the result screen and the booth features.
-- Everything that was not made in the project is CC0 or SIL OFL, apart from the announcer's voice, which is synthetic speech from an open model. Sources and licences are listed in CREDITS.md.
-
-How the JetBrains tools were used is told in AI_SHOWCASE.md. DEVLOG_en.md is the day-by-day record.
-
-### Challenges
-
-- **Making lag fun.** The camera never lags, only the body does, and the see-through copy shows where your input already is. You can see why you crashed.
-- **Keeping ping 999 playable.** Every hazard is announced, and a bot that uses the same delayed input can finish the ladder.
-- **Sound from an agent that cannot hear.** Levels, loops and timing were measured from the files, then judged by the developer's ears.
-- **Bugs that only exist in a build.** The first browser build had a pink floor and stopped at the first seat. Since then the builds are opened and played, not only the editor.
-
-### What we are proud of
-
-- The whole booth loop is there: a demo that plays by itself, short runs, a second screen for the queue, a card, a challenge that plays on a phone, sponsor boards and staff statistics.
-- It explains something real about online play. Two minutes in, you know what 300 ms feels like.
-- The check that Junie helped to tighten stopped Junie's own code within the hour.
-
-### What we learned
-
-- One rule that the audience knows already carries more than a list of features.
-- A hazard is fair when it is announced.
-- Automated tests can all pass on code that the inspections still have good reasons to send back.
-
-### What's next
-
-- Real sponsor boards and event branding for a specific event, using the settings file.
-- A world ranking across booths (the browser version already has a simple one).
-- More "bad connection" events at high ping, each with its own warning.
+1. **Start with the queue.** The second screen, the short runs and the result card are there for the people waiting, playing and leaving.
+2. **Make the delay visible.** The camera answers at once and the body obeys late. The ghost shows where the input already is, so the player and the queue can both see why a crash happened.
+3. **Find the fun first.** A throwaway 2D page tested the feel of the delay, then a gray box in 3D. Characters, lights and sound came after the delay had been played in both.
+4. **Tune with a bot and a person.** The developer played and asked for a faster turnover. A bot that plays through the same delayed input was then used to choose the numbers: the drink no longer refills, and a crash costs more.
+5. **Give each JetBrains tool a job.** An agent in Air wrote most of the code inside Rider. Rider's refactorings reshaped it. Junie reviewed it and built features. JetBrains inspections and 106 automated tests checked the changes.
 
 ## Built with
 
 Unity, C#, Universal Render Pipeline, JetBrains Rider, JetBrains Air, Junie, Unity CLI, WebGL
 
-## How JetBrains tools were used
-
-**Rider and Air.** The Unity project was open in Rider, and an AI coding agent in a JetBrains Air session inside it wrote most of the game, its tests and its build scripts. The agent also ran Rider's own refactorings from that session, 36 times: Extract Method 16, Safe Delete 10, Rename 8, Change Signature 2. The method that draws the result screen went from 119 lines to 41, and the main game loop from 110 to 59. When a field that Unity saves in the scene was renamed, Rider added `FormerlySerializedAs`, and the saved value was kept.
-
-**Inspections.** The first run of JetBrains inspections reported 830 findings. The count is now 18, each with a written reason, and `Tools/inspect.py` fails when a new one appears. Sixteen of the findings were numbers and dates formatted with the computer's regional settings: on a German booth PC a time would have read "12,5 S".
-
-**Formatter.** The project's style is written in `.editorconfig` for Rider's formatter (`jb cleanupcode`), so the agent's code and Junie's code come out the same.
-
-**Junie as reviewer.** Junie compared the refactored code with the version before it, confirmed that the behaviour was the same, and found two real bugs. It also found that the inspection script could miss a new finding. The script was made stricter the same evening. Within the hour it refused Junie's own change, ten tests and two fixes, for five new findings, and Junie corrected them.
-
-**Junie as builder.** Junie wrote the project's naming rules, which let a naming inspection with 509 findings be switched back on. It then built the audience screen, the second monitor for the queue, with 16 tests. The inspections sent the first version back with 11 new findings, together with a request for numbers that can be read from several metres away.
-
-The full story, with the commits, Junie's briefs and its unedited answers, is in AI_SHOWCASE.md.
-
 ## Devpost form, next update (not sent yet)
 
-Replace on the project page: the tagline, the short pitch, "About the project" and "How JetBrains tools were used" (the sections above). Replace in the form: the methodology (without the bold marks) and the two fields below. Send this only after the site, the release and the repository hold the same version.
+Replace on the project page: the tagline and the project story (above). Replace in the form: the methodology (without the bold marks) and the two fields below. Send this only after the site, the release and the repository hold the same version.
 
 How the project meets the main technology requirement:
 
@@ -168,7 +122,7 @@ Air and Rider: an AI coding agent in an Air session inside Rider wrote most of t
 
 Inspections: 830 findings on the first run, 18 now, each with a written reason. Tools/inspect.py fails when a new finding appears.
 
-Junie: reviewed the refactored code and found two bugs and a hole in the inspection script; wrote thirteen tests and five fixes from its review; wrote the project's naming rules; and built the audience screen (second monitor, no network) with 16 tests. The inspections sent Junie's code back twice, and Junie corrected it.
+Junie: reviewed the refactored code and found two bugs and a hole in the inspection script; turned its own review into tests and fixes in two rounds (ten tests and two fixes, then three tests and three fixes); wrote the project's naming rules; and built the audience screen (second monitor, no network) with 16 tests. The inspections sent Junie's code back twice, and Junie corrected it.
 
 Evidence: AI_SHOWCASE.md, docs/JUNIE_REVIEW.md, docs/JUNIE_TASK3.md, docs/JUNIE_CHANGES3.md, .junie/guidelines.md, .editorconfig, Tools/inspect.py, the .idea folder and DEVLOG_en.md.
 ```

@@ -482,3 +482,4 @@ The developer said that using Rider's own features only a little on the last day
 - `AI_SHOWCASE.md` was rewritten. Two chat assistants read it twice, as a judge and as someone who promotes the tools.
 - The browser build (30,002,064 bytes) and the Windows build were exported through the Unity CLI, both with zero errors. The browser build was opened in Chrome from a local server: title, start, moving, falling. The Windows build ran for 12 seconds without a window or sound, with no exceptions.
 - `Tools/package_builds.py` now adds the licence texts to the packages (they had been copied by hand).
+- Published: GitHub, release v1.1.1 (with the Windows build), the browser build on the site, and the Devpost story and form. The video is unchanged.

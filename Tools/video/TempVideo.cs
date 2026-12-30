@@ -17,13 +17,16 @@ namespace PingGame.Tests
     {
         // 書き出し先。環境変数 SERVER_LAG_VIDEO_WORK で指定する
         static readonly string Root = (System.Environment.GetEnvironmentVariable("SERVER_LAG_VIDEO_WORK") ?? "VideoWork").Replace("\\", "/");
-        const int Fps = 30, W = 1600, H = 900;
+        const int Fps = 30, W = 1920, H = 1080;
         Game game;
         Camera view;
         RenderTexture target;
         Texture2D image;
         FileStream audio;
-        StreamWriter log;
+        StreamWriter log, audience;
+        // VIDEO_DRY=1 のときは絵と音を書かず、どんな展開になるかの記録だけを取る（よい種を探すため）
+        static readonly bool Dry = System.Environment.GetEnvironmentVariable("VIDEO_DRY") == "1";
+        string lastAudience = "";
         int frame, channels;
         bool recording;
         string last = "";
@@ -36,7 +39,7 @@ namespace PingGame.Tests
         public IEnumerator Capture()
         {
             string frames = Root + "/frames";
-            if (Directory.Exists(frames)) Directory.Delete(frames, true);
+            if (!Dry && Directory.Exists(frames)) Directory.Delete(frames, true);
             Directory.CreateDirectory(frames);
             int seed = 1;
             int.TryParse(System.Environment.GetEnvironmentVariable("VIDEO_SEED"), out seed);
@@ -56,8 +59,9 @@ namespace PingGame.Tests
             view.targetTexture = target;
             image = new Texture2D(W, H, TextureFormat.RGB24, false);
             format = image.graphicsFormat;
-            log = new StreamWriter(Root + "/events.txt", false);
-            audio = new FileStream(Root + "/audio.f32", FileMode.Create);
+            log = new StreamWriter(Root + (Dry ? "/dry" + seed + ".txt" : "/events.txt"), false);
+            audio = new FileStream(Root + (Dry ? "/dry.f32" : "/audio.f32"), FileMode.Create);
+            if (!Dry) audience = new StreamWriter(Root + "/audience.jsonl", false);
 
             // 順位表に見本の記録を入れておく
             string today = Leaderboard.Today;
@@ -82,6 +86,7 @@ namespace PingGame.Tests
             log.WriteLine("INFO unscaledAfterTitle=" + Time.unscaledTime.ToString("0.000") + " time=" + Time.time.ToString("0.000"));
 
             // 1回ぶんを、ゲーム自身の自動操作で遊ぶ
+            Random.InitState(seed);
             game.StartRun();
             float foresight = 0.5f, reaction = 0.3f;
             float.TryParse(System.Environment.GetEnvironmentVariable("VIDEO_FORESIGHT"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out foresight);
@@ -154,6 +159,7 @@ namespace PingGame.Tests
             try { Task.WaitAll(writes.ToArray()); } catch (System.Exception) { }
             if (log != null) log.Dispose();
             if (audio != null) audio.Dispose();
+            if (audience != null) audience.Dispose();
             if (view != null) view.targetTexture = null;
             if (game != null)
             {
@@ -168,17 +174,20 @@ namespace PingGame.Tests
             // 動画では、ゲーム内の実況は切る（動画の実況の声と重なるため）
             game.Announcer.on = false;
             yield return null;
-            view.Render();
-            RenderTexture.active = target;
-            image.ReadPixels(new Rect(0, 0, W, H), 0, 0);
-            RenderTexture.active = null;
-            // 画像の圧縮と保存は、別のスレッドに任せる
-            byte[] raw = image.GetRawTextureData<byte>().ToArray();
-            string file = Root + "/frames/f" + frame.ToString("D5") + ".jpg";
-            UnityEngine.Experimental.Rendering.GraphicsFormat f = format;
-            writes.RemoveAll(t => t.IsCompleted);
-            if (writes.Count > 90) Task.WaitAll(writes.ToArray());
-            writes.Add(Task.Run(() => File.WriteAllBytes(file, ImageConversion.EncodeArrayToJPG(raw, f, (uint)W, (uint)H, 0, 90))));
+            if (!Dry)
+            {
+                view.Render();
+                RenderTexture.active = target;
+                image.ReadPixels(new Rect(0, 0, W, H), 0, 0);
+                RenderTexture.active = null;
+                // 画像の圧縮と保存は、別のスレッドに任せる
+                byte[] raw = image.GetRawTextureData<byte>().ToArray();
+                string file = Root + "/frames/f" + frame.ToString("D5") + ".jpg";
+                UnityEngine.Experimental.Rendering.GraphicsFormat f = format;
+                writes.RemoveAll(t => t.IsCompleted);
+                if (writes.Count > 90) Task.WaitAll(writes.ToArray());
+                writes.Add(Task.Run(() => File.WriteAllBytes(file, ImageConversion.EncodeArrayToJPG(raw, f, (uint)W, (uint)H, 0, 90))));
+            }
 
             int samples = AudioRenderer.GetSampleCountForCaptureFrame();
             NativeArray<float> buffer = new NativeArray<float>(samples * channels, Allocator.Temp);
@@ -190,6 +199,14 @@ namespace PingGame.Tests
                 audio.Write(bytes, 0, bytes.Length);
             }
             buffer.Dispose();
+
+            // 観客用画面に送られる中身を、変わったコマだけ書いておく（同じ回の観客用画面を、あとで描くため）
+            if (audience != null && game.Audience != null)
+            {
+                string json = JsonUtility.ToJson(game.Audience);
+                if (json != lastAudience) audience.WriteLine(frame + "\t" + json);
+                lastAudience = json;
+            }
 
             bool warp = false;
             if (frame % 5 == 0)

@@ -20,3 +20,14 @@ The first cut was looked at frame by frame, as contact sheets, and four weak poi
 - Four lines were added to `make_commentary.py` (`j01` to `j03`, `f04`). `listen.py` did not recognise the game's name in the first version of the closing line once it was mixed, so the line was reworded and the game sound is lowered while it is spoken.
 
 The result is 104 seconds long, at -14.6 LUFS.
+
+## The third cut (2026-12-30)
+
+The game had changed (the input ghost, a closer camera, the audience screen, no refill), so the run was recorded again. `compose.py` in this folder is the script of this cut; the earlier ones are in the git history.
+
+- `TempVideo.cs` records 1920x1080 and also writes `audience.jsonl`: for each frame in which it changed, the data that the game sends to the audience screen. With `VIDEO_DRY=1` it writes only the log, to look for a run worth recording. The run in the video uses seed 1, foresight 0.8 and reaction 0.3.
+- `audience.py` feeds that file to the real `audience.html` and photographs it, so both screens in the video show the same moment of the same run.
+- The game fills the frame. The panel on the right is gone, and the subtitles are one line in a narrow band.
+- The ghost is explained on one picture taken from the side by `TempCover.cs`, at ping 999. The same test takes the picture for the cover; `cover.py` puts the title on it. For the cover, the ghost is kept at full strength during the fall; in the game it fades out as you fall.
+
+The result is 116 seconds long, at -14.8 LUFS.

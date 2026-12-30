@@ -43,6 +43,17 @@ LINES = {
     "j02": (P, "An AI agent in an Air session wrote the code. Rider's refactorings and inspections cleaned it up. Eight hundred thirty findings, down to twenty."),
     "j03": (B, "Then Junie reviewed it, found two real bugs, and wrote ten new tests itself!"),
     "f04": (B, "This is Server Lag! Open source, and playable in your browser right now."),
+    # 3つ目の版（2026-12-30）で足した台詞
+    "c01": (B, "Ohh! And our runner let go of that key a full second ago!"),
+    "v01": (P, "See the blue ghost? That is where your keys say you are. Your body gets there later."),
+    "v02": (B, "Ping nine nine nine! The body is a full second behind!"),
+    "a01": (B, "And on the second screen, the whole queue is watching!"),
+    "a02": (P, "Live ping, drink left, and a new best for the day. No Wi-Fi needed."),
+    "s01": (P, "So you learn to read ahead. Steer for where you will be, not where you are."),
+    "k01": (B, "So how was it built? With JetBrains Rider, and Junie."),
+    "k02": (P, "An AI agent in an Air session wrote most of the code. Rider refactored it thirty-six times. Inspection findings went from eight hundred thirty down to eighteen."),
+    "k03": (B, "Then Junie built that second screen! Every test passed, and the inspections still sent it back!"),
+    "k04": (P, "So Junie went back, and fixed its own code."),
 }
 
 def norm(text):

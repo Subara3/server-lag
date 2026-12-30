@@ -14,12 +14,14 @@ Built for the Cloud9 x JetBrains "Sky's The Limit" Hackathon, Category 3 (Event 
 
 ![A fall at ping 500: the drink spills](docs/media/spill.gif)
 
+![Ping 999: the see-through copy stands where the input already is, the body runs behind](docs/media/ghost.jpg)
+
 ## How it plays
 
 - Carry the drink to the seat marked with the yellow beam. Deliver it and the next seat lights up.
 - Each delivery moves the ping one step: 20, 60, 100, 150, 200, 300, 400, 500, 640, 800, 999.
-- What you press is recorded with its time and reaches your character one ping later. The INPUT DELAY bar shows the key presses that are still on the way.
-- Run into a wall, a person or a crate and you fall over and spill. An empty glass ends the run. So does the clock (120 seconds).
+- What you press is recorded with its time and reaches your character one ping later. The INPUT DELAY bar shows the key presses that are still on the way, and from about ping 200 a see-through copy of you runs ahead to where your input already is.
+- Run into a wall, a person or a crate and you fall over and spill. A person or a crate costs 35 % of the drink and a wall 12 %, and nothing refills it: the third collision with a person or a crate always ends the run. An empty glass ends the run. So does the clock (120 seconds).
 - Your result reads "I survived up to PING 640".
 - Just for fun, and worth nothing: a beach ball you can kick, a cat that crosses the floor (it runs if you get close, and comes over to watch when you fall), and a support desk that reassures you while you are on the floor ("YOUR CONTROLLER IS PROBABLY FINE."). None of them has a collider, so they never change a run.
 
@@ -29,7 +31,7 @@ Built for the Cloud9 x JetBrains "Sky's The Limit" Hackathon, Category 3 (Event 
 | Look | Mouse | Right stick | Drag on the right half |
 | Start, retry | Space, Enter or click | A or Start | Tap |
 | Jump (it does nothing useful, and it lags like everything else) | Space | A | |
-| Show where your input is | G | | |
+| Input ghost on / off | G | | |
 | Sound on / off | M | | In the menu |
 | Menu: pause, quit the run, volume, look speed | Esc | Back / View | The MENU button |
 | Name for the ranking (top 5 only, optional) | Type or click the on-screen keys; Enter confirms, Esc skips | D-pad and A | Tap the on-screen keys |
@@ -50,6 +52,7 @@ Every hazard is announced before it happens, so a player who has seen it once ca
 ## Made for a booth
 
 - **No explanation needed.** Three lines on the title screen, and the first delivery is at ping 20.
+- **A screen for the queue.** A second monitor shows the live ping, the drink that is left, today's ranking and the score to beat next. It runs on the same machine, with no Wi-Fi: a button on the title page in the browser, F3 on Windows.
 - **Attract mode.** If nobody touches the machine, a demo run plays by itself. Any button starts a real run at once.
 - **Short runs.** Two minutes at most. Only a run that reaches today's top five is asked for a name (up to six letters, typed or clicked on an on-screen keyboard). The name starts as "YOU", so one press of OK is enough; it can also be skipped, and it skips itself after 20 seconds. Everyone else is a numbered run.
 - **A caster and a crowd.** An announcer calls the run ("Great delivery!", "That's gotta hurt!", "Six forty! That's dial-up territory!") with captions on screen, fills quiet moments with small talk ("What do you think is in that drink, anyway?", "Is it just me, or is the connection kind of laggy?"), and the crowd groans, gasps, claps and whistles at what happens.
@@ -68,8 +71,8 @@ Setup notes for staff are in [docs/BOOTH.md](docs/BOOTH.md).
 
 Unity 6000.1 (URP 17.1, Input System). The IDE is JetBrains Rider.
 
-- **Almost no art files.** The arena with its two tiers of stands, the crowd of about 2900, the tray and the drink, the interface and the ads on the boards are built at run time from Unity's built-in shapes and seven small shaders in `Assets/Resources/Shaders/`. The binary assets are nine CC0 character models with one shared animation file, 26 CC0 sound effects, 18 sound effects computed by `Tools/make_sfx.py`, two CC0 music tracks with CC0 crowd recordings, 66 synthesized announcer lines, and one open-licence font.
-- **Lag as data.** `InputDelayLine` stores each change of input with its time and plays it back one ping later. The same record draws the INPUT DELAY bar, the "where your input is" marker and the two trails on the result screen.
+- **Almost no art files.** The arena with its two tiers of stands, the crowd of about 2900, the tray and the drink, the interface and the ads on the boards are built at run time from Unity's built-in shapes and eight small shaders in `Assets/Resources/Shaders/`. The binary assets are nine CC0 character models with one shared animation file, 26 CC0 sound effects, 18 sound effects computed by `Tools/make_sfx.py`, two CC0 music tracks with CC0 crowd recordings, 66 synthesized announcer lines, and one open-licence font.
+- **Lag as data.** `InputDelayLine` stores each change of input with its time and plays it back one ping later. The same record draws the INPUT DELAY bar, the input ghost (a see-through copy of you, standing where your body will be once every key has arrived) and the two trails on the result screen.
 - **Music with a fallback.** The game plays two CC0 tracks and CC0 crowd recordings from `Assets/Resources/Music/`; the track speeds up a little as the ping rises and drops in pitch during slow motion. If those files are removed, `Music.cs` computes its own four loops (drums, bass, arpeggio, lead), a crowd murmur and a cheer instead.
 - **A voice chosen by a transcript.** The announcer lines were generated with Kyutai's Pocket TTS by `Tools/make_voice.py`. It makes several takes of each line, transcribes them with a speech recogniser, and keeps a take that is heard as the written line, so no line goes in unchecked even though nobody listened to all of the roughly 450 takes.
 - **Own QR encoder.** `QrCode.cs` (byte mode, error correction level M, versions 1 to 6) has no dependencies. Its output was compared module by module with a reference library.
@@ -99,6 +102,7 @@ Unity 6000.1 (URP 17.1, Input System). The IDE is JetBrains Rider.
 | `docs/` | Booth guide, video script, submission text, screenshots (`docs/media/`), and a guide in Japanese on where each build goes. |
 | `DEVLOG.md`, `DEVLOG_en.md` | What was done with which tool, in order. The log was kept in Japanese; `DEVLOG_en.md` is its English translation. |
 | `AI_SHOWCASE.md` | How JetBrains tools and an AI agent were used. |
+| `docs/AI_WORKFLOW_DETAILS.md` | The full record behind it: every refactoring, finding and decision. |
 | `.editorconfig`, `ping-game.sln.DotSettings`, `.junie/guidelines.md` | The code style and the naming rules that Rider follows, and the project's rules for Junie. |
 | `CREDITS.md`, `ThirdParty/` | Sources and licences of everything not made here. |
 

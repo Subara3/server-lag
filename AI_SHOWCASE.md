@@ -70,6 +70,7 @@ The project now has 106 automated tests, and all of them pass.
 | Junie's ten tests and two fixes, 23:42 | [`3459362`](https://github.com/Subara3/server-lag/commit/3459362) |
 | Long methods split with Rider | [`c0fdb1c`](https://github.com/Subara3/server-lag/commit/c0fdb1c) |
 | Junie's naming rules, then Rider's Rename | [`2bbe781`](https://github.com/Subara3/server-lag/commit/2bbe781), [`6de81ce`](https://github.com/Subara3/server-lag/commit/6de81ce) |
+| The audience screen, built by Junie | [`fde572a`](https://github.com/Subara3/server-lag/commit/fde572a) |
 | The audience screen: task, what was sent back, Junie's report | [task](docs/JUNIE_TASK3.md), [second round](docs/JUNIE_TASK3B.md), [report](docs/JUNIE_CHANGES3.md) |
 | Rules given to Junie | [.junie/guidelines.md](.junie/guidelines.md) |
 | Every refactoring, finding and decision | [docs/AI_WORKFLOW_DETAILS.md](docs/AI_WORKFLOW_DETAILS.md), [DEVLOG_en.md](DEVLOG_en.md) |

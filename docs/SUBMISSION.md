@@ -182,6 +182,16 @@ Evidence: AI_SHOWCASE.md, docs/JUNIE_REVIEW.md, docs/JUNIE_TASK3.md, docs/JUNIE_
 Solo project. The concept, lag itself as the whole game, is mine, and so is every call on feel, difficulty, sound and licences. I played the builds and decided what stayed, and I asked for the changes that make it work as a booth game: shorter turns, falls you can see, a wider-looking arena. Most of the code was written by an AI coding agent in a JetBrains Air session inside Rider, working to my direction. Junie reviewed it, wrote tests and fixes, and built the audience screen.
 ```
 
+Gallery for the next update, in order, with captions (thumbnail: `docs/media/cover-3x2.jpg`):
+
+1. `ghost.jpg`: Ping 999. The blue ghost stands where your keys say you are; your body gets there a second later.
+2. `spill.gif`: Run into someone and you fall over and spill the drink.
+3. `audience.jpg`: The audience screen on a second monitor: live ping, drink left, today's ranking and the score to beat. No Wi-Fi needed. (Sample names.)
+4. `play.jpg`: Ping 640. Deliver the drink to the lit seat while your body runs behind your input.
+5. `packet-loss.jpg`: Packet loss: for 0.6 seconds your keys are not sent, after a warning.
+6. `result.jpg`: The result card: a photo of your best fall, the ping you survived to, and a QR code that challenges a friend.
+7. `title.jpg`: The title screen: three lines of instructions, and a demo run when nobody is playing.
+
 ## Devpost form, as submitted (2026-12-27)
 
 This section records the form as it was sent. The numbers in it (78 tests, 31 refactorings) are those of that moment. The sections above are newer; the Devpost page has not been changed yet.

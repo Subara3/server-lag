@@ -19,8 +19,9 @@ Most visitors type nothing: runs are numbered (`RUN #17`), and only a top-five r
 |---|---|
 | M | Sound on / off. The choice is remembered the next time the game starts. |
 | F2 | Booth stats: runs today, average run length, runs per hour, and how far people got. Works on the title and result screens. |
+| F3 | Windows, title screen: opens the audience screen on the second monitor. Unity cannot close that display again without quitting the game. |
 | C | Browser version only, on the result screen: downloads the result card as a PNG. |
-| Esc | Opens the menu. In a run it stops the clock: RESUME, VOLUME, LOOK SPEED, QUIT TO TITLE. A run that is quit before it ended is not recorded; a run that had already ended counts, also when the player leaves before the result screen (in the source since 2026-12-27, not yet in the builds of v1.0.5). If nobody touches the menu for 40 seconds, a paused run goes back to the title. Volume and look speed are remembered the next time the game starts. |
+| Esc | Opens the menu. In a run it stops the clock: RESUME, VOLUME, LOOK SPEED, QUIT TO TITLE. A run that is quit before it ended is not recorded; a run that had already ended counts, also when the player leaves before the result screen. If nobody touches the menu for 40 seconds, a paused run goes back to the title. Volume and look speed are remembered the next time the game starts. |
 
 ## Settings file: `booth.json`
 
@@ -42,7 +43,8 @@ Edit this file with any text editor, then restart the game (or reload the page).
   "muteDemo": true,
   "commentary": true,
   "nameEntry": true,
-  "mischief": true
+  "mischief": true,
+  "audienceScreen": false
 }
 ```
 
@@ -61,10 +63,17 @@ Edit this file with any text editor, then restart the game (or reload the page).
 | `rankingUrl` | Address of the world ranking, starting with `https://`. Use it when the game and the ranking live in different places (for example the game on itch.io and the ranking on your own server). | The browser version uses `api/ranking.php` next to its own page; the Windows version has no world ranking. |
 | `nameEntry` | `false` never asks for a name; every run is a numbered run. | A top-five run is asked for a name. |
 | `mischief` | `false` removes the extras that do not affect a run: the support-desk lines shown while the runner is down, the cat and the beach ball. | The extras are on. |
+| `audienceScreen` | `true` opens the Windows audience screen on the second monitor at startup, if one is connected. | Off. |
 
 The browser version also starts silent when `?mute=1` (or `&mute=1`) is added to its address. M still turns the sound on for that visit, but the choice is not saved.
 
 Text is shown in capital letters. The fonts cover Latin letters, digits and common punctuation only.
+
+## Audience screen
+
+On Windows, connect the second monitor before starting the game and press F3 on the title screen, or set `audienceScreen` to `true`. If no second monitor is found, F3 briefly says so on the title screen. Restart the game to close the audience display.
+
+In the browser version, use **AUDIENCE SCREEN** beside **FULLSCREEN**, then drag the new window to the other monitor and use its full-screen button. The button is hidden on touch devices. Keep both windows at the same origin and in the same browser profile; the screen uses the browser's local BroadcastChannel, not the network. A late-opened screen fills in on the next heartbeat. If messages stop for five seconds it says **WAITING FOR THE GAME** and keeps the last ranking. Browser privacy settings or a browser without BroadcastChannel can prevent the two windows from connecting.
 
 ## Where things are saved
 

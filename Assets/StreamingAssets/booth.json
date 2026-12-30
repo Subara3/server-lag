@@ -11,5 +11,6 @@
   "muteDemo": false,
   "commentary": true,
   "nameEntry": true,
-  "mischief": true
+  "mischief": true,
+  "audienceScreen": false
 }

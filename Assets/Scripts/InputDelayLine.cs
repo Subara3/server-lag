@@ -30,6 +30,8 @@ namespace PingGame
 
         public int Count => log.Count;
         public Entry this[int index] => log[index];
+        /// <summary>最後に記録した入力（まだ体に届いていないことがある）。</summary>
+        public Vector2 Latest => log[^1].Dir;
 
         public void Reset()
         {
@@ -70,6 +72,26 @@ namespace PingGame
                 if (to > from) sum += log[i].Dir * (to - from);
             }
             return sum;
+        }
+
+        /// <summary>
+        /// Pending までの道筋。先頭は (0, 0)、末尾は Pending と同じで、間は入力が変わった場所。
+        /// 体から「手元の位置」までの線を引くのに使う。
+        /// </summary>
+        public void Trace(float now, float delaySeconds, List<Vector2> points)
+        {
+            points.Clear();
+            float at = now - delaySeconds;
+            Vector2 sum = Vector2.zero;
+            points.Add(sum);
+            for (int i = 0; i < log.Count; i++)
+            {
+                float from = i == 0 ? at : Mathf.Max(log[i].Time, at);
+                float to = i + 1 < log.Count ? log[i + 1].Time : now;
+                if (to <= from) continue;
+                sum += log[i].Dir * (to - from);
+                points.Add(sum);
+            }
         }
     }
 }

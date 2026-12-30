@@ -59,6 +59,89 @@ namespace PingGame.Tests
         }
 
         [UnityTest]
+        public IEnumerator プレイ中の視点は調整された距離と角度を使う()
+        {
+            yield return null;
+            Camera view = game.Orbit.GetComponent<Camera>();
+            Assert.AreEqual(4.6f, game.Orbit.distance, 0.01f);
+            Assert.AreEqual(1.1f, game.Orbit.height, 0.01f);
+            Assert.AreEqual(65f, view.fieldOfView, 0.01f);
+            Assert.AreEqual(13f, game.Orbit.transform.eulerAngles.x, 0.5f);
+        }
+
+        [UnityTest]
+        public IEnumerator カメラは壁と角の内側で止まる()
+        {
+            game.Orbit.ResetView();
+            game.Orbit.AddLook(new Vector2(180f, 0f));
+            Place(new Vector3(0f, 0.9f, 8.4f));
+            game.Orbit.ShowFollow();
+            Physics.SyncTransforms();
+            yield return null;
+            Assert.Less(game.Orbit.transform.position.z, 9f, "壁の外へカメラが出ている");
+
+            game.Orbit.ResetView();
+            game.Orbit.AddLook(new Vector2(225f, 0f));
+            Place(new Vector3(13f, 0.9f, 8f));
+            game.Orbit.ShowFollow();
+            Physics.SyncTransforms();
+            yield return null;
+            Assert.Less(game.Orbit.transform.position.x, 14f, "角の外へカメラが出ている");
+            Assert.Less(game.Orbit.transform.position.z, 9f, "角の外へカメラが出ている");
+        }
+
+        [UnityTest]
+        public IEnumerator カメラは背後の箱に入らない()
+        {
+            GameObject box = new GameObject("Test Box");
+            box.transform.SetParent(game.transform, true);
+            box.transform.position = new Vector3(0f, 2.2f, -2.7f);
+            box.AddComponent<BoxCollider>();
+            Place(new Vector3(0f, 0.9f, 0f));
+            game.Orbit.ResetView();
+            game.Orbit.ShowFollow();
+            Physics.SyncTransforms();
+            yield return null;
+            Assert.Greater(game.Orbit.transform.position.z, -2.1f, "カメラが箱を通り抜けた");
+        }
+
+        [UnityTest]
+        public IEnumerator お手本中はタイトルの広いカメラを使わない()
+        {
+            game.Orbit.autoOrbit = true;
+            game.Orbit.ShowFollow();
+            game.StartDemo();
+            yield return null;
+            Assert.IsTrue(game.IsDemo);
+            Assert.IsFalse(game.Orbit.autoOrbit);
+            Assert.Less(Vector3.Distance(game.Orbit.transform.position, game.Player.transform.position), 6f);
+        }
+
+        [UnityTest]
+        public IEnumerator 転んだあとはカメラが寄ってから戻る()
+        {
+            game.Orbit.ShowFollow();
+            yield return null;
+            Vector3 player = game.Player.transform.position;
+            Vector3 focus = new Vector3(player.x, 0.9f, player.z);
+            game.Orbit.CloseUp(1f);
+            yield return WaitFor(() => HiddenField<float>(game.Orbit, "close") > 0.95f, 0.5f, "転んだあとカメラが寄らない");
+            float closeDistance = Vector3.Distance(game.Orbit.transform.position, focus);
+            game.Orbit.CloseUp(0f);
+            yield return WaitFor(() => HiddenField<float>(game.Orbit, "close") < 0.05f, 1f, "転んだあとカメラが戻らない");
+            float followDistance = Vector3.Distance(game.Orbit.transform.position, focus);
+            Assert.Less(closeDistance, followDistance);
+        }
+
+        [UnityTest]
+        public IEnumerator 結果の俯瞰視点は真上を向く()
+        {
+            game.Orbit.ShowOverview(game.tuning.arenaSize);
+            yield return new WaitForSecondsRealtime(game.Orbit.overviewTime + 0.1f);
+            Assert.Less(Quaternion.Angle(game.Orbit.transform.rotation, Quaternion.Euler(90f, 0f, 0f)), 0.5f);
+        }
+
+        [UnityTest]
         public IEnumerator 押した入力はping分たってから体に届く()
         {
             game.SetLevel(7);
@@ -470,6 +553,45 @@ namespace PingGame.Tests
         }
 
         [UnityTest]
+        public IEnumerator 飲み物は届けても戻らず人に3回ぶつかると終わる()
+        {
+            GameTuning tuning = game.tuning;
+            game.Spill(tuning.spillOnObstacle, "test");
+            float left = game.Drink;
+            Place(game.TargetPoint + Vector3.up * 0.9f);
+            yield return WaitFor(() => game.Deliveries == 1, 2f, "届かない");
+            Assert.AreEqual(left, game.Drink, 0.01f, "届けたら飲み物が戻った");
+
+            yield return new WaitForSeconds(tuning.safeAfterDelivery + 0.1f);
+            game.Spill(tuning.spillOnObstacle, "test");
+            Assert.AreEqual(GameState.Playing, game.State, "2回で終わった");
+            game.Spill(tuning.spillOnObstacle, "test");
+            Assert.AreEqual(EndReason.DrinkEmpty, game.Reason, "3回ぶつかっても終わらない");
+        }
+
+        [UnityTest]
+        public IEnumerator 半透明の自分はpingが高いときだけ先を走り転ぶと消える()
+        {
+            Hold(Key.D);
+            yield return new WaitForSeconds(0.4f);
+            Assert.Less(game.Ghost.Strength, 0.05f, "ping 20 で、体に重なる分身が見えている");
+            Hold();
+            yield return new WaitForSeconds(0.3f);
+
+            game.SetLevel(7);
+            Hold(Key.A);
+            yield return new WaitForSeconds(0.45f);
+            Assert.Greater(game.Ghost.Strength, 0.9f, "ping 500 で分身が見えない");
+            Assert.Greater(game.Ghost.Distance, 2f, "分身が体のすぐ近くにいる");
+
+            game.Player.Knock(Vector3.back, BumpKind.Obstacle);
+            Hold();
+            yield return new WaitForSecondsRealtime(1.1f);
+            Assert.AreEqual(PlayerRunner.Mode.Tumbling, game.Player.State);
+            Assert.AreEqual(0f, game.Ghost.Strength, 0.02f, "転んだあとも分身が残っている");
+        }
+
+        [UnityTest]
         public IEnumerator pingが低いうちは人がワープしない()
         {
             game.tuning.warpIntervalStart = 0.2f;
@@ -579,6 +701,66 @@ namespace PingGame.Tests
             Assert.IsNull(game.Autopilot);
             Assert.AreEqual(runsBefore, game.Board.CountOn(Leaderboard.Today));
             Assert.AreEqual(0, game.BestPing, "お手本プレイで届けた分が BEST PING に入っている");
+        }
+
+        [UnityTest]
+        public IEnumerator 観客画面は題名から本番と結果に追いつく()
+        {
+            game.askName = false;
+            game.ReturnToTitle();
+            yield return WaitFor(() => game.Audience is { mode: "idle" }, 2f, "題名が観客に届かない");
+
+            game.StartRun();
+            yield return WaitFor(() => game.Audience.mode == "playing", 2f, "本番が観客に届かない");
+            Assert.AreEqual(game.Ping, game.Audience.ping);
+            Place(game.TargetPoint + Vector3.up * 0.9f);
+            yield return WaitFor(() => game.Deliveries == 1, 2f, "配達できない");
+            yield return WaitFor(() => game.Audience.deliveries == 1, 2f, "配達数が観客に届かない");
+            yield return WaitFor(() => game.Spill(100f, "test"), 5f, "回が終わらない");
+            yield return WaitFor(() => game.Audience.mode == "result", 5f, "結果が観客に届かない");
+            Assert.AreEqual(game.ClearedPing, game.Audience.ping);
+            Assert.AreEqual(game.Rank, game.Audience.resultRank);
+            Assert.AreEqual(game.RankOutOf, game.Audience.runsToday);
+            Assert.IsTrue(game.Audience.rows[0].highlighted);
+        }
+
+        [UnityTest]
+        public IEnumerator 観客画面のお手本は無人のまま直前の結果を残す()
+        {
+            game.askName = false;
+            Assert.IsTrue(game.Spill(100f, "test"));
+            yield return WaitFor(() => game.Audience is { mode: "result" }, 5f, "結果が観客に届かない");
+            game.ReturnToTitle();
+            game.StartDemo();
+            yield return WaitFor(() => game.Audience.mode == "idle", 2f, "お手本が無人表示にならない");
+            Assert.IsTrue(game.IsDemo);
+            Assert.AreEqual(0, game.Audience.ping);
+            Assert.AreEqual(0, game.Audience.deliveries);
+            Assert.IsTrue(string.IsNullOrEmpty(game.Audience.nextToBeat));
+            Assert.IsTrue(game.Audience.rows[0].highlighted, "お手本で直前の人の印が消えた");
+        }
+
+        [UnityTest]
+        public IEnumerator 観客画面の描画はプレイヤー画面の尺度を変えない()
+        {
+            yield return WaitFor(() => game.Audience != null, 2f, "観客向けの状態がない");
+            AudienceScreen screen = AudienceScreen.CreateOffscreen(game.transform);
+            try
+            {
+                game.Ui.Begin();
+                int scaleId = Shader.PropertyToID("_PingUiScale");
+                float playerScale = Shader.GetGlobalFloat(scaleId);
+                Assert.AreEqual(game.Ui.Scale, playerScale, 0.0001f);
+                screen.Draw(game.Audience);
+                Assert.AreEqual(playerScale, Shader.GetGlobalFloat(scaleId), 0.0001f);
+                Assert.AreEqual(1920, screen.Texture.width);
+                Assert.AreEqual(1080, screen.Texture.height);
+                game.Ui.End();
+            }
+            finally
+            {
+                Object.Destroy(screen.gameObject);
+            }
         }
 
         [UnityTest]

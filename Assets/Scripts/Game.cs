@@ -38,7 +38,9 @@ namespace PingGame
         public int BestPing { get; private set; }
         public string Message { get; private set; } = "";
         public float MessageTime { get; private set; }
-        bool ShowGhost { get; set; }
+        /// <summary>手元の位置に、半透明の自分を出すか（Gキーで切り替え）。</summary>
+        bool ShowGhost { get; set; } = true;
+        public InputGhost Ghost { get; private set; }
         /// <summary>新しい仕掛けが始まるときに出す、短い説明。</summary>
         public string Hint { get; private set; } = "";
         public float HintTime { get; private set; }
@@ -85,6 +87,17 @@ namespace PingGame
         public Leaderboard Board { get; private set; }
         /// <summary>直前の回の記録。結果が出るまでは null。</summary>
         public RunRecord LastRun { get; private set; }
+        public AudienceState Audience { get; private set; }
+        public float AudienceNoteUntil { get; private set; }
+        AudienceScreen audienceScreen;
+        RunRecord audienceLastRun;
+        float audienceNextUpdate;
+#if UNITY_WEBGL && !UNITY_EDITOR
+        float audienceLastSent = -1f;
+        string audienceSentJson = "";
+#endif
+        string audienceJson = "";
+        string audienceDrawnJson = "";
         /// <summary>直前の回の、その日の中での順位（1が1位）。結果が出るまでは0。</summary>
         public int Rank { get; private set; }
         public int RankOutOf { get; private set; }
@@ -148,7 +161,6 @@ namespace PingGame
 
         // 始める・やり直すの合図。キー、クリック、ボタンに加えて、画面に触れたとき
         bool StartPressed => startAction.WasPressedThisFrame() || Touch.Tapped;
-        GameObject ghost;
         int seatIndex;
         float safeTime;
         float slowMoLeft;
@@ -202,6 +214,10 @@ namespace PingGame
             Orbit.autoOrbit = true;
 
             Board = Leaderboard.Load();
+            foreach (RunRecord record in Board.records)
+            {
+                if (record != null && record.number == Board.lastNumber) audienceLastRun = record;
+            }
             Online = gameObject.AddComponent<OnlineBoard>();
             Online.Setup(this);
             // 「この記録を超えてみて」のリンクから開かれたとき（ブラウザ版）
@@ -221,9 +237,8 @@ namespace PingGame
             SetMuted(Application.isBatchMode || muteByUrl || PlayerPrefs.GetInt(MutedKey, 0) == 1, false);
             StartCoroutine(BoothConfig.Load(ApplyBooth));
 
-            // 手元の位置（いま送った入力がすべて届いたときに着く場所）を示す床の印
-            ghost = GrayBox.Cylinder("Ghost", transform, Vector3.zero, new Vector3(0.9f, 0.04f, 0.9f), Look.Glow(GrayBox.Drink), false);
-            ghost.SetActive(false);
+            // 手元の位置（いま送った入力がすべて届いたときに着く場所）に立つ、半透明の自分
+            Ghost = InputGhost.Create(transform);
 
             moveAction = new InputAction("Move", InputActionType.Value);
             moveAction.AddCompositeBinding("2DVector")
@@ -280,12 +295,14 @@ namespace PingGame
             Autopilot = new Bot(this) { foresight = 0.5f }.Steer;
             // 設定でお手本プレイを無音にしているときは、流している間だけ音を消す
             if (muteDemo) AudioListener.volume = 0f;
-            Orbit.autoOrbit = true;
+            Orbit.autoOrbit = false;
+            Orbit.ShowFollow();
             Cursor.lockState = CursorLockMode.None;
         }
 
         public void StartRun()
         {
+            if (!demoStarting) audienceLastRun = null;
             if (IsDemo)
             {
                 IsDemo = false;
@@ -303,6 +320,7 @@ namespace PingGame
             MessageTime = 0f;
             Hint = "";
             HintTime = 0f;
+            Ghost.Hide();
             seatIndex = -1;
             Deliveries = 0;
             Crashes = 0;
@@ -349,6 +367,12 @@ namespace PingGame
 
         void Update()
         {
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+            if (State == GameState.Title && !Pause.Active && Keyboard.current != null && Keyboard.current.f3Key.wasPressedThisFrame)
+            {
+                if (!OpenAudienceScreen()) AudienceNoteUntil = Time.unscaledTime + 3f;
+            }
+#endif
             // タッチは最初に1回だけ読む。移動と視点に使うのは、遊んでいる間だけ
             Touch.Step(State == GameState.Playing && !IsDemo && !Pause.Active && !NameBusy);
             // Escのメニューを開いている間は、時間を止めて何も進めない
@@ -424,7 +448,9 @@ namespace PingGame
         {
             if (State != GameState.Playing)
             {
-                ghost.SetActive(false);
+                // 飲み物が空になって終わったときは、転んだ場面と同じように消える
+                if (State == GameState.Over && !ResultShown) Ghost.Leave();
+                else Ghost.Hide();
                 StateTime += Time.unscaledDeltaTime;
                 if (ResultShown && !resultStarted) BeginResult();
                 // ブースで放置されたら、次の人のためにタイトルへ戻る
@@ -533,7 +559,7 @@ namespace PingGame
             }
             if (levelBefore < tuning.lossFromLevel && Level >= tuning.lossFromLevel)
             {
-                Hint = "Packet loss: for a moment your keys are not sent. You keep doing what you did last";
+                Hint = "Packet loss: sometimes your keys are not sent";
                 HintTime = 6f;
                 nextLossIn = 4f;
             }
@@ -637,6 +663,9 @@ namespace PingGame
             State = GameState.Title;
             StateTime = 0f;
             Level = 0;
+            // 前の人が消していても、次の人には出す
+            ShowGhost = true;
+            Ghost.Hide();
             Replay.Hide();
             Arena.ResetDressing();
             Arena.ClearObstacles();
@@ -691,8 +720,53 @@ namespace PingGame
             };
             Rank = Board.Add(LastRun);
             RankOutOf = Board.CountOn(LastRun.date);
+            audienceLastRun = LastRun;
             Board.Save();
             Online.FinishRun(Elapsed, Crashes);
+        }
+
+#if UNITY_WEBGL && !UNITY_EDITOR
+        [System.Runtime.InteropServices.DllImport("__Internal")]
+        static extern void PingGameAudienceSend(string json);
+#endif
+
+        bool OpenAudienceScreen()
+        {
+            if (audienceScreen != null) return true;
+            audienceScreen = AudienceScreen.Create(transform);
+            audienceDrawnJson = "";
+            return audienceScreen != null;
+        }
+
+        void UpdateAudience()
+        {
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if (audienceScreen == null) return;
+#endif
+            float now = Time.unscaledTime;
+            if (now >= audienceNextUpdate)
+            {
+                audienceNextUpdate = now + 0.2f;
+                GameState shown = State == GameState.Over && LastRun == null ? GameState.Playing : State;
+                Audience = AudienceState.Build(Board, Leaderboard.Today, shown, IsDemo, Pause.Active,
+                    Ping, ClearedPing, LastDeliveryTime, Crashes, Drink, TimeLeft, Deliveries,
+                    audienceLastRun, Rank);
+                audienceJson = JsonUtility.ToJson(Audience);
+                if (audienceScreen != null && audienceDrawnJson != audienceJson)
+                {
+                    audienceScreen.Draw(Audience);
+                    audienceDrawnJson = audienceJson;
+                }
+            }
+#if UNITY_WEBGL && !UNITY_EDITOR
+            float sinceSent = now - audienceLastSent;
+            if (audienceJson.Length > 0 && ((audienceJson != audienceSentJson && sinceSent >= 0.2f) || sinceSent >= 1f))
+            {
+                PingGameAudienceSend(audienceJson);
+                audienceLastSent = now;
+                audienceSentJson = audienceJson;
+            }
+#endif
         }
 
         // ぶつかった瞬間だけ時間を遅くし、そのあと滑らかに戻す
@@ -737,6 +811,9 @@ namespace PingGame
         public void ApplyBooth(BoothConfig config)
         {
             Booth = config;
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+            if (config.audienceScreen) OpenAudienceScreen();
+#endif
             if (config.shareUrl.Length > 0) tuning.shareUrl = config.shareUrl;
             if (config.timeLimit > 0f) tuning.timeLimit = config.timeLimit;
             if (config.idleReturnSeconds > 0f) tuning.idleReturnSeconds = config.idleReturnSeconds;
@@ -831,12 +908,9 @@ namespace PingGame
 
         void UpdateGhost()
         {
-            bool visible = ShowGhost && Player.State == PlayerRunner.Mode.Running;
-            ghost.SetActive(visible);
-            if (!visible) return;
-            Vector2 pending = Delay.Pending(Time.time, PingSeconds) * tuning.moveSpeed;
-            Vector3 p = Player.transform.position;
-            ghost.transform.position = new Vector3(p.x + pending.x, 0.03f, p.z + pending.y);
+            if (!ShowGhost) Ghost.Hide();
+            else if (Player.State != PlayerRunner.Mode.Running) Ghost.Leave();
+            else Ghost.Follow(Player.transform.position, Delay, PingSeconds, tuning.moveSpeed, tuning.arenaSize * 0.5f - Vector2.one * 0.5f, LossActive);
         }
     }
 }

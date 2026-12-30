@@ -256,6 +256,22 @@ namespace PingGame
             Skin.shadowCastingMode = cast ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
         }
 
+        /// <summary>全身を1つの半透明の材質で塗り、影を消す（手元の位置に立つ分身）。</summary>
+        public void UseGhost(Material material)
+        {
+            Material[] materials = new Material[Skin.sharedMaterials.Length];
+            for (int i = 0; i < materials.Length; i++) materials[i] = material;
+            Skin.sharedMaterials = materials;
+            Skin.receiveShadows = false;
+            CastShadows(false);
+        }
+
+        /// <summary>見た目だけを出し入れする。物ごと止めると、再生中の動きも止まってしまう。</summary>
+        public void Show(bool visible)
+        {
+            Skin.enabled = visible;
+        }
+
         /// <summary>骨 bone を、その先の骨 child が direction の向きに来るように回す。</summary>
         static void Aim(Transform bone, Transform child, Vector3 direction)
         {

@@ -6,7 +6,7 @@ SERVER LAG is a Unity mini game for an esports booth: you carry drinks to the pl
 
 - Unity 6000.1.3f1, URP 17.1, Input System. One scene: `Assets/Scenes/GrayBox.unity`.
 - All game code is in `Assets/Scripts/`, in the namespace `PingGame`. Almost everything in the scene is built at run time from code, so there are few asset files.
-- `Assets/Tests/EditMode/` and `Assets/Tests/PlayMode/` hold 81 tests. The Play Mode tests run the real game.
+- `Assets/Tests/EditMode/` and `Assets/Tests/PlayMode/` hold 106 tests. The Play Mode tests run the real game.
 - `Assets/Editor/` holds the scene builder and the build menu. `Tools/` holds the Python scripts that made the sounds, the voice, the packages and the video.
 - `README.md` has a map of the repository. `DEVLOG_en.md` says what was done, in order.
 
@@ -23,7 +23,7 @@ SERVER LAG is a Unity mini game for an esports booth: you carry drinks to the pl
 ## How to check a change
 
 1. It compiles and the tests pass: `unity test . --mode EditMode` and `unity test . --mode PlayMode`.
-2. Rider's inspections do not get worse: `jb inspectcode ping-game.sln --output=inspect.sarif --format=Sarif --severity=SUGGESTION --no-build`. The count on 2026-12-26 is recorded in `AI_SHOWCASE.md`. A new finding is either fixed or explained.
+2. Rider's inspections do not get worse: `jb inspectcode ping-game.sln --output=inspect.sarif --format=Sarif --severity=SUGGESTION --no-build`. The current baseline and its explained `InconsistentNaming` finding for `AudienceScreen.DrawPlaying.prefix` are recorded in `AI_SHOWCASE.md`. A new finding is either fixed or explained.
 3. The formatter agrees: `jb cleanupcode ping-game.sln --profile="Built-in: Reformat Code" --no-build` changes nothing in `Assets/`.
 4. A change that players can see is checked in a build, not only in the editor. Some bugs in this project appeared only in the browser build.
 

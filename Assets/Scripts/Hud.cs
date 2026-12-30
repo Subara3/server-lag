@@ -45,6 +45,11 @@ namespace PingGame
         float drinkBefore = 100f;
         float drinkGhost = 100f;
         int levelShown;
+        // 「SPILLED!」と、段階が上がったときの帯を出している秒数。この間は、重なる文字を出さない
+        const float SpillSeconds = 1.1f, LevelUpSeconds = 1.5f;
+        bool SpillShown => now - spillAt >= 0f && now - spillAt <= SpillSeconds;
+        bool LevelUpShown => now - levelUpAt >= 0f && now - levelUpAt <= LevelUpSeconds;
+        bool ToastShown => game.Fun != null && now < game.Fun.ToastUntil && !string.IsNullOrEmpty(game.Fun.Toast);
         float elapsedShown;
 
         // 心電図のように流れる、回線の波形。書く点が左から右へ進み、古い線は薄れていく
@@ -157,6 +162,8 @@ namespace PingGame
             Mischief fun = game.Fun;
             if (fun == null || now >= fun.ToastUntil || string.IsNullOrEmpty(fun.Toast)) return;
             if (game.State == GameState.Title || game.ResultShown) return;
+            // 「SPILLED!」や段階の帯が消えてから、同じ場所に出す
+            if (SpillShown || LevelUpShown || game.State == GameState.Over) return;
             if (game.Names != null && game.Names.Active) return;
 
             float alpha = Mathf.Clamp01((fun.ToastUntil - now) / 0.3f) * Mathf.Clamp01((now - fun.ToastAt) / 0.1f);
@@ -305,6 +312,12 @@ namespace PingGame
             // 右上にその日の上位、その下に挑戦の内容
             DrawTitleBoardsAndChallenge(w);
 
+            if (now < game.AudienceNoteUntil)
+            {
+                ui.Slab(new Rect(w - 410f, 558f, 430f, 34f), Ink);
+                ui.Text("NO SECOND MONITOR FOUND", w - 24f, 563f, 20f, Hot, TextAnchor.UpperRight, Label, 0f);
+            }
+
             string place = game.Booth != null && game.Booth.eventName.Length > 0 ? game.Booth.eventName : "THE ARENA";
             DrawTicker(w, "LIVE FROM " + place + "   ///   THE PING IS RISING   ///   SOMEBODY BRING THE PLAYERS A DRINK   ///   ");
         }
@@ -405,8 +418,12 @@ namespace PingGame
 
             if (game.State == GameState.Playing)
             {
-                DrawTargetMarker(w);
-                if (game.HintTime > 0f) DrawHint(w, game.Hint, Mathf.Clamp01(game.HintTime / 0.4f));
+                // 倒れている間は動けないので、行き先は出さない
+                if (game.Player.State == PlayerRunner.Mode.Running) DrawTargetMarker(w);
+                DrawGhostLabel();
+                // 説明は、ほかの大きな文字が出ていないときだけ
+                bool busy = game.Player.State != PlayerRunner.Mode.Running || LevelUpShown || SpillShown || game.LossActive || game.LossWarning > 0f;
+                if (game.HintTime > 0f && !busy) DrawHint(w, game.Hint, Mathf.Clamp01(game.HintTime / 0.4f));
                 float startT = now - stateAt;
                 if (startT < 0.9f) Stamp(w * 0.5f, 250f, "GO!", 150f, Hot, Ink, startT, 0.9f, -6f);
 
@@ -415,7 +432,7 @@ namespace PingGame
                 {
                     string keys = game.Touch.Used
                         ? "LEFT THUMB: MOVE     RIGHT THUMB: LOOK AROUND"
-                        : "ESC: MENU     SPACE: JUMP (JUST FOR FUN)     G: SHOW WHERE YOUR INPUT IS" + (game.DebugKeys ? "     PGUP / PGDN: CHANGE PING (DEBUG)" : "");
+                        : "ESC: MENU     SPACE: JUMP (JUST FOR FUN)     G: INPUT GHOST ON / OFF" + (game.DebugKeys ? "     PGUP / PGDN: CHANGE PING (DEBUG)" : "");
                     ui.Text(keys, 22f, Ui.Height - 24f, 14f, new Color(Dim.r, Dim.g, Dim.b, 0.8f), TextAnchor.UpperLeft, Label, 0f);
                 }
             }
@@ -425,22 +442,21 @@ namespace PingGame
             DrawSpill(w);
         }
 
-        // 自動のお手本プレイの最中：「これはデモ」「押せば始まる」を大きく出す
+        // 自動のお手本プレイの最中：「これはデモ」「押せば始まる」を見つけやすい位置に出す
         void DrawDemo(float w)
         {
-            // 段階が上がったときの帯（上のほう）と重ならない高さに置く
-            ui.Push(new Vector2(w * 0.5f, 334f), -4f);
-            ui.Slab(new Rect(w * 0.5f - 164f, 296f, 340f, 84f), Hot);
-            ui.Slab(new Rect(w * 0.5f - 176f, 286f, 340f, 84f), Ink);
-            ui.Text("DEMO PLAY", w * 0.5f - 2f, 292f, 64f, Hot, TextAnchor.UpperCenter);
-            ui.Pop();
+            ui.Slab(new Rect(28f, 126f, 196f, 42f), Hot);
+            ui.Slab(new Rect(22f, 120f, 196f, 42f), Ink);
+            ui.Text("DEMO PLAY", 120f, 126f, 30f, Hot, TextAnchor.UpperCenter);
 
             float blink = 0.72f + 0.28f * Mathf.Sin(now * 5f);
             string call = game.Touch.Used ? "TAP TO PLAY" : "PRESS SPACE / CLICK TO PLAY";
-            float width = ui.Measure(call, 40f) + 110f;
-            ui.Slab(new Rect((w - width) * 0.5f + 8f, 524f, width, 62f), Ink);
-            ui.Slab(new Rect((w - width) * 0.5f, 516f, width, 62f), new Color(Hot.r, Hot.g, Hot.b, blink));
-            ui.Text(call, w * 0.5f + 4f, 523f, 40f, Ink, TextAnchor.UpperCenter);
+            const float Size = 34f;
+            float width = ui.Measure(call, Size) + 76f;
+            float x = (w - width) * 0.5f;
+            ui.Slab(new Rect(x + 6f, 572f, width, 46f), Ink);
+            ui.Slab(new Rect(x, 566f, width, 46f), new Color(Hot.r, Hot.g, Hot.b, blink));
+            ui.Text(call, w * 0.5f, 571f, Size, Ink, TextAnchor.UpperCenter);
         }
 
         // パケットロス：予告のあいだは残り時間の棒を出し、起きているあいだは画面に横線を走らせる
@@ -452,6 +468,8 @@ namespace PingGame
             if (game.LossActive)
             {
                 ui.Box(new Rect(0f, 0f, w, Ui.Height), new Color(Ink.r, Ink.g, Ink.b, 0.3f), Ui.Pattern.Scanlines, 6f);
+                // 転んだ瞬間は「SPILLED!」に場所をゆずる（倒れている間は、入力が届かなくても変わらない）
+                if (SpillShown) return;
                 bool flash = Mathf.Sin(now * 40f) > 0f;
                 ui.Slab(new Rect(x + 6f, Y + 7f, SlabWidth, SlabHeight), Ink);
                 ui.Slab(new Rect(x, Y, SlabWidth, SlabHeight), flash ? Red : Paper);
@@ -707,9 +725,9 @@ namespace PingGame
         // 届けた直後：斜めの帯が横切って、新しいpingを告げる
         void DrawLevelUp(float w)
         {
-            const float Duration = 1.5f;
+            const float Duration = LevelUpSeconds;
             float t = now - levelUpAt;
-            if (t < 0f || t > Duration || game.State != GameState.Playing) return;
+            if (!LevelUpShown || game.State != GameState.Playing) return;
 
             float enter = EaseOut(t / 0.2f);
             float leave = Mathf.Clamp01((t - (Duration - 0.22f)) / 0.22f);
@@ -729,12 +747,13 @@ namespace PingGame
             ui.Pop();
         }
 
-        // ぶつかってこぼした直後：判子のように文字を押す
+        // ぶつかってこぼした直後：判子のように文字を押す。転んだ体を隠さないよう、頭より上に置く
         void DrawSpill(float w)
         {
             float t = now - spillAt;
-            if (t < 0f || t > 1.1f) return;
-            Stamp(w * 0.5f, 300f, spillText.ToUpperInvariant(), 116f, Red, Paper, t, 1.1f, -7f);
+            if (!SpillShown) return;
+            // 空になって終わったときは、代わりに「ALL SPILLED!」の帯が出る
+            if (game.State == GameState.Playing) Stamp(w * 0.5f, 166f, spillText.ToUpperInvariant(), 100f, Red, Paper, t, SpillSeconds, -5f);
             if (spillAmount > 0.5f)
             {
                 float rise = EaseOut(t / 0.5f) * 34f;
@@ -767,10 +786,12 @@ namespace PingGame
                 default: return;
             }
             float w = ui.Width;
+            // 最後の転び方が見えるよう、体より上に置く
+            const float BandY = 140f;
             float band = EaseOut(t / 0.18f);
-            ui.Slab(new Rect(-60f, 250f + 10f, (w + 120f) * band, 130f), color);
-            ui.Slab(new Rect(-60f, 250f, (w + 120f) * band, 130f), Ink);
-            Stamp(w * 0.5f, 250f, text, 128f, color, Ink, t, 10f, -3f);
+            ui.Slab(new Rect(-60f, BandY + 10f, (w + 120f) * band, 130f), color);
+            ui.Slab(new Rect(-60f, BandY, (w + 120f) * band, 130f), Ink);
+            Stamp(w * 0.5f, BandY, text, 128f, color, Ink, t, 10f, -3f);
         }
 
         // 大きな文字を、拡大した状態から叩きつけるように出す
@@ -821,6 +842,8 @@ namespace PingGame
             float distance = Arena.FlatDistance(game.Player.transform.position, game.TargetPoint);
             float bob = Mathf.Sin(now * 6f) * 4f;
             Vector2 c = clamped + new Vector2(0f, offscreen ? 0f : bob);
+            // 上の中央に一言が出ている間は、その下へよける
+            if (ToastShown && !LevelUpShown && Mathf.Abs(c.x - w * 0.5f) < 380f) c.y = Mathf.Max(c.y, 272f);
 
             if (offscreen)
             {
@@ -839,6 +862,18 @@ namespace PingGame
                 Diamond(c, 11f, Hot);
             }
             ui.TextShadow("SEAT  " + Mathf.RoundToInt(distance) + " M", c.x, c.y + 20f, 20f, Hot, Ink, TextAnchor.UpperCenter, Label, 0f, 1.5f);
+        }
+
+        // 半透明の自分の頭の上に出す、小さな札
+        void DrawGhostLabel()
+        {
+            InputGhost ghost = game.Ghost;
+            if (ghost.Strength < 0.6f || game.Player.State != PlayerRunner.Mode.Running) return;
+            Camera view = game.Orbit.GetComponent<Camera>();
+            Vector3 screen = view.WorldToScreenPoint(ghost.LabelPoint);
+            if (screen.z <= 0f) return;
+            Color color = game.LossActive ? Red : Cyan;
+            ui.TextShadow("YOUR INPUT", screen.x / ui.Scale, (view.pixelHeight - screen.y) / ui.Scale - 20f, 18f, color, Ink, TextAnchor.UpperCenter, Label, 0f, 1.5f);
         }
 
         void Diamond(Vector2 c, float r, Color color)

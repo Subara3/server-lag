@@ -95,5 +95,19 @@ namespace PingGame.Tests
             Assert.AreEqual(0f, pending.x, 1e-4f);
             Assert.AreEqual(0.4f, pending.y, 1e-4f);
         }
+
+        [Test]
+        public void 道筋は向きが変わった場所で曲がり手元の位置で終わる()
+        {
+            var line = new InputDelayLine();
+            line.Record(1.0f, Up);
+            line.Record(1.2f, Right);
+
+            var points = new System.Collections.Generic.List<Vector2>();
+            line.Trace(1.3f, 0.5f, points);
+            Assert.AreEqual(Vector2.zero, points[0]);
+            Assert.AreEqual(0f, (points[^2] - new Vector2(0f, 0.2f)).magnitude, 1e-4f, "曲がり角の場所が違う");
+            Assert.AreEqual(0f, (points[^1] - line.Pending(1.3f, 0.5f)).magnitude, 1e-4f, "末尾が手元の位置と違う");
+        }
     }
 }

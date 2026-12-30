@@ -10,8 +10,8 @@ namespace PingGame
     public class OrbitCamera : MonoBehaviour
     {
         public Transform target;
-        public float distance = 7f;
-        public float height = 1.4f;
+        public float distance = 4.6f;
+        public float height = 1.1f;
         [Tooltip("マウスを1ピクセル動かしたときに回る角度")]
         public float mouseSensitivity = 0.12f;
         [Tooltip("右スティックを倒しきったときに1秒で回る角度")]
@@ -37,15 +37,20 @@ namespace PingGame
         /// <summary>カメラが向いている水平の角度。移動入力を世界の向きに直すのに使う。</summary>
         public float Yaw { get; private set; }
 
+        // 転んだ瞬間に寄るとき、距離を縮める割合と、寄る・戻るのにかける秒数
+        const float CloseAmount = 0.36f, CloseIn = 0.14f, CloseOut = 0.6f;
+        const float CameraCollisionRadius = 0.2f;
+
         // 題名の画面で、どれだけ引いて、どれだけ上から見るか
         const float WideBack = 8.5f, WideLift = 2.2f;
 
-        float pitch = 25f;
+        float pitch = 13f;
         float wide;
         Vector3 focus;
         bool hasFocus;
         float shake;
         float punch;
+        float closeLeft, close;
         bool overview;
         float overviewBlend;
         Vector2 overviewSize;
@@ -55,6 +60,7 @@ namespace PingGame
         void Awake()
         {
             view = GetComponent<Camera>();
+            if (view != null) view.fieldOfView = 65f;
             mouseLook = new InputAction("Mouse Look", InputActionType.Value, "<Mouse>/delta");
             stickLook = new InputAction("Stick Look", InputActionType.Value, "<Gamepad>/rightStick");
         }
@@ -89,6 +95,12 @@ namespace PingGame
             punch = Mathf.Max(punch, amount);
         }
 
+        /// <summary>転んだ体に、seconds 秒だけ寄る。向きは変えない。</summary>
+        public void CloseUp(float seconds)
+        {
+            closeLeft = seconds;
+        }
+
         /// <summary>会場全体（arenaSize は x と z の大きさ）を真上から見る視点へ移る。</summary>
         public void ShowOverview(Vector2 arenaSize)
         {
@@ -100,7 +112,7 @@ namespace PingGame
         public void ResetView()
         {
             Yaw = 0f;
-            pitch = 25f;
+            pitch = 13f;
         }
 
         /// <summary>プレイヤーの後ろからの視点へ、すぐ戻す。</summary>
@@ -110,6 +122,8 @@ namespace PingGame
             overviewBlend = 0f;
             wide = autoOrbit ? 1f : 0f;
             shake = 0f;
+            closeLeft = 0f;
+            close = 0f;
             hasFocus = false;
         }
 
@@ -153,7 +167,21 @@ namespace PingGame
 
             Quaternion rotation = Quaternion.Euler(pitch, Yaw, 0f);
             punch = Mathf.MoveTowards(punch, 0f, dt * 0.6f);
-            Vector3 position = focus + Vector3.up * (height + WideLift * ease) - rotation * Vector3.forward * ((distance + WideBack * ease) * (1f - punch));
+            closeLeft -= dt;
+            close = Mathf.MoveTowards(close, closeLeft > 0f ? 1f : 0f, dt / (closeLeft > 0f ? CloseIn : CloseOut));
+            float near = Mathf.SmoothStep(0f, 1f, close);
+            // 寄るときは見る高さも下げ、体を画面の中ほどに保つ
+            float lift = height * (1f - 0.5f * near) + WideLift * ease;
+            Vector3 position = focus + Vector3.up * lift - rotation * Vector3.forward * ((distance + WideBack * ease) * (1f - punch) * (1f - CloseAmount * near));
+
+            // 壁や箱の向こうへカメラが抜けないよう、視点までの線を少し太くして調べる。
+            Vector3 offset = position - focus;
+            float cameraDistance = offset.magnitude;
+            if (cameraDistance > 0f && Physics.SphereCast(focus, CameraCollisionRadius, offset / cameraDistance,
+                    out RaycastHit obstruction, cameraDistance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            {
+                position = focus + offset / cameraDistance * Mathf.Max(0.1f, obstruction.distance - CameraCollisionRadius);
+            }
 
             overviewBlend = overview ? Mathf.MoveTowards(overviewBlend, 1f, dt / overviewTime) : 0f;
             if (overviewBlend > 0f)

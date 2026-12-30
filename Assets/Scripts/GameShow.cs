@@ -202,6 +202,7 @@ namespace PingGame
             // 一瞬だけ時間を止めてから、スローに入る
             hitStopLeft = empty ? 0.11f : 0.07f;
             Orbit.Punch(empty ? 0.16f : 0.1f);
+            Orbit.CloseUp(empty ? 1f : 0.75f);
             Impact.Crash(position, normal, strength);
             if (spilled) Impact.Splash(glass, travel, Mathf.Clamp01(amount / 30f), DrinkTray.Top, DrinkTray.Bottom);
 
@@ -359,6 +360,7 @@ namespace PingGame
         void LateUpdate()
         {
             UpdateChat();
+            UpdateAudience();
 
             // 実況が話している間は、音楽を少し下げる
             Music.duck = Mathf.MoveTowards(Music.duck, Announcer.Speaking ? 0.6f : 1f, Time.unscaledDeltaTime * 2.5f);

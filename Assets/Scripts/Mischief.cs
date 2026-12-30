@@ -33,6 +33,8 @@ namespace PingGame
         const float BallRadius = 0.36f;
         const float CatScale = 1.3f, CatWalkSpeed = 1.7f, CatRunSpeed = 7.5f, CatNoticeDistance = 1.5f;
         const float ToastSeconds = 2.6f;
+        // 転んだときの一言は「SPILLED!」が消えてから見えるので、その分長く出す
+        const float FallToastSeconds = ToastSeconds + 0.9f;
 
         /// <summary>画面に出す一言（Hud が描く）。Toast が文、ToastTag が左の札、ToastUntil まで出す（Time.unscaledTime）。</summary>
         public string Toast { get; private set; } = "";
@@ -174,8 +176,8 @@ namespace PingGame
                     catTimer = 0f;
                     catLinger = 1.6f;
                 }
-                if (catNear && dice.NextDouble() < 0.5) Say("CAT", CatSawLine);
-                else Say("SUPPORT", NextSupportLine());
+                if (catNear && dice.NextDouble() < 0.5) Say("CAT", CatSawLine, FallToastSeconds);
+                else Say("SUPPORT", NextSupportLine(), FallToastSeconds);
             }
             lastPlayerMode = mode;
         }

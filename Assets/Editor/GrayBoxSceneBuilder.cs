@@ -50,10 +50,12 @@ namespace PingGame.EditorTools
             camera.clearFlags = CameraClearFlags.SolidColor;
             camera.backgroundColor = Look.Night;
             camera.farClipPlane = 200f;
-            camera.fieldOfView = 60f;
+            camera.fieldOfView = 65f;
             cameraObject.AddComponent<AudioListener>();
-            cameraObject.AddComponent<OrbitCamera>();
-            cameraObject.transform.SetPositionAndRotation(new Vector3(0f, 5.3f, -6.3f), Quaternion.Euler(25f, 0f, 0f));
+            OrbitCamera orbit = cameraObject.AddComponent<OrbitCamera>();
+            orbit.distance = 4.6f;
+            orbit.height = 1.1f;
+            cameraObject.transform.SetPositionAndRotation(new Vector3(0f, 3.04f, -4.48f), Quaternion.Euler(13f, 0f, 0f));
 
             GameObject gameObject = new GameObject("Game");
             gameObject.AddComponent<Game>();

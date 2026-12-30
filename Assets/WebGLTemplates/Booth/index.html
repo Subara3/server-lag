@@ -33,9 +33,11 @@
       #loading-fill { width: 0%; height: 100%; background: #ffd921; transition: width 0.15s linear; }
       #loading-note { font-size: 14px; letter-spacing: 2px; color: #a1a8bd; text-transform: uppercase; }
       /* Small and in the corner, so it does not cover the game's own interface. */
-      #fullscreen { position: fixed; right: 8px; bottom: 4px; padding: 3px 9px; border: 0; background: #ffd921; color: #090a12; opacity: 0.75;
+      #fullscreen, #audience { position: fixed; top: 22vh; padding: 3px 9px; border: 0; background: #ffd921; color: #090a12; opacity: 0.75;
                     font: 900 italic 11px "Arial Narrow", Arial, sans-serif; letter-spacing: 1px; cursor: pointer; transform: skewX(-12deg); display: none; }
-      #fullscreen:hover { opacity: 1; }
+      #fullscreen { right: 8px; }
+      #audience { right: 132px; }
+      #fullscreen:hover, #audience:hover { opacity: 1; }
       #problem { position: fixed; left: 0; right: 0; top: 0; padding: 10px; background: #ff3345; color: #fff; display: none; text-align: center; }
     </style>
   </head>
@@ -47,6 +49,7 @@
       <div id="loading-note">Connecting to the arena</div>
     </div>
     <button id="fullscreen" type="button">FULLSCREEN</button>
+    <button id="audience" type="button">AUDIENCE SCREEN</button>
     <div id="problem"></div>
     <div id="rotate">
       <div id="rotate-title">Turn your phone sideways</div>
@@ -98,6 +101,12 @@
           var button = document.querySelector("#fullscreen");
           button.style.display = "block";
           button.onclick = function () { instance.SetFullscreen(1); canvas.focus(); };
+          var audience = document.querySelector("#audience");
+          if (window.matchMedia && window.matchMedia("(any-pointer: fine)").matches) audience.style.display = "block";
+          audience.onclick = function () {
+            var screen = window.open("audience.html", "ping-game-audience", "popup,width=1280,height=720");
+            if (screen) screen.focus();
+          };
           canvas.focus();
         }).catch(function (message) {
           showBanner(String(message), "error");

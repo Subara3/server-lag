@@ -24,8 +24,9 @@ namespace PingGame
 
         [Header("飲み物")]
         public float spillOnWall = 12f;
-        public float spillOnObstacle = 30f;
-        public float refillOnDelivery = 10f;
+        public float spillOnObstacle = 35f;
+        [Tooltip("届けたときに戻る量。0なら、減った分は最後まで引き継ぐ")]
+        public float refillOnDelivery;
         [Tooltip("起き上がった直後、こぼれない時間")]
         public float safeAfterTumble = 0.6f;
         [Tooltip("届けた直後、こぼれない時間")]

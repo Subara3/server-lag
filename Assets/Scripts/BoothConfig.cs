@@ -48,6 +48,8 @@ namespace PingGame
         public bool nameEntry = true;
         /// <summary>false にすると、お遊びの要素（転んでいる間の一言、猫、ボール）を出さない。</summary>
         public bool mischief = true;
+        /// <summary>Windows版で2台目の画面に観客向けの表示を出す。</summary>
+        public bool audienceScreen;
 
         /// <summary>文字列から読む。読めなければ null。値は安全な範囲に整える。</summary>
         public static BoothConfig Parse(string json)
